@@ -33,9 +33,11 @@ document.addEventListener('keydown', () => window.appKeys++);
 installMenubar(document.getElementById('bar'));
 window.ready = true;
 </script>`;
+let MUT = null;   // { file, from, to }: a mutant of one served file (the pinned-pill guards below must each fail without their line)
 const srv = createServer(async (q, s) => {
   if (q.url === '/') { s.writeHead(200, { 'content-type': 'text/html' }); return s.end(PAGE); }
-  try { const d = await readFile(ROOT + q.url.slice(1)); s.writeHead(200, { 'content-type': q.url.endsWith('.js') ? 'text/javascript' : 'text/css' }); s.end(d); }
+  try { let d = await readFile(ROOT + q.url.slice(1));
+    if (MUT && q.url.endsWith(MUT.file)) { const t = d.toString().replace(/\r\n/g, '\n'); if (!t.includes(MUT.from)) throw new Error('mutation changed nothing: ' + MUT.from.slice(0, 50)); d = t.replace(MUT.from, () => MUT.to); } s.writeHead(200, { 'content-type': q.url.endsWith('.js') ? 'text/javascript' : 'text/css' }); s.end(d); }
   catch { s.writeHead(404); s.end(); }
 });
 await new Promise((r) => srv.listen(0, r));
@@ -91,6 +93,20 @@ try {
   await p.waitForTimeout(1700);
   await p.evaluate(() => { window.pill = window.toast('Sending…', { pinned: true, action: { label: 'Stop', run: () => { window.pstop++; } } }); }); await p.click('.vk-toast__action'); ok(await p.evaluate(() => window.pstop) === 1 && (await t()).length === 0, 'pinned: its action runs and closes it');
   await p.evaluate(() => { window.pill = window.toast('Sending…', { pinned: true }); }); await p.evaluate(() => window.pill.close()); ok((await t()).length === 0, 'pinned: the app closes it with the handle');
+  // the pinned pill's guards, each with a mutant (a fresh page under reduced motion; the mutant file is served by the test server)
+  const probe = async (mut) => { MUT = mut; const q = await b.newPage({ reducedMotion: 'reduce' }); await q.goto('http://localhost:' + srv.address().port + '/'); await q.waitForFunction(() => window.ready);
+    await q.evaluate(() => window.toast('Sending…', { pinned: true, ms: 150, action: { label: 'Stop', run() {} } })); await q.waitForTimeout(500); await q.keyboard.press('Escape');
+    const r = await q.evaluate(() => { const e = document.querySelector('.vk-toast'); return e && { dot: e.querySelector('.vk-toast__dot') && getComputedStyle(e.querySelector('.vk-toast__dot')).animationName, hidden: e.querySelector('.vk-toast__dot') && e.querySelector('.vk-toast__dot').getAttribute('aria-hidden'), btn: e.querySelector('button').className }; });
+    await q.close(); MUT = null; return r; };
+  const good = await probe(null);
+  ok(good && good.dot === 'none' && good.hidden === 'true' && good.btn === 'vk-btn vk-btn--compact vk-toast__action', 'pinned under reduced motion: still there after its ms and Esc, the dot rests (animation none) and is aria-hidden, the action is compact');
+  for (const [name, mut, fails] of [
+    ['the dot pulses under reduced motion', { file: 'dist/app.css', from: '@media (prefers-reduced-motion:reduce){.vk-toast__dot{animation:none;}}', to: '' }, (r) => r && r.dot !== 'none'],
+    ['the dot is announced', { file: 'interactions/toast.js', from: "dot.setAttribute('aria-hidden', 'true'); ", to: '' }, (r) => r && r.hidden !== 'true'],
+    ['the pill times out', { file: 'interactions/toast.js', from: 'clearTimeout(timer); if (pinned) return; timer', to: 'clearTimeout(timer); timer' }, (r) => !r],
+    ['Esc closes the pill', { file: 'interactions/toast.js', from: "e.key === 'Escape' && !pinned", to: "e.key === 'Escape'" }, (r) => !r],
+    ['the action is not compact', { file: 'interactions/toast.js', from: "b.className = pinned ? 'vk-btn vk-btn--compact vk-toast__action' : 'vk-btn'", to: "b.className = 'vk-btn'" }, (r) => r && r.btn !== 'vk-btn vk-btn--compact vk-toast__action'],
+  ]) ok(fails(await probe(mut)), 'MUTANT CAUGHT: ' + name);
   // a host: centred on the host, not the window
   await p.evaluate(() => { const v = document.createElement('div'); v.id = 'vp'; v.style.cssText = 'position:absolute;left:300px;top:60px;width:400px;height:300px'; document.body.appendChild(v); });
   const box = await p.evaluate(async () => { const { setToastHost, toast } = await import('/interactions/toast.js'); setToastHost(document.getElementById('vp')); toast('Hosted', { ms: 2000 }); await new Promise((r) => requestAnimationFrame(r));
