@@ -81,6 +81,16 @@ try {
   await p.evaluate(() => window.toast('Held', { ms: 1500 })); await p.hover('.vk-toast'); await p.waitForTimeout(1700); ok((await t()).length === 1, 'held while hovered');
   await p.mouse.move(2, 2); await p.waitForTimeout(1700); ok((await t()).length === 0, 'closes after the pointer leaves');
   await p.evaluate(() => window.toast('Esc me', { ms: 5000 })); await p.keyboard.press('Escape'); ok((await t()).length === 0, 'Esc closes');
+  // a pinned progress pill (v0.41.198): stays, ignores Esc and hover, has the dot and the compact action, is replaced by the next toast
+  await p.evaluate(() => { window.pstop = 0; window.pill = window.toast('Sending to KOMPOSITOR…', { pinned: true, ms: 200, action: { label: 'Stop', run: () => { window.pstop++; } } }); });
+  await p.waitForTimeout(600); const pill = () => p.evaluate(() => { const e = document.querySelector('.vk-toast'); return e && { dot: !!e.querySelector('.vk-toast__dot'), cls: e.className, btn: e.querySelector('button') && e.querySelector('button').className, role: e.getAttribute('role') }; });
+  let pl = await pill(); ok(pl && pl.dot && pl.btn === 'vk-btn vk-btn--compact vk-toast__action' && !/pinned/.test(pl.cls) && pl.role === 'status', 'pinned: still there after its ms, with the dot and the compact action, no .vk-toast--pinned class');
+  await p.keyboard.press('Escape'); ok(!!(await pill()), 'pinned: Esc does not close it');
+  await p.hover('.vk-toast'); await p.mouse.move(2, 2); await p.waitForTimeout(500); ok(!!(await pill()), 'pinned: hover and leave do not start a timer');
+  await p.evaluate(() => window.toast('Sent to KOMPOSITOR.', { ms: 1500 })); pl = await pill(); ok((await t()).length === 1 && !pl.dot, 'pinned: the next toast replaces it (one message on screen)');
+  await p.waitForTimeout(1700);
+  await p.evaluate(() => { window.pill = window.toast('Sending…', { pinned: true, action: { label: 'Stop', run: () => { window.pstop++; } } }); }); await p.click('.vk-toast__action'); ok(await p.evaluate(() => window.pstop) === 1 && (await t()).length === 0, 'pinned: its action runs and closes it');
+  await p.evaluate(() => { window.pill = window.toast('Sending…', { pinned: true }); }); await p.evaluate(() => window.pill.close()); ok((await t()).length === 0, 'pinned: the app closes it with the handle');
   // a host: centred on the host, not the window
   await p.evaluate(() => { const v = document.createElement('div'); v.id = 'vp'; v.style.cssText = 'position:absolute;left:300px;top:60px;width:400px;height:300px'; document.body.appendChild(v); });
   const box = await p.evaluate(async () => { const { setToastHost, toast } = await import('/interactions/toast.js'); setToastHost(document.getElementById('vp')); toast('Hosted', { ms: 2000 }); await new Promise((r) => requestAnimationFrame(r));

@@ -2,6 +2,13 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.198 (2026-11-29)
+
+`toast()` takes `pinned` (INCEPTOR's send status, LINK-MOUNT), and the handles test follows the v0.41.155 add-button rule. Nothing changes in an app that does not pass `pinned`.
+- **`interactions/toast.js`: `toast(msg, { pinned: true, action })`** is a progress pill for work that is still running: a pulsing `.vk-toast__dot`, no timer, hover and focus change nothing, Esc does not close it, the action is the compact `.vk-toast__action` button. The app closes it with the returned handle when the work settles, or a new `toast()` replaces it, so one message is on screen. It sits where every toast sits; `.vk-toast--pinned` stays for a pill an app builds and places itself. `node test/interactions.test.mjs` 32 checks (six new), and each guard (no timer, Esc, compact action) is caught when removed.
+- AGENTS.md "Toasts" and "Livelink": the pinned pill, the send result toast, the not-open toast with an "Open" action and the disabled send row with its why-tip.
+- `test/handles.test.mjs` (test only): the section-head add button follows the heading `--sec-head-gap` after it (the v0.41.155 rule), not the right end; it failed against that rule since then. It now fails if the add button is pushed to the right end.
+
 ## 0.41.197 (2026-11-27)
 
 INCEPTOR rail icons, batch 7 of 7 (`REQ-DS-inceptor-rail-icons-7-r2`, QA PASS; Patrick approved all eleven on card `DS-inceptor-rail-icons-7`, 2026-11-27). Icons only; no CSS or behaviour change.
