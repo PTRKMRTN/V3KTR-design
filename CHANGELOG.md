@@ -7,7 +7,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 Two small INCEPTOR follow-ups: the empty-state body text and a disabled thumbnail. Nothing changes in an app that uses neither.
 - **`.vk-empty__body` is `--tx-2-hi`** (it inherited `--tx-2`, 3.29:1 on a raised ground; INCEPTOR's open-blank prompt failed axe on it). v0.41.145 fixed the other muted texts and missed this one.
 - **A disabled thumbnail:** `.vk-thumb[aria-disabled="true"]` and `.vk-thumb--card[aria-disabled="true"]` are dimmed to .38 with no hover wash and a not-allowed cursor; they keep the pointer so a why-tip shows (the rule "A disabled control says why").
-- Specimen group "Thumbnails" (rest, selected, disabled; the thumbnail was on the pending list). `node test/empty-thumb.test.mjs`: the colour, the dim, the no-wash and the cursor, each with a mutant.
+- Specimen group "Thumbnails" (rest, selected, disabled; the thumbnail was on the pending list). `node test/empty-thumb.test.mjs`: the colour, the dim, the no-wash and the cursor, and a selected one keeping its selection on hover, each with a mutant.
 
 ## 0.41.199 (2026-11-29)
 

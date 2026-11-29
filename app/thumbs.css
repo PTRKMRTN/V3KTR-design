@@ -29,11 +29,11 @@
 .vk-thumb--card.is-selected .vk-thumb__pic::after{opacity:1;mix-blend-mode:color;}
 .vk-thumb--card:hover .vk-thumb__label,.vk-thumb--card.is-hover .vk-thumb__label{background:color-mix(in srgb,var(--accent) 32%,var(--bg-2));color:var(--tx-0);}
 .vk-thumb--card.is-selected .vk-thumb__label{background:var(--accent);color:var(--on-accent);}
-/* A thumbnail that cannot be used now (v0.41.200, INCEPTOR): dimmed to .38 like every disabled control, no hover wash, a not-allowed cursor. It keeps the pointer so a why-tip shows ("A disabled control says why"); the app ignores the click. */
+/* A thumbnail that cannot be used now (v0.41.200, INCEPTOR): dimmed to .38 like every disabled control, no hover wash, a not-allowed cursor (a selected one keeps its selected look on hover: the hover rules skip `.is-selected`). It keeps the pointer so a why-tip shows ("A disabled control says why"); the app ignores the click. */
 .vk-thumb[aria-disabled="true"],.vk-thumb--card[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}
-.vk-thumb[aria-disabled="true"]:hover::after,.vk-thumb[aria-disabled="true"].is-hover::after{opacity:0;}
-.vk-thumb--card[aria-disabled="true"]:hover .vk-thumb__pic::after,.vk-thumb--card[aria-disabled="true"].is-hover .vk-thumb__pic::after{opacity:0;}
-.vk-thumb--card[aria-disabled="true"]:hover .vk-thumb__label,.vk-thumb--card[aria-disabled="true"].is-hover .vk-thumb__label{background:var(--bg-2);color:var(--tx-1);}
+.vk-thumb[aria-disabled="true"]:not(.is-selected):hover::after,.vk-thumb[aria-disabled="true"]:not(.is-selected).is-hover::after{opacity:0;}
+.vk-thumb--card[aria-disabled="true"]:not(.is-selected):hover .vk-thumb__pic::after,.vk-thumb--card[aria-disabled="true"]:not(.is-selected).is-hover .vk-thumb__pic::after{opacity:0;}
+.vk-thumb--card[aria-disabled="true"]:not(.is-selected):hover .vk-thumb__label,.vk-thumb--card[aria-disabled="true"]:not(.is-selected).is-hover .vk-thumb__label{background:var(--bg-2);color:var(--tx-1);}
 /* A tile still waiting for its thumbnail shows an X (v0.41.10, Patrick 2026-10-08, from his mockup, lifted from
    PROCESSOR's Looks grid): four strokes that stop short of the corners (7% in) and leave a gap at the centre,
    DARKER than the resting grey (--bg-1 on --bg-3). Drawn as an SVG mask so the colour stays a token; put

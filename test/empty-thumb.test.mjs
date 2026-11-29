@@ -21,7 +21,9 @@ const page = (c, app = 'inceptor') => `<!doctype html><meta charset=utf-8><style
 <div class="vk-thumb" id="t" style="width:96px;height:64px"><img src="${pic}" alt="" style="width:100%;height:100%;display:block"></div>
 <div class="vk-thumb" id="td" aria-disabled="true" style="width:96px;height:64px"><img src="${pic}" alt="" style="width:100%;height:100%;display:block"></div>
 <div class="vk-thumb vk-thumb--card" id="c" style="width:96px"><div class="vk-thumb__pic"><img src="${pic}" alt="" style="width:100%;height:64px;display:block"></div><span class="vk-thumb__label">Plain</span></div>
-<div class="vk-thumb vk-thumb--card" id="cd" aria-disabled="true" style="width:96px"><div class="vk-thumb__pic"><img src="${pic}" alt="" style="width:100%;height:64px;display:block"></div><span class="vk-thumb__label">Disabled</span></div></div>`;
+<div class="vk-thumb vk-thumb--card" id="cd" aria-disabled="true" style="width:96px"><div class="vk-thumb__pic"><img src="${pic}" alt="" style="width:100%;height:64px;display:block"></div><span class="vk-thumb__label">Disabled</span></div>
+<div class="vk-thumb is-selected" id="tsd" aria-disabled="true" style="width:96px;height:64px"><img src="${pic}" alt="" style="width:100%;height:100%;display:block"></div>
+<div class="vk-thumb vk-thumb--card is-selected" id="csd" aria-disabled="true" style="width:96px"><div class="vk-thumb__pic"><img src="${pic}" alt="" style="width:100%;height:64px;display:block"></div><span class="vk-thumb__label">Chosen</span></div></div>`;
 const b = await chromium.launch({ channel: 'msedge' });
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 async function measure(c) {
@@ -55,6 +57,11 @@ async function measure(c) {
   if (!(parseFloat(lab.w) > 0) || lab.a === labd.rest) bad.push('an enabled card washes its picture and tints its label on hover (negative control)');
   if (parseFloat(labd.w) !== 0) bad.push('a disabled card does not wash its picture on hover (' + labd.w + ')');
   if (labd.a !== labd.rest) bad.push('a disabled card keeps its label on --bg-2 on hover (' + labd.a + ' against ' + labd.rest + ')');
+  // selected AND disabled keeps its selection under the pointer (the hover rules skip .is-selected)
+  const wsd = await wash('#tsd'); if (parseFloat(wsd) !== 1) bad.push('a selected disabled thumbnail keeps its wash on hover (' + wsd + ')');
+  await p.hover('#csd'); await p.waitForTimeout(60);
+  const csd = await p.evaluate(() => ({ w: getComputedStyle(document.querySelector('#csd .vk-thumb__pic'), '::after').opacity, a: getComputedStyle(document.querySelector('#csd .vk-thumb__label')).backgroundColor, acc: (() => { const d = document.createElement('div'); d.style.background = 'var(--accent)'; document.body.append(d); const v = getComputedStyle(d).backgroundColor; d.remove(); return v; })() }));
+  if (parseFloat(csd.w) !== 1 || csd.a !== csd.acc) bad.push('a selected disabled card keeps its wash and its accent label on hover (' + csd.w + ', ' + csd.a + ' against ' + csd.acc + ')');
   await p.close(); return bad;
 }
 const sub = (from, to) => { if (!css.includes(from)) throw new Error('mutation changed nothing: ' + from.slice(0, 60)); return css.replace(from, () => to); };
@@ -63,10 +70,13 @@ try {
   for (const [name, c] of [
     ['the empty-state body goes back to --tx-2', sub('max-width:30ch;color:var(--tx-2-hi);', 'max-width:30ch;')],
     ['a disabled thumbnail is not dimmed', sub('.vk-thumb[aria-disabled="true"],.vk-thumb--card[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}', '.vk-thumb[aria-disabled="true"],.vk-thumb--card[aria-disabled="true"]{cursor:not-allowed;}')],
-    ['a disabled thumbnail has no not-allowed cursor', sub('{opacity:.38;cursor:not-allowed;}\n.vk-thumb[aria-disabled="true"]:hover::after', '{opacity:.38;}\n.vk-thumb[aria-disabled="true"]:hover::after')],
-    ['a disabled thumbnail still washes', sub('.vk-thumb[aria-disabled="true"]:hover::after,.vk-thumb[aria-disabled="true"].is-hover::after{opacity:0;}', '')],
-    ['a disabled card still washes its picture', sub('.vk-thumb--card[aria-disabled="true"]:hover .vk-thumb__pic::after,.vk-thumb--card[aria-disabled="true"].is-hover .vk-thumb__pic::after{opacity:0;}', '')],
-    ['a disabled card still tints its label', sub('.vk-thumb--card[aria-disabled="true"]:hover .vk-thumb__label,.vk-thumb--card[aria-disabled="true"].is-hover .vk-thumb__label{background:var(--bg-2);color:var(--tx-1);}', '')],
+    ['a disabled thumbnail has no not-allowed cursor', sub('{opacity:.38;cursor:not-allowed;}\n.vk-thumb[aria-disabled="true"]:not(.is-selected):hover::after', '{opacity:.38;}\n.vk-thumb[aria-disabled="true"]:not(.is-selected):hover::after')],
+    ['a disabled thumbnail still washes', sub('.vk-thumb[aria-disabled="true"]:not(.is-selected):hover::after,.vk-thumb[aria-disabled="true"]:not(.is-selected).is-hover::after{opacity:0;}', '')],
+    ['a disabled card still washes its picture', sub('.vk-thumb--card[aria-disabled="true"]:not(.is-selected):hover .vk-thumb__pic::after,.vk-thumb--card[aria-disabled="true"]:not(.is-selected).is-hover .vk-thumb__pic::after{opacity:0;}', '')],
+    ['the thumbnail hover rule overrides a selected one', sub('.vk-thumb[aria-disabled="true"]:not(.is-selected):hover::after,.vk-thumb[aria-disabled="true"]:not(.is-selected).is-hover::after', '.vk-thumb[aria-disabled="true"]:hover::after,.vk-thumb[aria-disabled="true"].is-hover::after')],
+    ['the card wash overrides a selected one', sub('.vk-thumb--card[aria-disabled="true"]:not(.is-selected):hover .vk-thumb__pic::after,.vk-thumb--card[aria-disabled="true"]:not(.is-selected).is-hover .vk-thumb__pic::after', '.vk-thumb--card[aria-disabled="true"]:hover .vk-thumb__pic::after,.vk-thumb--card[aria-disabled="true"].is-hover .vk-thumb__pic::after')],
+    ['the card label rule overrides a selected one', sub('.vk-thumb--card[aria-disabled="true"]:not(.is-selected):hover .vk-thumb__label,.vk-thumb--card[aria-disabled="true"]:not(.is-selected).is-hover .vk-thumb__label', '.vk-thumb--card[aria-disabled="true"]:hover .vk-thumb__label,.vk-thumb--card[aria-disabled="true"].is-hover .vk-thumb__label')],
+    ['a disabled card still tints its label', sub('.vk-thumb--card[aria-disabled="true"]:not(.is-selected):hover .vk-thumb__label,.vk-thumb--card[aria-disabled="true"]:not(.is-selected).is-hover .vk-thumb__label{background:var(--bg-2);color:var(--tx-1);}', '')],
   ]) { const m = await measure(c); ok(m.length > 0, 'MUTANT CAUGHT: ' + name); }
   console.log(`empty-thumb: ${n} checks passed`);
 } finally { await b.close(); }
