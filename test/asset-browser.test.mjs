@@ -21,7 +21,7 @@ const page = (c, app = 'processor') => `<!doctype html><meta charset=utf-8><styl
 </div>
 <div style="padding:20px;display:flex;gap:10px;align-items:center;width:200px"><span id="tagA" class="vk-tag vk-tag--lic">CC BY 4.0 with more words than fit</span><span id="tagB" class="vk-tag vk-tag--lic vk-tag--nc">CC BY-NC 4.0</span></div>
 <div class="vk-store-detail" id="det" style="width:420px"><span class="vk-store-detail__name">Kiwi</span><span class="vk-store-detail__credit" id="cred">"Kiwi Soda" by Pixel Sagas, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://example.org/kiwi-soda-and-a-long-path</span></div>
-<div class="vk-modal" style="width:520px"><div class="vk-licences"><div class="vk-lic" id="lic"><div class="vk-lic__head"><span class="vk-lic__name">Shared fonts<small>155 families</small></span><span class="vk-tag vk-tag--lic">OFL 1.1</span><button class="vk-btn vk-btn--compact">Licence text</button></div><pre class="vk-lic__text vk-copyable" id="lt" hidden>text</pre><pre class="vk-lic__text vk-copyable" id="lt2">open text</pre></div></div></div>`;
+<div class="vk-modal" style="width:520px"><div class="vk-licences"><div class="vk-lic" id="lic"><div class="vk-lic__head"><span class="vk-lic__name">Shared fonts<small>155 families</small></span><span class="vk-tag vk-tag--lic">OFL 1.1</span><a href="#" id="lica">Source</a><button class="vk-btn vk-btn--compact">Licence text</button></div><pre class="vk-lic__text vk-copyable" id="lt" hidden>text</pre><pre class="vk-lic__text vk-copyable" id="lt2">open text</pre></div></div></div>`;
 const b = await chromium.launch({ channel: 'msedge' });
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
 // every check returns a list of failures ('' = none) so a mutant can be required to produce at least one
@@ -38,8 +38,8 @@ async function checks(c) {
       starOn: cs(sp[0].querySelector('.vk-ab__lead'), 'color'), starOff: cs(sp[2].querySelector('.vk-ab__lead'), 'color'),
       tagAc: cs(tagA, 'color'), tagBc: cs(tagB, 'color'), tagAh: r(tagA).height, tagBh: r(tagB).height, tagAnow: cs(tagA, 'whiteSpace'),
       credOver: cred.scrollWidth > cred.clientWidth, credTO: cs(cred, 'textOverflow'), credSel: cs(cred, 'userSelect'),
-      licBg: cs(lic, 'backgroundColor'), ltHidden: cs(q('#lt'), 'display'), lt2: cs(q('#lt2'), 'display'), lt2Sel: cs(q('#lt2'), 'userSelect'),
-      bg3: tok('background-color', 'var(--bg-3)'), accent: tok('color', 'var(--accent)'), tx0: tok('color', 'var(--tx-0)'), curName: cs(cur[1].querySelector('.vk-ab__name b'), 'color'), selSmall: cs(cur[0].querySelector('small'), 'color'), selCell: cs(cur[0].querySelector('.vk-ab__cell'), 'color'), selLead: cs(cur[2].querySelector('.vk-ab__lead'), 'color'), selLeadOn: cs(cur[0].querySelector('.vk-ab__lead'), 'color'), selCurName: cs(cur[0].querySelector('.vk-ab__name b'), 'color'), tagBbg: cs(tagB, 'backgroundColor'), tagAbg: cs(tagA, 'backgroundColor'), ltMax: cs(ltb, 'maxHeight'), ltOv: cs(ltb, 'overflowY'),
+      licBg: cs(lic, 'backgroundColor'), licA: cs(q('#lica'), 'color'), licAdec: cs(q('#lica'), 'textDecorationLine'), licAcur: cs(q('#lica'), 'cursor'), ltHidden: cs(q('#lt'), 'display'), lt2: cs(q('#lt2'), 'display'), lt2Sel: cs(q('#lt2'), 'userSelect'),
+      bg3: tok('background-color', 'var(--bg-3)'), tx1: tok('color', 'var(--tx-1)'), accent: tok('color', 'var(--accent)'), tx0: tok('color', 'var(--tx-0)'), curName: cs(cur[1].querySelector('.vk-ab__name b'), 'color'), selSmall: cs(cur[0].querySelector('small'), 'color'), selCell: cs(cur[0].querySelector('.vk-ab__cell'), 'color'), selLead: cs(cur[2].querySelector('.vk-ab__lead'), 'color'), selLeadOn: cs(cur[0].querySelector('.vk-ab__lead'), 'color'), selCurName: cs(cur[0].querySelector('.vk-ab__name b'), 'color'), tagBbg: cs(tagB, 'backgroundColor'), tagAbg: cs(tagA, 'backgroundColor'), ltMax: cs(ltb, 'maxHeight'), ltOv: cs(ltb, 'overflowY'),
       boldTO: cs(bold, 'textOverflow'), boldCut: bold.scrollWidth > bold.clientWidth, prevSize: cs(sp[0].querySelector('.vk-ab__prev'), 'fontSize'), bg2: cs(q('#shell'), 'backgroundColor') }; });
   const ok = (cond, m) => { if (!cond) bad.push(m); };
   ok(g.spH === 44 && g.plH === 34, `rows: specimen 44, text 34 (${g.spH}, ${g.plH})`);
@@ -51,6 +51,7 @@ async function checks(c) {
   ok(g.tagAc !== rgb('#f9c200'), 'an open licence tag is not caution');
   ok(g.tagAh === g.tagBh, `a licence tag never wraps (${g.tagAh}, ${g.tagBh}, ${g.tagAnow})`);
   ok(g.credOver && g.credTO === 'ellipsis' && g.credSel === 'text', `the credit line is cut with an ellipsis and selectable (${g.credOver}, ${g.credTO}, ${g.credSel})`);
+  ok(g.licA === g.tx1 && g.licAdec === 'underline' && g.licAcur === 'pointer', `the Source link in a licence set is --tx-1, underlined, with the pointer (${g.licA} against ${g.tx1}, ${g.licAdec}, ${g.licAcur})`);
   ok(g.licBg === g.bg3, `a licence set rests on --bg-3 (${g.licBg} against ${g.bg3})`);
   ok(g.curName === g.accent, `the item in use takes the accent at rest (${g.curName} against ${g.accent})`);
   ok([g.selSmall, g.selCell, g.selLead, g.selLeadOn, g.selCurName].every((x) => x === g.tx0), `everything on a selected row is --tx-0 (${[g.selSmall, g.selCell, g.selLead, g.selLeadOn, g.selCurName]})`);
@@ -79,7 +80,8 @@ async function contrast(c, app) {
     const lum = ([R, G, B]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(R) + 0.7152 * f(G) + 0.0722 * f(B); };
     const ratio = (a, bb) => { const x = lum(rgba(a)), y = lum(rgba(bb)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
     const row = [...document.querySelectorAll('#cur .vk-ab__row')], cs = (e) => getComputedStyle(e), col = (e) => cs(e).color, bg = (e) => cs(e).backgroundColor, q = (e, s) => e.querySelector(s);
-    return { 'selected meta': ratio(col(q(row[0], 'small')), bg(row[0])), 'selected facet': ratio(col(q(row[0], '.vk-ab__cell')), bg(row[0])), 'selected item in use': ratio(col(q(row[0], '.vk-ab__name b')), bg(row[0])),
+    const licEl = document.getElementById('lic');
+    return { 'licence source link': ratio(col(q(document, '#lica')), bg(licEl)), 'selected meta': ratio(col(q(row[0], 'small')), bg(row[0])), 'selected facet': ratio(col(q(row[0], '.vk-ab__cell')), bg(row[0])), 'selected item in use': ratio(col(q(row[0], '.vk-ab__name b')), bg(row[0])),
       'selected star (on)': ratio(col(q(row[0], '.vk-ab__lead')), bg(row[0])), 'selected star': ratio(col(q(row[2], '.vk-ab__lead')), bg(row[2])),
       'hovered item in use': ratio(col(q(row[1], '.vk-ab__name b')), bg(row[1])), 'hovered star (on)': ratio(col(q(row[1], '.vk-ab__lead')), bg(row[1])) }; });
   await p.close();
@@ -102,6 +104,7 @@ const mutants = [
   ['the cursor ring is drawn outside', () => sub('outline-offset:-2px;}\n.vk-ab__lead', 'outline-offset:2px;}\n.vk-ab__lead').replace(/\r?\n/g, '\n')],
   ['a selected row keeps grey text', () => rm(/\.vk-ab__row\.is-selected \.vk-ab__name small,[^{]*\{color:var\(--tx-0\);\}/)],
   ['a hovered item in use keeps the accent', () => sub(',.vk-ab__row:hover .vk-ab__lead.is-on,.vk-ab__row:hover.is-current .vk-ab__name b{color:var(--tx-0);}', '{color:var(--tx-0);}')],
+  ['the licence Source link keeps the browser colour', () => sub('.vk-lic a{color:var(--tx-1);text-decoration:underline;cursor:pointer;}', '')],
   ['a licence set has no ground', () => sub('.vk-lic{background:var(--bg-3);padding:8px 10px;}', '.vk-lic{padding:8px 10px;}')],
   ['the item in use has no accent', () => sub('.vk-ab__row.is-current .vk-ab__name b{color:var(--accent);}', '')],
   ['the caution tag keeps the neutral tint', () => sub('background:color-mix(in srgb,var(--status-caution) 12%,var(--bg-0));', '')],
