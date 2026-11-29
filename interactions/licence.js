@@ -26,7 +26,7 @@
 
 const CC = (label, spdxFamily, o = {}) => ({ label, kind: 'cc', credit: true, nc: false, sa: false, nd: false, spdxFamily, ...o });
 const FAMILIES = {
-  cc0: CC('CC0', 'CC0', { credit: false, version: '1.0', fixed: true, deed: (v) => `https://creativecommons.org/publicdomain/zero/${v}/` }),
+  cc0: CC('CC0 1.0', 'CC0', { credit: false, version: '1.0', fixed: true, deed: (v) => `https://creativecommons.org/publicdomain/zero/${v}/` }),
   pdm: CC('Public Domain', 'PDM', { credit: false, version: '1.0', fixed: true, deed: (v) => `https://creativecommons.org/publicdomain/mark/${v}/` }),
   by: CC('CC BY', 'CC-BY'),
   'by-sa': CC('CC BY-SA', 'CC-BY-SA', { sa: true }),
@@ -87,7 +87,7 @@ export const filterShown = (items, opts, get) => items.filter((i) => { const g =
 export const needsCredit = (licence) => !!(parse(licence) || {}).credit;
 export const isNonCommercial = (licence) => !!(parse(licence) || {}).nc;
 export const isShareAlike = (licence) => !!(parse(licence) || {}).sa;
-/** 'CC BY 4.0', 'CC0', 'Public Domain', 'OFL 1.1', 'MIT'; the raw text (or "Unknown licence") when it is not one we know. */
+/** 'CC BY 4.0', 'CC0 1.0', 'Public Domain', 'OFL 1.1', 'MIT'; the raw text (or "Unknown licence") when it is not one we know. */
 export const label = (licence, version) => { const p = parse(licence, version); return p ? p.label : String(licence || 'Unknown licence'); };
 /** The licence deed (where to read it); '' when unknown. */
 export function deedUrl(licence, version) {

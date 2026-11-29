@@ -2,6 +2,12 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.199 (2026-11-29)
+
+The shared licence label for CC0 is "CC0 1.0" (KOMPOSITOR's shared-module check, M21; asset access alignment). `interactions/licence.js` names every licence with its version ("CC BY 4.0", "OFL 1.1", "Apache 2.0") except CC0, which printed "CC0" although its entry has version 1.0; "CC0 1.0" is the licence's name and what KOMPOSITOR's credits file already writes. The shown or hidden verdicts are unchanged, and the module's wording stays app-neutral for all four apps.
+- **The CC0 label** is "CC0 1.0" in the module (the tag and the credit line; CC0 items are not listed in the credits file, they need no credit); the specimen's tag example matches. `node test/licence.test.mjs`: the label checks and a mutant for it.
+- **Not changed:** the reason phrases ("a work that adapts", "the work is for personal use", "the item to be used in an edit"). An app that wrote its own nouns adopts the neutral ones.
+
 ## 0.41.198 (2026-11-29)
 
 `toast()` takes `pinned` (INCEPTOR's send status, LINK-MOUNT), and the handles test follows the v0.41.155 add-button rule. Nothing changes in an app that does not pass `pinned`.

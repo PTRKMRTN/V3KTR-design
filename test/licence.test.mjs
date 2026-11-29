@@ -53,7 +53,7 @@ function licenceChecks(L) {
   assert.equal(L.deedUrl('OFL-1.1'), 'https://openfontlicense.org/');
   assert.equal(L.needsCredit('by'), true); assert.equal(L.needsCredit('CC-BY-SA-4.0'), true); assert.equal(L.needsCredit('cc0'), false); assert.equal(L.needsCredit('OFL-1.1'), false); assert.equal(L.needsCredit('MIT'), false);
   assert.equal(L.isNonCommercial('by-nc-sa'), true); assert.equal(L.isNonCommercial('by'), false); assert.equal(L.isShareAlike('by-nc-sa'), true); assert.equal(L.isShareAlike('by-nc'), false);
-  assert.equal(L.label('by', '4.0'), 'CC BY 4.0'); assert.equal(L.label('cc0'), 'CC0'); assert.equal(L.label('pdm'), 'Public Domain'); assert.equal(L.label('OFL-1.1'), 'OFL 1.1'); assert.equal(L.label('MIT'), 'MIT'); assert.equal(L.label('weird'), 'weird'); assert.equal(L.label(''), 'Unknown licence');
+  assert.equal(L.label('by', '4.0'), 'CC BY 4.0'); assert.equal(L.label('cc0'), 'CC0 1.0'); assert.equal(L.label('CC0-1.0'), 'CC0 1.0'); assert.equal(L.label('pdm'), 'Public Domain'); assert.equal(L.label('OFL-1.1'), 'OFL 1.1'); assert.equal(L.label('MIT'), 'MIT'); assert.equal(L.label('weird'), 'weird'); assert.equal(L.label(''), 'Unknown licence');
   assert.equal(L.deedUrl('by', '4.0'), 'https://creativecommons.org/licenses/by/4.0/'); assert.equal(L.deedUrl('cc0'), 'https://creativecommons.org/publicdomain/zero/1.0/');
   assert.equal(L.deedUrl('pdm'), 'https://creativecommons.org/publicdomain/mark/1.0/'); assert.equal(L.deedUrl('by-nc-sa', '3.0'), 'https://creativecommons.org/licenses/by-nc-sa/3.0/'); assert.equal(L.deedUrl('nope'), '');
   assert.match(L.ncWarning('sound'), /This sound is licensed for non-commercial use only/); assert.match(L.saWarning('font'), /adapts this font/);
@@ -69,7 +69,7 @@ function licenceChecks(L) {
   assert.deepEqual(L.cleanCredit(L.cleanCredit(sh)), L.cleanCredit(sh));
   // credit lines
   assert.equal(L.creditLine(r), '"By Pad" by Pat Pad, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://example.org/by-pad');
-  assert.equal(L.creditLine({ id: 'c', title: 'Loop', author: 'A', licence: 'cc0', url: 'https://x.org/c' }), '"Loop" by A, CC0 (credit not required). Source: https://x.org/c');
+  assert.equal(L.creditLine({ id: 'c', title: 'Loop', author: 'A', licence: 'cc0', url: 'https://x.org/c' }), '"Loop" by A, CC0 1.0 (credit not required). Source: https://x.org/c');
   assert.match(L.creditLine({ id: 'n', title: 'N', licence: 'CC-BY-NC-SA-4.0' }), /Non-commercial: personal use only\. Share-Alike\.$/);
   assert.equal(L.creditLine({ id: 'f', title: 'Inter', author: 'R. Rasmus', licence: 'OFL-1.1' }), '"Inter" by R. Rasmus, OFL 1.1 (credit not required)');
   // creditsText: the items that ask for credit; all: true lists the rest; de-duplicated; code and font licences only with all
@@ -168,7 +168,8 @@ const lm = (name, from, to) => expectFail(name, async () => licenceChecks(await 
 await lm('ND is shown', 'if (p.nd) return', 'if (false) return');
 await lm('personal use unlocks Share-Alike', 'if (p.sa && !sa)', 'if (p.sa && !sa && !personal)');
 await lm('NC shown without the switch', 'if (p.nc && !personal)', 'if (false)');
-await lm('CC0 asks for credit', "cc0: CC('CC0', 'CC0', { credit: false,", "cc0: CC('CC0', 'CC0', { credit: true,");
+await lm('the CC0 label drops its version', "cc0: CC('CC0 1.0',", "cc0: CC('CC0',");
+await lm('CC0 asks for credit', "cc0: CC('CC0 1.0', 'CC0', { credit: false,", "cc0: CC('CC0 1.0', 'CC0', { credit: true,");
 await lm('unknown licences are shown', 'if (!p) return { shown: false', 'if (!p) return { shown: true');
 await lm('SPDX ids are not read', "s = s.replace(/^cc-/, '');", '');
 await lm('credits list every item', 'if (!all && parse(c.licence) && !needsCredit(c.licence)) continue;', '');
