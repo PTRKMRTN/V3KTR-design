@@ -2,6 +2,13 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.200 (2026-11-30)
+
+Two small INCEPTOR follow-ups: the empty-state body text and a disabled thumbnail. Nothing changes in an app that uses neither.
+- **`.vk-empty__body` is `--tx-2-hi`** (it inherited `--tx-2`, 3.29:1 on a raised ground; INCEPTOR's open-blank prompt failed axe on it). v0.41.145 fixed the other muted texts and missed this one.
+- **A disabled thumbnail:** `.vk-thumb[aria-disabled="true"]` and `.vk-thumb--card[aria-disabled="true"]` are dimmed to .38 with no hover wash and a not-allowed cursor; they keep the pointer so a why-tip shows (the rule "A disabled control says why").
+- Specimen group "Thumbnails" (rest, selected, disabled; the thumbnail was on the pending list). `node test/empty-thumb.test.mjs`: the colour, the dim, the no-wash and the cursor, each with a mutant.
+
 ## 0.41.199 (2026-11-29)
 
 The shared licence label for CC0 is "CC0 1.0" (KOMPOSITOR's shared-module check, M21; asset access alignment). `interactions/licence.js` names every licence with its version ("CC BY 4.0", "OFL 1.1", "Apache 2.0") except CC0, which printed "CC0" although its entry has version 1.0; "CC0 1.0" is the licence's name and what KOMPOSITOR's credits file already writes. The shown or hidden verdicts are unchanged, and the module's wording stays app-neutral for all four apps.

@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.199
+/* V3KTR design tokens · v0.41.200
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.199 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.200 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -1320,7 +1320,7 @@ button.vk-tag--sx:focus-visible{outline:var(--focus-ring);outline-offset:var(--f
    may lead it; don't add one. */
 .vk-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 16px;text-align:center;color:var(--tx-2);}
 .vk-empty__title{font-size:12px;color:var(--tx-1);}
-.vk-empty__body{font-size:11px;line-height:1.45;max-width:30ch;}
+.vk-empty__body{font-size:11px;line-height:1.45;max-width:30ch;color:var(--tx-2-hi);}   /* v0.41.200: --tx-2 is 3.29:1 on a raised ground; the body is real reading text (INCEPTOR open-blank, axe); v0.41.145 fixed the other muted texts and missed this one */
 /* T4 toast for an error (interactions/toast.js, kind 'error'): a red tint across the toast, not a red outline. */
 .vk-toast--error{background:color-mix(in srgb,var(--danger) 18%,var(--bg-2));color:var(--tx-0);}
 .vk-toast .vk-btn{margin-left:4px;}
@@ -1537,6 +1537,11 @@ button.vk-lnk:hover{background:color-mix(in srgb,var(--owner) var(--tint-ctrl),v
 .vk-thumb--card.is-selected .vk-thumb__pic::after{opacity:1;mix-blend-mode:color;}
 .vk-thumb--card:hover .vk-thumb__label,.vk-thumb--card.is-hover .vk-thumb__label{background:color-mix(in srgb,var(--accent) 32%,var(--bg-2));color:var(--tx-0);}
 .vk-thumb--card.is-selected .vk-thumb__label{background:var(--accent);color:var(--on-accent);}
+/* A thumbnail that cannot be used now (v0.41.200, INCEPTOR): dimmed to .38 like every disabled control, no hover wash, a not-allowed cursor. It keeps the pointer so a why-tip shows ("A disabled control says why"); the app ignores the click. */
+.vk-thumb[aria-disabled="true"],.vk-thumb--card[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}
+.vk-thumb[aria-disabled="true"]:hover::after,.vk-thumb[aria-disabled="true"].is-hover::after{opacity:0;}
+.vk-thumb--card[aria-disabled="true"]:hover .vk-thumb__pic::after,.vk-thumb--card[aria-disabled="true"].is-hover .vk-thumb__pic::after{opacity:0;}
+.vk-thumb--card[aria-disabled="true"]:hover .vk-thumb__label,.vk-thumb--card[aria-disabled="true"].is-hover .vk-thumb__label{background:var(--bg-2);color:var(--tx-1);}
 /* A tile still waiting for its thumbnail shows an X (v0.41.10, Patrick 2026-10-08, from his mockup, lifted from
    PROCESSOR's Looks grid): four strokes that stop short of the corners (7% in) and leave a gap at the centre,
    DARKER than the resting grey (--bg-1 on --bg-3). Drawn as an SVG mask so the colour stays a token; put
