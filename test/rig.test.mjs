@@ -1,4 +1,4 @@
-// node --test test/rig.test.mjs    (Node 18+, no dependencies)
+// node --test test/rig.test.mjs   (Node 18+, no dependencies)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRig, applyToLookAt, rig2d, RIGS, RIG_IDS } from '../motion/rig.js';
@@ -63,10 +63,9 @@ test('every rig closes its loop on every move (no jump, no kink)', () => {
   }
 });
 test('negative control: without the cross-fade the seam check fails', () => {
-  // On the periodic `hold` move the position seam is 3.6e-11 m with the cross-fade and 1.35e-2 m without it, so this fails only if the cross-fade is really switched off.
-  // (On a one-shot move like `walk` the angle already jumps at the cut with the cross-fade on, so that check could not fail on what it guards.)
+  // on the periodic hold move, so only the cross-fade can close the seam (a one-shot's angle already jumps at the cut)
   const s = seam(take('handheld', 'hold', 7, { _test: { noCrossfade: true } }));
-  assert.ok(s.pos > 1e-4, `the seam check must be able to fail (position seam ${s.pos} m)`);
+  assert.ok(s.pos > 1e-4, `the seam check must be able to fail (got ${s.pos} m without the cross-fade)`);
 });
 
 test('steady speed passes through; a stop overshoots', () => {
@@ -133,3 +132,40 @@ test('unitsPerMetre scales positions, not angles', () => {
 });
 
 test('profiles are frozen', () => { assert.throws(() => { RIGS.handheld.aim = 0; }); });
+
+test('export/import: an imported take reads the same numbers as the local bake, on every rig, looped and one-shot', () => {
+  for (const id of RIG_IDS) for (const [mv, extra] of [['orbit', {}], ['dolly', { loop: null, duration: L }]]) {
+    const opts = { profile: id, seed: 5, key: 'cam1', loop: L, unitsPerMetre: 10, ...extra };
+    const a = createRig(opts).bake(MOVES[mv]);
+    const take = structuredClone(a.export()); // what a Worker postMessage delivers
+    const b = createRig({ ...opts, take });
+    assert.equal(b.periodic, a.periodic);
+    for (let i = 0; i <= 300; i++) { const t = i / 300 * L - .01; assert.deepEqual(flat(b.sample(t, { amount: 1.3 })), flat(a.sample(t, { amount: 1.3 })), `${id}/${mv} at ${t}`); }
+    assert.deepEqual(b.bound(1), a.bound(1));
+  }
+});
+test('export/import: the transferred buffer works and import(take) on an existing rig matches createRig({ take })', () => {
+  const opts = { profile: 'handheld', seed: 9, loop: L };
+  const a = createRig(opts).bake(MOVES.walk), x = a.export();
+  const take = structuredClone(x, { transfer: [x.data.buffer] });
+  assert.equal(x.data.length, 0, 'the buffer moved');
+  const b = createRig(opts).import(take);
+  assert.deepEqual(flat(b.sample(2.2)), flat(a.sample(2.2)));
+});
+test('export/import: a take made with other inputs is refused', () => {
+  const take = createRig({ profile: 'gimbal', seed: 1, loop: L }).bake(MOVES.orbit).export();
+  for (const o of [{ profile: 'handheld' }, { seed: 2 }, { key: 'x' }, { loop: 5 }, { unitsPerMetre: 10 }, { rate: 120 }])
+    assert.throws(() => createRig({ profile: 'gimbal', seed: 1, loop: L, ...o, take }), /take was made with/);
+  const custom = { ...RIGS.gimbal, aim: .5 };
+  assert.throws(() => createRig({ profile: custom, seed: 1, loop: L, take }), /take was made with/);
+  assert.throws(() => createRig({ profile: 'gimbal', seed: 1, loop: L, take: { ...take, v: 99 } }), /take format/);
+  assert.throws(() => createRig({ profile: 'gimbal', seed: 1, loop: L, take: { ...take, data: take.data.slice(1) } }), /wrong size/);
+});
+test('negative control: a planted fault in the take fails the round-trip check', () => {
+  const opts = { profile: 'handheld', seed: 5, loop: L };
+  const a = createRig(opts).bake(MOVES.orbit), take = a.export();
+  const n = take.n, i = Math.round((take.warm + L + 2) * 240); take.data[3 * n + i] += 0.5; // det.yaw near t = 2 s
+  const b = createRig({ ...opts, take });
+  let worst = 0; for (let k = 0; k <= 600; k++) worst = Math.max(worst, Math.abs(b.sample(k / 100).dyaw - a.sample(k / 100).dyaw));
+  assert.ok(worst > 0.1, `the fault must show (worst pan difference ${worst} deg)`);
+});

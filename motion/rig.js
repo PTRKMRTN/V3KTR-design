@@ -1,4 +1,4 @@
-// V3KTR rig — shared real-camera motion engine (v0.1.0)
+// V3KTR rig — shared real-camera motion engine (v0.2.0)
 // One pure ES module, no dependencies, CPU only. Same inputs + seed => same take, at any fps.
 // Design: V3KTR-COWORK/reports/motion-engine/MOTION-ENGINE-2026-11-26.md
 //
@@ -10,7 +10,8 @@
 //
 // Units: positions in app units (unitsPerMetre converts to metres inside), angles in degrees, time in seconds.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
+const TAKE_V = 1; // take format version for export()/import()
 const DEG = Math.PI / 180;
 export const AXES = ['x', 'y', 'z', 'pan', 'tilt', 'roll', 'lens'];
 
@@ -129,6 +130,7 @@ const CH = ['r', 'u', 'f', 'yaw', 'pitch', 'roll', 'focus'];
  *  unitsPerMetre  app units per metre (DIMENSOR 10, metres 1)
  *  rate           simulation rate, default 240 Hz
  *  key            optional extra string mixed into the seed (e.g. camera id) so two cameras with the same seed differ
+ *  take           optional take from rig.export() (e.g. baked in a Worker); imported at once, no bake() needed
  */
 export function createRig(opts = {}) {
   const P = typeof opts.profile === 'string' ? RIGS[opts.profile] : opts.profile;
@@ -201,7 +203,31 @@ export function createRig(opts = {}) {
         sto.u[i] += bx + Bm.vib * Math.min(1, sp / .6) * vib[i]; sto.pitch[i] += bx * 8;
       }
     }
-    T = { det, sto, warm, n, B, periodic };
+    const Bp = new Float64Array((m + 1) * 3); for (let k = 0; k <= m; k++) { Bp[3 * k] = B[k].yaw; Bp[3 * k + 1] = B[k].focus; Bp[3 * k + 2] = B[k].fov; }
+    T = { det, sto, warm, n, m, Bp, periodic };
+    return api;
+  }
+
+  // identity of the inputs a take depends on (everything except the clean move, which the take already holds)
+  const ident = () => ({ profile: pid, profileHash: hashStr(JSON.stringify(P)), seed, key, loop, duration: dur, rate: R, unitsPerMetre: upm });
+  /** export() -> a take as plain data: { v, engine, ...identity, warm, n, m, periodic, data: Float64Array }.
+   *  data holds det (7 x n), sto (7 x n) and the base track (3 x (m+1)); pass data.buffer as a transferable. A fresh copy each call. */
+  function exportTake() {
+    if (!T) throw new Error('rig: call bake(clean) first');
+    const { n, m } = T, data = new Float64Array(14 * n + 3 * (m + 1));
+    CH.forEach((c, j) => { data.set(T.det[c], j * n); data.set(T.sto[c], (7 + j) * n); });
+    data.set(T.Bp, 14 * n);
+    return { v: TAKE_V, engine: VERSION, ...ident(), warm: T.warm, n, m, periodic: T.periodic, data };
+  }
+  /** import(take) -> the rig, reading the take exactly as if bake() had made it. Throws if the take was made with other inputs. */
+  function importTake(k) {
+    if (!k || k.v !== TAKE_V) throw new Error(`rig: take format ${k && k.v} is not ${TAKE_V}`);
+    const me = ident();
+    for (const f in me) if (k[f] !== me[f]) throw new Error(`rig: take was made with ${f} = ${k[f]}, this rig has ${me[f]}`);
+    const { n, m } = k, d = k.data;
+    if (!(d instanceof Float64Array) || d.length !== 14 * n + 3 * (m + 1) || m !== Math.round(dur * R)) throw new Error('rig: take data has the wrong size');
+    const det = {}, sto = {}; CH.forEach((c, j) => { det[c] = d.slice(j * n, (j + 1) * n); sto[c] = d.slice((7 + j) * n, (8 + j) * n); });
+    T = { det, sto, warm: k.warm, n, m, Bp: d.slice(14 * n), periodic: !!k.periodic };
     return api;
   }
 
@@ -218,8 +244,8 @@ export function createRig(opts = {}) {
     }
     return o;
   }
-  function baseAt(t) { const m = T.B.length - 1, x = (loop ? ((t % loop) + loop) % loop : Math.min(dur, Math.max(0, t))) * R, i = Math.min(m - 1, Math.floor(x)), f = x - i, a = T.B[i], b = T.B[i + 1];
-    return { yaw: a.yaw + wrapDeg(b.yaw - a.yaw) * f, focus: a.focus + (b.focus - a.focus) * f, fov: a.fov + (b.fov - a.fov) * f }; }
+  function baseAt(t) { const m = T.m, x = (loop ? ((t % loop) + loop) % loop : Math.min(dur, Math.max(0, t))) * R, i = Math.min(m - 1, Math.floor(x)), f = x - i, B = T.Bp, a = 3 * i, b = 3 * i + 3;
+    return { yaw: B[a] + wrapDeg(B[b] - B[a]) * f, focus: B[a + 1] + (B[b + 1] - B[a + 1]) * f, fov: B[a + 2] + (B[b + 2] - B[a + 2]) * f }; }
 
   /**
    * sample(t, { amount = 1, mask = {} }) -> offsets to add to the clean pose at time t
@@ -261,7 +287,8 @@ export function createRig(opts = {}) {
     return { pos, rot, fovScaleMin: fmin };
   }
 
-  const api = { bake, sample, bound, get baked() { return !!T; }, get periodic() { return T ? T.periodic : null; }, profile: P, id: pid, loop, duration: dur };
+  const api = { bake, sample, bound, export: exportTake, import: importTake, get baked() { return !!T; }, get periodic() { return T ? T.periodic : null; }, profile: P, id: pid, loop, duration: dur };
+  if (opts.take) importTake(opts.take);
   return api;
 }
 
@@ -296,9 +323,9 @@ export function applyToLookAt(pose, o) {
 }
 
 /**
- * rig2d(o, { focalPx, distance, unitsPerMetre }) for 2D apps (PROCESSOR Transform, KOMPOSITOR 2.5D).
+ * rig2d(o, { focalPx, distance }) for 2D apps (PROCESSOR Transform, KOMPOSITOR 2.5D).
  * focalPx: focal length in pixels of the virtual camera (frameHeight / (2 tan(fov/2))); distance: subject distance in app units.
- * Returns { dx, dy (px, +y down), rot (deg), scale } to compose after the clean transform.
+ * Returns { dx, dy (px, +y down), rot (deg), scale, shutterLean } to compose after the clean transform.
  */
 export function rig2d(o, { focalPx, distance = 30 }) {
   const D = distance, tanY = Math.tan(o.dyaw * DEG), tanP = Math.tan(o.dpitch * DEG);

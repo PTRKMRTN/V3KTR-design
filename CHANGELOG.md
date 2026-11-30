@@ -2,6 +2,14 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.202 (2026-11-30)
+
+Camera rig 0.2.0 (`REQ-DS-motion-rig-v020`; from the motion-engine session, asked for by DIMENSOR so it can bake camera rigs in a Web Worker). Behaviour only, no CSS, no UI pattern. Nothing changes in an app that does not call the new methods: against v0.1.0, all 8 rigs x 3 moves x looped and one-shot x 501 samples, plus `bound()`, are JSON-identical (24,048 checks, 0 differences).
+- **`motion/rig.js` 0.2.0:** new `rig.export()` (the baked take as versioned plain data with one transferable `Float64Array`), `rig.import(take)` and `createRig({ take })` (read it through the same path as a local bake). A take made with other inputs, including an edited profile object, or another take format is refused. The base track is stored as a packed `Float64Array` inside. The doc comment on `rig2d` now lists `shutterLean`. `VERSION` is `0.2.0`; still no imports, no DOM. Copied byte for byte from COWORK `reports/motion-engine/core/rig.js` at commit bc23b5431 (sha256 9d1f0a5886de10c7...).
+- **Vendoring:** one new top-level name, `TAKE_V`, so the file now adds 28 (listed in `motion/README.md` and AGENTS.md). PROCESSOR checks its module for it before taking the tag.
+- **`test/rig.test.mjs`:** 20 checks (16 + 4: the export/import round-trip on every rig, looped and one-shot, through `structuredClone`; the transferred buffer; refusal of a take made with other inputs; a negative control, a planted fault in the take fails the round-trip). Import path `../motion/rig.js` as in v0.41.184.
+- **`motion/README.md`:** the export/import usage, the end-of-move rule for `bake`, the 28 names.
+
 ## 0.41.201 (2026-11-30)
 
 A link style for Help > Licences (INCEPTOR's p1-ab-licences). Nothing changes in an app that has no link in a licence set.
