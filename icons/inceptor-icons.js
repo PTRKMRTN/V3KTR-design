@@ -27,7 +27,7 @@ export const INCEPTOR_ICONS = {
   eraser: '<path d="M4.500 14.500l8-8 6 6-6.500 6.500H8z"/><path d="M9.500 9l6 6" opacity="0.6"/><path d="M14 20.500h6" opacity="0.3"/>',
   builder: '<path d="M9 7.500a4.500 4.500 0 1 0 .1 0"/><path d="M15 7.500a4.500 4.500 0 1 0 .1 0" opacity="0.6"/><path d="M12 8.300a4.500 4.500 0 0 1 0 7.400 4.500 4.500 0 0 1 0-7.400z" fill="currentColor" stroke="none" opacity="0.3"/>',
   width: '<path d="M3 12c3-6 6-6 9 0s6 6 9 0M3 12c3 6 6 6 9 0s6-6 9 0"/><path d="M3 12h18" opacity="0.3"/>',
-  eyedrop: '<path d="M14 4l6 6-3 1-7 7H6v-4l7-7z"/><path d="M6 18l-2.500 2.500" opacity="0.6"/><path d="M10.500 9.500l4 4" opacity="0.3"/>',
+  eyedrop: '<path d="M4.53 18.33L11.96 8.79L15.21 12.04L5.67 19.47Z"/><path d="M10.9 7.73L12.1 6.53L17.47 11.9L16.27 13.1Z"/><path d="M12.52 6.95L16.13 3.34A3.2 3.2 0 0 1 20.66 7.87L17.05 11.48"/><path d="M8.64 13.67L10.33 15.36" opacity="0.6"/><circle cx="2.98" cy="21.02" r="1.2" fill="currentColor" stroke="none"/>',
   hand: '<path d="M8 13V6a1.500 1.500 0 0 1 3 0v5M11 11V4.500a1.500 1.500 0 0 1 3 0V11M14 11V6a1.500 1.500 0 0 1 3 0v7c0 4-2 7-6 7-3 0-4-2-6-5l-1.500-2.500a1.400 1.400 0 0 1 2.300-1.600L8 13"/>',
   zoom: '<path d="M10 4a6 6 0 1 0 .1 0M14.500 14.500L20 20"/><path d="M7.500 10h5M10 7.500v5" opacity="0.6"/>',
   snap: '<path d="M6 4v8a6 6 0 0 0 12 0V4M6 4h4v8a2 2 0 0 0 4 0V4h4"/><path d="M6 8h4M14 8h4" opacity="0.6"/>',

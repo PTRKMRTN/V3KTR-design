@@ -40,7 +40,7 @@ export const MENU_ICONS = {
   dup: '<rect x="8" y="8" width="12" height="12"/><path d="M4 16V4h12"/>',
   export: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 20h16"/>',
   eye: '<path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',
-  eyedrop: '<path d="M14 4l6 6-3 1-7 7H6v-4l7-7z"/><path d="M6 18l-2.500 2.500" opacity="0.6"/><path d="M10.500 9.500l4 4" opacity="0.3"/>',   // v0.41.151: sample a colour (INCEPTOR's approved eyedrop, promoted; PROCESSOR Emit From key colour). A point pick stays 'pick'.
+  eyedrop: '<path d="M4.53 18.33L11.96 8.79L15.21 12.04L5.67 19.47Z"/><path d="M10.9 7.73L12.1 6.53L17.47 11.9L16.27 13.1Z"/><path d="M12.52 6.95L16.13 3.34A3.2 3.2 0 0 1 20.66 7.87L17.05 11.48"/><path d="M8.64 13.67L10.33 15.36" opacity="0.6"/><circle cx="2.98" cy="21.02" r="1.2" fill="currentColor" stroke="none"/>',   // v0.41.151: sample a colour (INCEPTOR's eyedrop, promoted; REDRAWN v0.41.205 as a dropper with a bulb, a ferrule, a tapered glass tube and a drop, because the first drawing read as a syringe; PROCESSOR Emit From key colour). A point pick stays 'pick'.
   eyeOff: '<path d="M3 3l18 18M6.5 7.5C3.800 9.300 2 12 2 12s4 6.500 10 6.500c1.700 0 3.200-.500 4.500-1.200M10 5.800A9 9 0 0112 5.500c6 0 10 6.500 10 6.500a16 16 0 01-2.600 3.200"/>',
   fav: '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6-5.300-2.900-5.300 2.900 1.100-6L3.400 9.800l6-.8z"/>',   // v0.41.157: favourite, off
   faved: '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6-5.300-2.900-5.300 2.900 1.100-6L3.400 9.800l6-.8z" fill="currentColor"/>',   // v0.41.157: favourite, on (solid)

@@ -2,6 +2,12 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.205 (2026-11-30)
+
+The eyedropper is redrawn (`REQ-DS-eyedrop-icon-r1`; Patrick: "the current one is reading like a syringe more than an eye dropper"). Same name, same place, one drawing in both files; nothing else changes.
+- **`MENU_ICONS.eyedrop` and `INCEPTOR_ICONS.eyedrop`** are a dropper now: a rounded bulb, a ferrule, a glass tube that tapers to a tip, a level mark in the tube and one drop under the tip (the only fill). The old drawing was a blunt barrel with a thin needle, which read as a syringe or a marker.
+- Measured at true 14px against all 488 drawings: nearest partner `pen` 0.564 (the old drawing was 0.686 against `pencil`); with half-pixel shifts 0.634. Ink margins 1.7 on all four sides, 25% box centre 7,7.
+
 ## 0.41.204 (2026-11-30)
 
 One INCEPTOR rail icon (`REQ-DS-inceptor-rail-icon-glyph-r1`; asked for by the INCEPTOR build session for its new Glyph generator, row `gen-glyph`, between Differential growth and L-system). Nothing changes in an app that does not map it.
