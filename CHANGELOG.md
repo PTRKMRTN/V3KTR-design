@@ -2,6 +2,12 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.206 (2026-11-30)
+
+One INCEPTOR icon (`REQ-DS-glyphs-icon-r1`; asked for by the INCEPTOR build session for the Type menu's "Glyphs…" row, which must not share the Glyph generator's ink blot). Nothing changes in an app that does not map it.
+- **`glyphs`** in `icons/inceptor-icons.js`: one character cell, an omega sitting on a baseline inside a square (the cell at 0.6, the omega at full strength, the baseline running out to both sides of the feet at 0.3). It reads as "a font's symbols" and shares nothing with `glyph` (the generator) or `areatype` (a text box with a T).
+- At true 14px against all 488 drawings the nearest is `srcobject` 0.608; with half-pixel shifts the worst is 0.581. Ink margins 2.8 on all four sides, 25% box centre 7,7.
+
 ## 0.41.205 (2026-11-30)
 
 The eyedropper is redrawn (`REQ-DS-eyedrop-icon-r1`; Patrick: "the current one is reading like a syringe more than an eye dropper"). Same name, same place, one drawing in both files; nothing else changes.
