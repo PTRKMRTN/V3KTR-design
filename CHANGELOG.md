@@ -2,6 +2,12 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.204 (2026-11-30)
+
+One INCEPTOR rail icon (`REQ-DS-inceptor-rail-icon-glyph-r1`; asked for by the INCEPTOR build session for its new Glyph generator, row `gen-glyph`, between Differential growth and L-system). Nothing changes in an app that does not map it.
+- **`glyph`** in `icons/inceptor-icons.js`: a left-right symmetric ink blot (a closed curve with a cleft at the top and the bottom, like a Rorschach blot or a circuit-board glyph) with a trace out of each side ending in a round pad. The blot is at full strength, the traces at 0.6, the pads are dots. Centred in the 24 frame (ink margins 2.1 / 2.1 / 5.5 / 5.5, 25 % box centre 7, 7 at 14px). Against every other drawing at true 14px its nearest partner is 0.606 (the app's `star2`), 0.612 at half a pixel off; the bar is 0.65. The duplicate check is clean and its control fails.
+- INCEPTOR maps `gen-glyph` to `glyph` through `SAME_AS` and drops its named placeholder. The stems the generator can make at 45 and 90 degrees are not drawn: at 14px they turned the blot into a face or a jellyfish.
+
 ## 0.41.203 (2026-11-30)
 
 The Help menu gets a Licences row (`REQ-DS-help-licences-row-r1`; Patrick answered card `DS-licences-help-row` on 2026-11-30, option A: "Add a Licences row after Terms in every app"). Documentation only: no CSS, no script, no icon.
