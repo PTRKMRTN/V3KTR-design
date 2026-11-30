@@ -4,7 +4,7 @@
 
 - **Pull it like `interactions/scrub.js`:** at a pinned design tag, path `motion/rig.js` (no dist copy; the file is the artifact). An app that bundles an engine core (PROCESSOR's headless export) includes the pulled file there so export gives the same frames as the app.
 - Design note: `V3KTR-COWORK/reports/motion-engine/MOTION-ENGINE-2026-11-26.md`. Proof page (same algorithm, same numbers): https://claude.ai/artifact/W7HgKn6PERGyuAMtZVRquy
-- Tests: `node --test test/rig.test.mjs` (Node 18+). 20 checks, three of them negative controls (the seam check fails without the loop cross-fade; the character check fails when two profiles are swapped; the export/import round-trip check fails on a planted fault in an imported take).
+- Tests (Node 18+): `node --test test/rig.test.mjs` (the motion session's file, 20 checks, three of them negative controls: the seam check fails without the loop cross-fade; the character check fails when two profiles are swapped; the export/import round-trip check fails on a planted fault in an imported take) and `node --test test/rig-take.test.mjs` (the design repo's own, 3 checks: an edited profile object of the same name is refused by the profile hash; the rig keeps its own copy of an imported take; each fails on its mutant).
 - Version: `VERSION` in the module (`0.2.0`), separate from the design tag.
 
 ## API
@@ -35,7 +35,7 @@ const rig = createRig({ ...opts, take });                              // or cre
 ```
 
 - `bake()` once per change of the clean move, rig, seed or loop length (about 18 to 30 ms). Amount (0 to 200 %) and the axis mask apply in `sample()`, so dragging them costs nothing.
-- `export()` returns the baked take as plain, versioned data (a fresh copy each call; about 0.6 MB for a 6 s loop, one transferable `Float64Array`). `import(take)` / `createRig({ take })` reads it through the same path as a local bake and gives the same numbers. It refuses a take made with other inputs (profile, including an edited profile object, seed, key, loop or duration, rate, `unitsPerMetre`) or another take format, so a stale take throws instead of playing the wrong motion. The clean move is not checked: re-bake when it changes, as before. A Worker needs only `rig.js` (no DOM, no imports); DIMENSOR bakes its camera rigs this way.
+- `export()` returns the baked take as plain, versioned data (a fresh copy each call; about 0.6 MB for a 6 s loop, one transferable `Float64Array`). `import(take)` / `createRig({ take })` reads it through the same path as a local bake and gives the same numbers. It refuses a take made with other inputs (profile, including an edited profile object, seed, key, loop or duration, rate, `unitsPerMetre`) or another take format, so a stale take throws instead of playing the wrong motion. The clean move is not checked: re-bake when it changes, as before. It does not compare the engine version or check a take's own `n` and `warm`: bake and import with the same `rig.js`, and treat a stored take as stale when the file changes. The rig keeps its own copy of an imported take (editing or transferring `take.data` afterwards changes nothing). A Worker needs only `rig.js` (no DOM, no imports); DIMENSOR bakes its camera rigs this way.
 - `sample(t)` is a pure read of the baked take: any fps, any order, sub-frame times for motion blur.
 - Mask keys: `x y z pan tilt roll lens` (the same as `AXES`); a key set to 0 zeroes that axis, any other value scales it.
 - Amount 0 returns zero offsets exactly; a camera without a rig record is untouched.
