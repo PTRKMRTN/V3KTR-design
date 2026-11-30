@@ -1742,6 +1742,6 @@ button.vk-thumb{border:0;padding:0;background:none;font:inherit;color:inherit;te
 .vk-lic__head{display:flex;align-items:center;gap:12px;min-height:var(--row-h);}
 .vk-lic__name{flex:1 1 auto;min-width:0;color:var(--tx-0);font-weight:600;font-size:var(--fs-row);}
 .vk-lic__name small{display:block;font:9.5px var(--mono);color:var(--tx-2-hi);font-weight:400;}
-.vk-lic a{color:var(--tx-1);text-decoration:underline;cursor:pointer;}   /* v0.41.201: the Source link, same as .vk-store-detail a; the browser blue failed axe on --bg-3 (INCEPTOR) */
+.vk-lic a{color:var(--tx-1);font-size:var(--fs-row);text-decoration:underline;cursor:pointer;}   /* v0.41.201: the Source link, same as .vk-store-detail a; the browser blue failed axe on --bg-3 (INCEPTOR) */
 .vk-lic a:hover{color:var(--tx-0);}
 .vk-lic__text{margin:8px 0 0;padding:8px 10px;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-word;background:var(--bg-1);color:var(--tx-1);font:10px/1.5 var(--mono);user-select:text;}

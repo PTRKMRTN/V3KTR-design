@@ -5,8 +5,8 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 ## 0.41.201 (2026-11-30)
 
 A link style for Help > Licences (INCEPTOR's p1-ab-licences). Nothing changes in an app that has no link in a licence set.
-- **`.vk-lic a`** is `--tx-1`, underlined, with the pointer, and `--tx-0` on hover: the same link as `.vk-store-detail a`. The browser's blue failed axe contrast on the set's `--bg-3` in every row (the Source link in `.vk-lic__head`). INCEPTOR drops its local `.vk-lic__head a` rule on this tag.
-- `node test/asset-browser.test.mjs`: the link's colour, underline and pointer, 4.5:1 on `--bg-3` in all four app themes, and a mutant (the rule removed).
+- **`.vk-lic a`** is `--tx-1`, the name's size (`--fs-row`, so it does not fall back to the page's 16px in a dialog on `<body>`), underlined, with the pointer, and `--tx-0` on hover: the same link as `.vk-store-detail a`. The browser's blue failed axe contrast on the set's `--bg-3` in every row (the Source link in `.vk-lic__head`). INCEPTOR drops its local `.vk-lic__head a` rule on this tag.
+- `node test/asset-browser.test.mjs`: the link's colour, size, underline and pointer, 4.5:1 on `--bg-3` in all four app themes, and a mutant (the rule removed).
 
 ## 0.41.200 (2026-11-30)
 

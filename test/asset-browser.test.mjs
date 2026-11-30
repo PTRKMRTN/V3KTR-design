@@ -38,7 +38,7 @@ async function checks(c) {
       starOn: cs(sp[0].querySelector('.vk-ab__lead'), 'color'), starOff: cs(sp[2].querySelector('.vk-ab__lead'), 'color'),
       tagAc: cs(tagA, 'color'), tagBc: cs(tagB, 'color'), tagAh: r(tagA).height, tagBh: r(tagB).height, tagAnow: cs(tagA, 'whiteSpace'),
       credOver: cred.scrollWidth > cred.clientWidth, credTO: cs(cred, 'textOverflow'), credSel: cs(cred, 'userSelect'),
-      licBg: cs(lic, 'backgroundColor'), licA: cs(q('#lica'), 'color'), licAdec: cs(q('#lica'), 'textDecorationLine'), licAcur: cs(q('#lica'), 'cursor'), ltHidden: cs(q('#lt'), 'display'), lt2: cs(q('#lt2'), 'display'), lt2Sel: cs(q('#lt2'), 'userSelect'),
+      licBg: cs(lic, 'backgroundColor'), licA: cs(q('#lica'), 'color'), licAfs: cs(q('#lica'), 'fontSize'), licNamefs: cs(q('.vk-lic__name'), 'fontSize'), licAdec: cs(q('#lica'), 'textDecorationLine'), licAcur: cs(q('#lica'), 'cursor'), ltHidden: cs(q('#lt'), 'display'), lt2: cs(q('#lt2'), 'display'), lt2Sel: cs(q('#lt2'), 'userSelect'),
       bg3: tok('background-color', 'var(--bg-3)'), tx1: tok('color', 'var(--tx-1)'), accent: tok('color', 'var(--accent)'), tx0: tok('color', 'var(--tx-0)'), curName: cs(cur[1].querySelector('.vk-ab__name b'), 'color'), selSmall: cs(cur[0].querySelector('small'), 'color'), selCell: cs(cur[0].querySelector('.vk-ab__cell'), 'color'), selLead: cs(cur[2].querySelector('.vk-ab__lead'), 'color'), selLeadOn: cs(cur[0].querySelector('.vk-ab__lead'), 'color'), selCurName: cs(cur[0].querySelector('.vk-ab__name b'), 'color'), tagBbg: cs(tagB, 'backgroundColor'), tagAbg: cs(tagA, 'backgroundColor'), ltMax: cs(ltb, 'maxHeight'), ltOv: cs(ltb, 'overflowY'),
       boldTO: cs(bold, 'textOverflow'), boldCut: bold.scrollWidth > bold.clientWidth, prevSize: cs(sp[0].querySelector('.vk-ab__prev'), 'fontSize'), bg2: cs(q('#shell'), 'backgroundColor') }; });
   const ok = (cond, m) => { if (!cond) bad.push(m); };
@@ -52,6 +52,7 @@ async function checks(c) {
   ok(g.tagAh === g.tagBh, `a licence tag never wraps (${g.tagAh}, ${g.tagBh}, ${g.tagAnow})`);
   ok(g.credOver && g.credTO === 'ellipsis' && g.credSel === 'text', `the credit line is cut with an ellipsis and selectable (${g.credOver}, ${g.credTO}, ${g.credSel})`);
   ok(g.licA === g.tx1 && g.licAdec === 'underline' && g.licAcur === 'pointer', `the Source link in a licence set is --tx-1, underlined, with the pointer (${g.licA} against ${g.tx1}, ${g.licAdec}, ${g.licAcur})`);
+  ok(g.licAfs === g.licNamefs && g.licAfs === '11.5px', `the link is the name's size, 11.5px (${g.licAfs} against ${g.licNamefs})`);
   ok(g.licBg === g.bg3, `a licence set rests on --bg-3 (${g.licBg} against ${g.bg3})`);
   ok(g.curName === g.accent, `the item in use takes the accent at rest (${g.curName} against ${g.accent})`);
   ok([g.selSmall, g.selCell, g.selLead, g.selLeadOn, g.selCurName].every((x) => x === g.tx0), `everything on a selected row is --tx-0 (${[g.selSmall, g.selCell, g.selLead, g.selLeadOn, g.selCurName]})`);
@@ -104,7 +105,8 @@ const mutants = [
   ['the cursor ring is drawn outside', () => sub('outline-offset:-2px;}\n.vk-ab__lead', 'outline-offset:2px;}\n.vk-ab__lead').replace(/\r?\n/g, '\n')],
   ['a selected row keeps grey text', () => rm(/\.vk-ab__row\.is-selected \.vk-ab__name small,[^{]*\{color:var\(--tx-0\);\}/)],
   ['a hovered item in use keeps the accent', () => sub(',.vk-ab__row:hover .vk-ab__lead.is-on,.vk-ab__row:hover.is-current .vk-ab__name b{color:var(--tx-0);}', '{color:var(--tx-0);}')],
-  ['the licence Source link keeps the browser colour', () => sub('.vk-lic a{color:var(--tx-1);text-decoration:underline;cursor:pointer;}', '')],
+  ['the licence Source link keeps the browser colour', () => sub('.vk-lic a{color:var(--tx-1);font-size:var(--fs-row);text-decoration:underline;cursor:pointer;}', '')],
+  ['the licence Source link takes the page size', () => sub('.vk-lic a{color:var(--tx-1);font-size:var(--fs-row);', '.vk-lic a{color:var(--tx-1);')],
   ['a licence set has no ground', () => sub('.vk-lic{background:var(--bg-3);padding:8px 10px;}', '.vk-lic{padding:8px 10px;}')],
   ['the item in use has no accent', () => sub('.vk-ab__row.is-current .vk-ab__name b{color:var(--accent);}', '')],
   ['the caution tag keeps the neutral tint', () => sub('background:color-mix(in srgb,var(--status-caution) 12%,var(--bg-0));', '')],
