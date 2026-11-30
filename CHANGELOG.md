@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.203 (2026-11-30)
+
+The Help menu gets a Licences row (`REQ-DS-help-licences-row-r1`; Patrick answered card `DS-licences-help-row` on 2026-11-30, option A: "Add a Licences row after Terms in every app"). Documentation only: no CSS, no script, no icon.
+- **AGENTS.md "T5 Help menu":** the order is now **Guide · Shortcuts · Contact · Privacy · Terms · Licences · About <APP>**, icon `doc` (the same as Terms). The row opens the shared Licences dialog (`.vk-lic`, v0.41.195 to v0.41.201). INCEPTOR keeps its Library route as a second way in; DIMENSOR moves its Licences out of the About submenu to this row; PROCESSOR and KOMPOSITOR add the row.
+
 ## 0.41.202 (2026-11-30)
 
 Camera rig 0.2.0 (`REQ-DS-motion-rig-v020`; from the motion-engine session, asked for by DIMENSOR so it can bake camera rigs in a Web Worker). Behaviour only, no CSS, no UI pattern. Nothing changes in an app that does not call the new methods: against v0.1.0, all 8 rigs x 3 moves x looped and one-shot x 501 samples, plus `bound()`, are JSON-identical (24,048 checks, 0 differences).
