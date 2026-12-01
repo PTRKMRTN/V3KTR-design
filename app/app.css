@@ -1,4 +1,4 @@
-/* V3KTR app layer · v0.41.206 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.207 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -428,6 +428,9 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 .vk-menu-ic{display:flex;flex:0 0 14px;width:14px;color:var(--tx-2);}
 .vk-menu-item:hover .vk-menu-ic,.vk-menu-item.is-hover .vk-menu-ic{color:inherit;}
 .vk-menu-item.is-disabled .vk-menu-ic{opacity:.5;}
+/* v0.41.207 (INCEPTOR audit): a disabled item never lights on hover (the generic hover above filled it with the accent while its text stayed grey) and keeps a keyboard cursor, a step lighter than the pop. It still keeps the pointer so its why-tip shows. */
+.vk-menu-item.is-disabled:hover,.vk-menu-item.is-disabled.is-hover{background:none;color:var(--tx-2);}
+.vk-menu-item.is-disabled:focus-visible{background:var(--bg-4);color:var(--tx-1);}
 .vk-menu-item:has(> .vk-menu-ic, > .vk-menu-check) .vk-menu-kbd{padding-left:18px;}
 
 /* ---------------------------------------------------------------- selects */
@@ -780,6 +783,8 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 .vk-icon-tog:hover,.vk-icon-tog.is-hover{background:color-mix(in srgb,var(--accent) var(--tint-hover),transparent);color:var(--tx-0);}
 .vk-icon-tog[aria-pressed="true"],.vk-icon-tog.is-on{color:var(--accent);}
 .vk-icon-tog svg{width:15px;height:15px;display:block;}
+.vk-icon-tog[aria-disabled="true"]{opacity:.38;cursor:default;}   /* v0.41.207: a disabled toggle is .38 like every disabled control, keeps the pointer for its why-tip, and does not fill on hover */
+.vk-icon-tog[aria-disabled="true"]:hover,.vk-icon-tog[aria-disabled="true"].is-hover{background:none;color:inherit;}
 
 /* NARROW SCRUB (v0.41.112, Patrick 2026-11-13: "a new behaviour I like"; mock V3KTR-COWORK/reports/narrow-scrub-mock/): .vk-vscrub is a 30px one-number vertical tile for any viewport toolbar or tool column (never side panels or workspace tabs: those keep the labelled .vk-scrub). Fill = value, icon + number inside. Behaviour: interactions/vscrub.js (drag, wheel, arrows). Was .vk-vscrub (v0.41.110), the old name is gone.
 /* Viewport tool controls (v0.41.110, Patrick 2026-11-13, option B of mock V3KTR-COWORK/reports/tool-controls-mock/): while a viewport tool mode is active
@@ -805,6 +810,7 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 .vk-vscrub>i{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--accent) 30%,transparent);pointer-events:none;}
 .vk-vscrub>svg{position:relative;width:14px;height:14px;color:var(--tx-1);}
 .vk-vscrub>span{position:relative;}
+.vk-vscrub__name{position:relative;font:inherit;color:var(--tx-1);}   /* v0.41.207: the three-letter name above the value on a tool's number tile (v0.41.163, "tool-tile faces"); markup <b class="vk-vscrub__name" aria-hidden="true">PEN</b> before the value span */
 .vk-vscrub:hover{background:var(--bg-4);}
 .vk-vscrub:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 /* Horizontal narrow scrub (v0.41.172, INCEPTOR's zoom % in the bottom viewport toolbar): the same one-number tile laid flat for a HORIZONTAL toolbar. 26px tall like the toolbar buttons beside it, icon and number side by side, the fill grows left to right, drag along x (right = more), the wheel and Left/Right and Up/Down arrows as before. Markup as .vk-vscrub plus the modifier. */
@@ -813,6 +819,7 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 /* Value tile (v0.41.116, PROCESSOR render scale): a 30px .vk-vtools__t showing a short value ("1x", "50%") in mono, with (the click opens a .vk-vtools__fly). Tip names it. Fit/100% pair (v0.41.116): a plain .vk-vtools__t under a .vk-vscrub (frame icon = fit, actual icon = 100%); the app swaps the icon and tip, click toggles. */
 .vk-vtools__t--val{position:relative;font:600 9px var(--mono);}
 .vk-vtools__t--val:focus-within{outline:2px solid var(--accent);outline-offset:-2px;}
+.vk-vtools__t--val[aria-pressed="true"]{color:var(--tx-0);box-shadow:inset 0 -2px 0 var(--accent);}   /* v0.41.207: a pressed text tile keeps --tx-0 and shows pressed with an accent bar; accent text at 9px is 4.0:1 on --bg-3 (axe) */
 /* TILE FLY-OUT (v0.41.119, Patrick 2026-11-13: the native select list looked off-brand; "tiles folding out to the left", the option-A flyout of the tool-controls mock). A picker in a tool column: .vk-vtools__fly wraps the face tile (.vk-vtools__t--val, shows the value) and .vk-vtools__opts, a row of 30px option tiles that opens to its LEFT, level with the tile, 2px apart. Option = .vk-vtools__o (hugs its text, 9px side padding, mono 10px caps); the chosen one is accent-filled. Behaviour interactions/vfly.js. Replaces the old transparent-select value tile. */
 .vk-vtools__fly{position:relative;}
 /* TOOL GROUPS AS A SOLID BLOCK THAT PUSHES (v0.41.170, Patrick 2026-11-18, card DS-tool-push, "i like (3)"). Replaces the fly-out list of v0.41.165. A group tile opens its members as ONE solid block under it and the tiles below move down. Markup:

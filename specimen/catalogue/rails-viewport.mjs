@@ -58,13 +58,15 @@ export default {
       name: 'Tool column: tiles, narrow scrub, fly-out',
       since: '0.41.119',
       rule: 'AGENTS.md "Tool-column extras"; interactions/vscrub.js, vfly.js',
-      classes: ['vk-vtools', 'vk-vscrub', 'vk-brush-ring'],
-      note: 'The column down the right of a viewport while a tool is on: 30px tiles, a done tile, a one-number vertical scrub, a value tile that folds a picker out to the left.',
-      html: `<div style="position:relative;width:360px;height:250px;background:var(--bg-1)"><div class="vk-vtools" style="position:absolute;right:12px;top:10px">
+      classes: ['vk-vtools', 'vk-vscrub', 'vk-vscrub__name', 'vk-brush-ring'],
+      note: 'The column down the right of a viewport while a tool is on: 30px tiles, a done tile, a one-number vertical scrub (a number tile names itself with a three-letter name above the value, v0.41.207), a value tile that folds a picker out to the left, a pressed text tile shown by an accent bar.',
+      html: `<div style="position:relative;width:360px;height:330px;background:var(--bg-1)"><div class="vk-vtools" style="position:absolute;right:12px;top:10px">
     <button class="vk-vtools__t vk-vtools__t--done" aria-label="Done"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button>
     <button class="vk-vtools__t" aria-pressed="true" aria-label="Brush">{{ic:path:16}}</button>
     <div class="vk-vscrub" role="slider" aria-label="Radius" aria-valuenow="0.94"><i style="height:62%"></i>{{ic:radius:14}}<span>0.94</span></div>
     <div class="vk-vscrub" role="slider" aria-label="Strength" aria-valuenow="50"><i style="height:50%"></i>{{ic:strength:14}}<span>50</span></div>
+    <div class="vk-vscrub" role="slider" aria-label="Pen width" aria-valuenow="3"><i style="height:40%"></i><b class="vk-vscrub__name" aria-hidden="true">PEN</b><span>3</span></div>
+    <button class="vk-vtools__t vk-vtools__t--val" aria-pressed="true" aria-label="Auto add">AA</button>
     <div class="vk-vtools__fly"><button class="vk-vtools__t vk-vtools__t--val" aria-expanded="true">AUTO</button><div class="vk-vtools__opts" role="menu"><button class="vk-vtools__o" aria-checked="true">Auto · full</button><button class="vk-vtools__o">Full</button><button class="vk-vtools__o">50%</button></div></div>
   </div><svg width="80" height="80" style="position:absolute;left:30px;top:80px"><circle class="vk-brush-ring" cx="40" cy="40" r="30"/></svg></div>`,
     },
