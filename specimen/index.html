@@ -885,7 +885,8 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 .vk-icon-tog[aria-pressed="true"],.vk-icon-tog.is-on{color:var(--accent);}
 .vk-icon-tog svg{width:15px;height:15px;display:block;}
 .vk-icon-tog[aria-disabled="true"]{opacity:.38;cursor:default;}   /* v0.41.207: a disabled toggle is .38 like every disabled control, keeps the pointer for its why-tip, and does not fill on hover */
-.vk-icon-tog[aria-disabled="true"]:hover,.vk-icon-tog[aria-disabled="true"].is-hover{background:none;color:inherit;}
+.vk-icon-tog[aria-disabled="true"]:hover,.vk-icon-tog[aria-disabled="true"].is-hover{background:none;color:var(--tx-2);}
+.vk-icon-tog[aria-disabled="true"][aria-pressed="true"]:hover,.vk-icon-tog[aria-disabled="true"].is-on:hover,.vk-icon-tog[aria-disabled="true"][aria-pressed="true"].is-hover{color:var(--accent);}   /* r2: a disabled toggle does not change colour on hover; a disabled one that is also on keeps its accent */
 
 /* NARROW SCRUB (v0.41.112, Patrick 2026-11-13: "a new behaviour I like"; mock V3KTR-COWORK/reports/narrow-scrub-mock/): .vk-vscrub is a 30px one-number vertical tile for any viewport toolbar or tool column (never side panels or workspace tabs: those keep the labelled .vk-scrub). Fill = value, icon + number inside. Behaviour: interactions/vscrub.js (drag, wheel, arrows). Was .vk-vscrub (v0.41.110), the old name is gone.
 /* Viewport tool controls (v0.41.110, Patrick 2026-11-13, option B of mock V3KTR-COWORK/reports/tool-controls-mock/): while a viewport tool mode is active

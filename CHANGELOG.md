@@ -6,7 +6,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
 Four rules INCEPTOR had to re-declare, now shared (the INCEPTOR UI audit, `V3KTR-COWORK/reports/inceptor-audit/AUDIT.md`, items B5 to B8; `REQ-DS-shared-gaps-r1`). No new look: each is the rule INCEPTOR already draws, written once.
 - **A disabled menu item never lights on hover:** `.vk-menu-item.is-disabled` on hover (and `.is-hover`) keeps no fill and `--tx-2` text (its icon and shortcut already did); on keyboard focus it shows `--bg-4` with `--tx-1`. It still keeps the pointer so its why-tip shows. Before, the generic hover filled it with the accent while the text stayed grey.
-- **A disabled icon toggle:** `.vk-icon-tog[aria-disabled="true"]` is .38, keeps the pointer, and does not fill on hover.
+- **A disabled icon toggle:** `.vk-icon-tog[aria-disabled="true"]` is .38, keeps the pointer, and changes neither fill nor colour on hover (a disabled one that is also on keeps its accent).
 - **A pressed text tile:** `.vk-vtools__t--val[aria-pressed="true"]` keeps `--tx-0` and shows an accent bar under it (accent text at 9px is 4.0:1 on `--bg-3`).
 - **`.vk-vscrub__name`:** the three-letter name above a number tile's value (`--tx-1`, the tile's own 9px mono).
 - `node test/shared-gaps.test.mjs`: each rule measured in all four apps' themes, each with a mutant.

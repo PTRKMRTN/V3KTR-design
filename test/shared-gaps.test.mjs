@@ -20,6 +20,7 @@ const page = (c, app) => `<!doctype html><meta charset=utf-8><style>${c}</style>
 <div style="display:flex;gap:12px;padding:12px;background:var(--bg-2)">
  <button class="vk-icon-tog" id="tog"><svg viewBox="0 0 24 24"></svg></button>
  <button class="vk-icon-tog" id="togd" aria-disabled="true"><svg viewBox="0 0 24 24"></svg></button>
+ <button class="vk-icon-tog" id="togdp" aria-disabled="true" aria-pressed="true"><svg viewBox="0 0 24 24"></svg></button>
  <div class="vk-vscrub" id="vs"><i></i><b class="vk-vscrub__name" id="nm">PEN</b><span>3</span></div>
  <div class="vk-vtools"><button class="vk-vtools__t vk-vtools__t--val" id="tv"><span>Aa</span></button><button class="vk-vtools__t vk-vtools__t--val" id="tvp" aria-pressed="true"><span>Aa</span></button></div></div>`;
 const b = await chromium.launch({ channel: 'msedge' });
@@ -46,9 +47,15 @@ async function measure(c) {
     await p.evaluate(() => document.activeElement && document.activeElement.blur());
     await p.hover('#tog'); await p.waitForTimeout(40);
     if ((await cs('#tog', 'backgroundColor')) === none) bad.push(`${app}: an enabled icon toggle fills on hover (negative control)`);
+    await p.mouse.move(600, 380); await p.waitForTimeout(40);
+    const rest = await cs('#togd', 'color'), restp = await cs('#togdp', 'color');
     const t = { op: await cs('#togd', 'opacity'), cur: await cs('#togd', 'cursor'), pe: await cs('#togd', 'pointerEvents') };
     await p.hover('#togd'); await p.waitForTimeout(40);
-    const tb = await cs('#togd', 'backgroundColor');
+    const tb = await cs('#togd', 'backgroundColor'), hov = await cs('#togd', 'color');
+    await p.hover('#togdp'); await p.waitForTimeout(40);
+    const hovp = await cs('#togdp', 'color');
+    if (hov !== rest) bad.push(`${app}: a disabled icon toggle keeps its colour on hover (${rest} then ${hov})`);
+    if (hovp !== restp || restp !== acc.replace('rgb(', 'rgb(')) bad.push(`${app}: a disabled toggle that is also on keeps its accent, at rest and on hover (${restp} then ${hovp}, accent ${acc})`);
     if (t.op !== '0.38') bad.push(`${app}: a disabled icon toggle is .38 (${t.op})`);
     if (t.cur !== 'default' || t.pe === 'none') bad.push(`${app}: a disabled icon toggle keeps the pointer for its tip and shows the default cursor (${t.cur}, ${t.pe})`);
     if (tb !== none) bad.push(`${app}: a disabled icon toggle does not fill on hover (${tb})`);
@@ -68,7 +75,9 @@ try {
     ['a disabled item fills on hover again', sub('.vk-menu-item.is-disabled:hover,.vk-menu-item.is-disabled.is-hover{background:none;color:var(--tx-2);}', '')],
     ['a disabled item has no keyboard cursor', sub('.vk-menu-item.is-disabled:focus-visible{background:var(--bg-4);color:var(--tx-1);}', '')],
     ['a disabled icon toggle is not dimmed', sub('.vk-icon-tog[aria-disabled="true"]{opacity:.38;cursor:default;}', '')],
-    ['a disabled icon toggle fills on hover', sub('.vk-icon-tog[aria-disabled="true"]:hover,.vk-icon-tog[aria-disabled="true"].is-hover{background:none;color:inherit;}', '')],
+    ['a disabled icon toggle fills on hover', sub('.vk-icon-tog[aria-disabled="true"]:hover,.vk-icon-tog[aria-disabled="true"].is-hover{background:none;color:var(--tx-2);}', '')],
+    ['a disabled icon toggle brightens its icon on hover (color:inherit)', sub('{background:none;color:var(--tx-2);}\n.vk-icon-tog[aria-disabled="true"][aria-pressed', '{background:none;color:inherit;}\n.vk-icon-tog[aria-disabled="true"][aria-pressed')],
+    ['a disabled toggle that is also on loses its accent on hover', sub('.vk-icon-tog[aria-disabled="true"][aria-pressed="true"]:hover,.vk-icon-tog[aria-disabled="true"].is-on:hover,.vk-icon-tog[aria-disabled="true"][aria-pressed="true"].is-hover{color:var(--accent);}', '')],
     ['a narrow scrub name loses its colour', sub('.vk-vscrub__name{position:relative;font:inherit;color:var(--tx-1);}', '')],
     ['a pressed text tile is accent text again', sub('.vk-vtools__t--val[aria-pressed="true"]{color:var(--tx-0);box-shadow:inset 0 -2px 0 var(--accent);}', '')],
   ]) { let failed = false; try { const r = await measure(c); failed = r.length > 0; } catch (e) { if (/mutation changed nothing/.test(String(e))) throw e; failed = true; } ok(failed, 'the test must fail when: ' + name); }
