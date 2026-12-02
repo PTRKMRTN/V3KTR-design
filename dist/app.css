@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.208
+/* V3KTR design tokens · v0.41.209
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.208 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.209 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -689,6 +689,8 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 /* FLAT (v0.21.0): no keyline; a danger modal's title is a solid red band instead of a red outline. */
 .vk-modal{background:var(--bg-2);border:1px solid transparent;min-width:300px;max-width:min(440px,90vw);
   box-shadow:var(--app-shadow-modal);animation:vk-ui-pop 0.13s ease-out;}
+/* A wide dialog (v0.41.209, PROCESSOR's Licences dialog): 560px, still never wider than 90% of the window. The one width step above the default (300 to 440px); an app sets no width of its own. */
+.vk-modal--wide{width:560px;max-width:min(560px,90vw);}
 /* from .ui-card.danger */
 .vk-modal--danger{border-color:transparent;}
 /* from @keyframes uiPop */

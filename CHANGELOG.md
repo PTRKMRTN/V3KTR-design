@@ -2,6 +2,15 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.209 (2026-12-02)
+
+A wide dialog and a shared dialog focus trap (PROCESSOR's Help > Licences dialog, PR #596; `REQ-DS-dialog-width-focus-r1`). New: `.vk-modal--wide` in `app/app.css` and `interactions/modal-focus.js`. Nothing changes in an app until it adopts them.
+- **`.vk-modal--wide`:** 560px, never wider than 90% of the window; the one width above the default 300 to 440px. PROCESSOR's local `.ui-card.is-wide{width:560px}` is replaced by it.
+- **`trapFocus(modalEl, { initial })`** keeps Tab and Shift+Tab inside an open dialog and `release()` puts focus back on the opener. It reaches links with an href (PROCESSOR's own trap skipped them), buttons, fields, selects, text areas and tabindex 0; it skips disabled, tabindex -1, hidden and inert ones; an `aria-disabled` button stays in, so its why-tip is reachable. A dialog over a dialog: only the newest traps. No imports, names prefixed `mfx` / `MFX_`.
+- **AGENTS.md:** the Font project UI (composed-cell editor, Font generator specimen, Font export dialog) is named as three compositions of existing parts (ruling to INCEPTOR, no new class).
+- **Specimen:** two entries in Dialogs (A wide dialog; Tab stays inside a dialog).
+- **Tests:** `node test/modal-focus.test.mjs`, real Tab presses in Edge and the real CSS, 15 mutants each failing a check.
+
 ## 0.41.208 (2026-12-02)
 
 The shared colour picker (`REQ-DS-colour-picker-build-r1`; Patrick 2026-12-02, card `DS-colour-picker-area`: "A square and a hue bar"). New: `app/colour-picker.css` (class family `.vk-cpick*`, in `dist/app.css`) and `interactions/colour-picker.js`. Nothing changes in an app until it adopts it.

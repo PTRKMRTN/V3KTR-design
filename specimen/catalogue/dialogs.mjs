@@ -59,5 +59,24 @@ export default {
   <div class="vk-modal" style="width:300px"><div class="vk-modal__title">Mid-grey logo (the limit)</div><div style="padding:0 18px 16px"><div class="vk-dlg-preview vk-dlg-preview--checker"><svg viewBox="0 0 264 190"><circle cx="132" cy="95" r="52" fill="#838383"/></svg></div></div></div>
 </div>`,
     },
+    {
+      name: 'A wide dialog',
+      since: '0.41.209',
+      rule: 'AGENTS.md "Wide dialog and dialog focus"',
+      classes: ['vk-modal--wide'],
+      note: 'Add .vk-modal--wide for a dialog that lists things (PROCESSOR, Help > Licences): 560px, never wider than 90% of the window. It is the one width above the default (300 to 440px); an app sets no width of its own. Left: the default; right: wide.',
+      html: `<div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+  <div class="vk-modal"><div class="vk-modal__title">Default</div><div class="vk-modal__msg">Up to 440px wide.</div><div class="vk-modal__actions"><button class="vk-btn vk-btn--primary">Close</button></div></div>
+  <div class="vk-modal vk-modal--wide"><div class="vk-modal__title">Licences</div><div class="vk-modal__msg">560px wide, for a list of sets with a licence line each.</div><div class="vk-modal__actions"><button class="vk-btn vk-btn--primary">Close</button></div></div>
+</div>`,
+    },
+    {
+      name: 'Tab stays inside a dialog',
+      since: '0.41.209',
+      rule: 'AGENTS.md "Wide dialog and dialog focus"',
+      classes: [],
+      note: 'interactions/modal-focus.js: trapFocus(modalEl, { initial }) keeps Tab and Shift+Tab inside an open dialog and release() hands focus back to the control that opened it. It reaches links (a link with an href was unreachable in the first app trap), buttons, fields, selects, text areas and tabindex 0; it skips disabled, tabindex -1, hidden and inert ones; a button that is only aria-disabled stays in, so its why-tip can be reached. Dialogs over dialogs: only the newest traps. Escape and the scrim click stay with the app.',
+      html: `<div class="vk-modal"><div class="vk-modal__title">Tab order</div><div class="vk-modal__msg"><a href="#" style="color:var(--tx-1)">A link</a> comes first, then Cancel, then Export. Tab on Export goes back to the link.</div><div class="vk-modal__actions"><button class="vk-btn">Cancel</button><button class="vk-btn vk-btn--primary">Export</button></div></div>`,
+    },
   ],
 };
