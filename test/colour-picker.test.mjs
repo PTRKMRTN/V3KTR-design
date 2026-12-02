@@ -30,7 +30,7 @@ ok(JSON.stringify(m0.cpkHsvToRgb(360, 1, 1).map(Math.round)) === '[255,0,0]' && 
 
 // ---- the browser ----
 const b = await chromium.launch({ channel: 'msedge' });
-const page = (css) => `<!doctype html><meta charset=utf-8><style>${css}</style><body data-app="inceptor" style="margin:0;background:var(--bg-1)"><div id="anchorrow" style="position:absolute;left:400px;top:120px;width:260px;height:26px;background:var(--bg-3)"><button id="anchor" style="width:26px;height:26px">c</button></div><div id="h1" style="position:absolute;left:20px;top:20px"></div><div id="h2" style="position:absolute;left:20px;top:420px"></div>`;
+const page = (css) => `<!doctype html><meta charset=utf-8><style>${css}</style><body data-app="inceptor" style="margin:0;background:var(--bg-1)"><div id="anchorrow" style="position:absolute;left:400px;top:120px;width:260px;height:26px;background:var(--bg-3)"><button id="anchor" style="width:26px;height:26px">c</button></div><div id="nearedge" style="position:absolute;left:720px;top:200px;width:260px;height:26px;background:var(--bg-3)"><button id="anchor3" style="width:26px;height:26px">c</button></div><div id="wide" style="position:absolute;left:100px;top:300px;width:800px;height:26px;background:var(--bg-3)"><button id="anchor2" style="width:26px;height:26px">c</button></div><div id="h1" style="position:absolute;left:20px;top:20px"></div><div id="h2" style="position:absolute;left:20px;top:420px"></div>`;
 async function measure(css, src) {
   const p = await b.newPage({ viewport: { width: 1000, height: 760 } }); const bad = [];
   await p.setContent(page(css)); await p.waitForTimeout(60);
@@ -38,8 +38,8 @@ async function measure(css, src) {
   await p.evaluate(async (s) => { window.__m = await import('data:text/javascript;base64,' + s); }, b64);
   const ev = (f, a) => p.evaluate(f, a);
   await ev(() => {
-    window.log = { input: 0, commit: 0, none: 0, eye: 0 };
-    window.pk = __m.mountColourPicker(document.getElementById('h1'), { value: '#4d9bff', alpha: true, none: true, before: true, rgb: true, title: 'Fill', eyedropper: async () => { window.log.eye++; return '#112233'; }, onInput: () => window.log.input++, onCommit: () => window.log.commit++, onNone: () => window.log.none++ });
+    window.log = { input: 0, commit: 0, none: 0, eye: 0 }; window.hist = [];
+    window.pk = __m.mountColourPicker(document.getElementById('h1'), { value: '#4d9bff', alpha: true, none: true, before: true, rgb: true, title: 'Fill', eyedropper: async () => { window.log.eye++; return '#112233'; }, onInput: (c) => { window.log.input++; window.hist.push(c.hex); }, onCommit: () => window.log.commit++, onNone: () => window.log.none++ });
     window.pk2 = __m.mountColourPicker(document.getElementById('h2'), { value: '#ff8800' });
   });
   const box = (sel, root = '#h1') => ev(([s, r]) => { const e = document.querySelector(r + ' ' + s); const x = e.getBoundingClientRect(); return { x: x.x, y: x.y, w: x.width, h: x.height }; }, [sel, root]);
@@ -64,6 +64,10 @@ async function measure(css, src) {
   await p.mouse.move(area.x + area.w * .5, area.y + area.h * .5); await p.mouse.down();
   const sA = (await get()).s; await p.keyboard.down('Shift'); await p.mouse.move(area.x + area.w * .5 + area.w * .4, area.y + area.h * .5); const sB = (await get()).s; await p.keyboard.up('Shift'); await p.mouse.up();
   if (!(Math.abs(sB - sA) > .02 && Math.abs(sB - sA) < .06)) bad.push(`Shift while dragging moves a tenth as far (${(sB - sA).toFixed(3)} for 0.4 of the width)`);
+  // Shift released mid-drag: the value does not jump to the pointer
+  await p.mouse.move(area.x + area.w * .5, area.y + area.h * .5); await p.mouse.down(); await p.keyboard.down('Shift'); await p.mouse.move(area.x + area.w * .5 + area.w * .2, area.y + area.h * .5); await p.keyboard.up('Shift');
+  const sj0 = (await get()).s; await p.mouse.move(area.x + area.w * .5 + area.w * .2 + 1, area.y + area.h * .5); const sj1 = (await get()).s; await p.mouse.up();
+  if (Math.abs(sj1 - sj0) > .02) bad.push('releasing Shift mid-drag does not jump the value (' + sj0.toFixed(3) + ' to ' + sj1.toFixed(3) + ')');
   // hue drag
   await p.mouse.move(hue.x + hue.w * .5, hue.y + 6); await p.mouse.down(); await p.mouse.up();
   const g2 = await get(); const cssH = await ev(() => document.querySelector('#h1 .vk-cpick__area').style.getPropertyValue('--cpk-h'));
@@ -77,13 +81,24 @@ async function measure(css, src) {
   await ev(() => document.querySelector('#h1 .vk-cpick__alpha').focus()); const a0 = (await get()).a; await p.keyboard.press('ArrowLeft'); const a1 = (await get()).a; await p.keyboard.press('Shift+ArrowLeft'); const a2 = (await get()).a;
   if (Math.abs(a0 - a1 - .01) > .002 || Math.abs(a1 - a2 - .1) > .002) bad.push(`the alpha bar steps 1% and 10% (${(a0 - a1).toFixed(3)}, ${(a1 - a2).toFixed(3)})`);
   // hex field
-  await ev(() => { const i = document.querySelector('#h1 .vk-cpick__hex'); i.focus(); i.select(); }); await p.keyboard.type('ff0000'); const x1 = await get();
+  await ev(() => { log.commit = 0; window.hist = []; const i = document.querySelector('#h1 .vk-cpick__hex'); i.focus(); i.select(); }); await p.keyboard.type('ff0000'); const x1 = await get();
   if (x1.hex !== '#FF0000' || Math.round(x1.h) !== 0 || x1.s !== 1) bad.push('typing six digits sets the colour live (' + x1.hex + ')');
   await ev(() => { const i = document.querySelector('#h1 .vk-cpick__hex'); i.select(); }); await p.keyboard.type('f80'); const x2 = await get();
-  if (x2.hex !== '#FF8800') bad.push('three digits expand (' + x2.hex + ')');
-  await ev(() => { log.commit = 0; }); await p.keyboard.press('Enter'); if ((await ev(() => log.commit)) < 1) bad.push('Enter commits the hex');
+  if (x2.hex !== '#FF0000') bad.push('three digits are not applied while typing (' + x2.hex + ')');
+  await p.keyboard.press('Enter'); const x3 = await get();
+  if (x3.hex !== '#FF8800') bad.push('three digits expand on Enter (' + x3.hex + ')');
+  if ((await ev(() => log.commit)) !== 1) bad.push('typing a hex and pressing Enter commits once (' + (await ev(() => log.commit)) + ')');
   await ev(() => { const i = document.querySelector('#h1 .vk-cpick__hex'); i.focus(); i.select(); }); await p.keyboard.type('zz'); await ev(() => document.querySelector('#h1 .vk-cpick__hex').blur()); await p.waitForTimeout(30);
   if ((await ev(() => document.querySelector('#h1 .vk-cpick__hex').value)) !== '#FF8800') bad.push('a bad entry goes back to the current colour on blur');
+  if ((await ev(() => log.commit)) !== 1) bad.push('a bad entry commits nothing (' + (await ev(() => log.commit)) + ')');
+  // typing 4D9BFF never passes through the colour 4D9 would expand to; eight digits carry alpha
+  await ev(() => { window.hist = []; const i = document.querySelector('#h1 .vk-cpick__hex'); i.focus(); i.select(); }); await p.keyboard.type('4D9BFF80'); const e8 = await get(); const hist = await ev(() => window.hist.slice());
+  if (hist.includes('#44DD99')) bad.push('typing 4D9BFF does not pass through #44DD99 (' + hist.join(' ') + ')');
+  if (e8.hex !== '#4D9BFF' || Math.abs(e8.a - 128 / 255) > .01) bad.push('eight digits set the colour and the alpha (' + e8.hex + ', ' + e8.a.toFixed(3) + ')');
+  await ev(() => document.querySelector('#h1 .vk-cpick__hex').blur());
+  // a key that changes nothing commits nothing
+  await ev(() => pk.set('#FF0000', { silent: true })); await ev(() => { log.commit = 0; document.querySelector('#h1 .vk-cpick__area').focus(); }); await p.keyboard.press('ArrowRight');
+  if ((await ev(() => log.commit)) !== 0) bad.push('a key at the end of its range commits nothing');
   // rgb fields
   await ev(() => { const i = document.querySelector('#h1 [data-rgb="0"]'); i.focus(); i.value = '300'; i.dispatchEvent(new Event('input', { bubbles: true })); }); const r1 = await get();
   if (r1.r !== 255) bad.push('the R field clamps to 255 (' + r1.r + ')');
@@ -99,6 +114,9 @@ async function measure(css, src) {
   if (ey.hex !== '#112233' || (await ev(() => log.eye)) !== 1 || (await ev(() => log.commit)) < 1) bad.push('the eyedropper function sets and commits the colour (' + ey.hex + ')');
   const trueEye = await ev(() => { const h = document.createElement('div'); document.body.append(h); const q = __m.mountColourPicker(h, { eyedropper: true }); const has = !!h.querySelector('.vk-cpick__eye'); h.remove(); return [has, typeof window.EyeDropper === 'function']; });
   if (trueEye[0] !== trueEye[1]) bad.push('eyedropper:true shows the button only where the browser has an EyeDropper');
+  // the puck and the tick are drawn (--hdl-halo is a filter, not a colour)
+  const dr = await ev(() => { const c = (s) => getComputedStyle(document.querySelector('#h1 ' + s)); return { ps: c('.vk-cpick__puck').boxShadow, pf: c('.vk-cpick__puck').filter, tf: c('.vk-cpick__tick').filter }; });
+  if (!/255, 255, 255/.test(dr.ps) || dr.pf === 'none' || dr.tf === 'none') bad.push('the puck has its white ring and its halo, and the tick its halo (' + dr.ps + ' | ' + dr.pf + ' | ' + dr.tf + ')');
   // aria
   const aria = await ev(() => ({ area: document.querySelector('#h1 .vk-cpick__area').getAttribute('aria-valuetext'), hue: document.querySelector('#h1 .vk-cpick__hue').getAttribute('aria-valuenow') }));
   if (!/Saturation \d+%, brightness \d+%/.test(aria.area) || aria.hue == null) bad.push('the area and bars say their values (' + aria.area + ', ' + aria.hue + ')');
@@ -111,6 +129,12 @@ async function measure(css, src) {
   await ev(() => { const i = document.querySelector('.vk-cpick-pop .vk-cpick__area'); const r = i.getBoundingClientRect(); window.__in = [r.x + 10, r.y + 10]; });
   const inn = await ev(() => window.__in); await p.mouse.click(inn[0], inn[1]); if (!(await ev(() => !!document.querySelector('.vk-cpick-pop')))) bad.push('a press inside the popup keeps it open');
   await p.keyboard.press('Escape'); await p.waitForTimeout(30); if (await ev(() => !!document.querySelector('.vk-cpick-pop'))) bad.push('Esc closes the popup');
+  const near = await ev(() => { const a = document.getElementById('anchor3'), row = document.getElementById('nearedge'); const pp = __m.openColourPopup(a, { row, side: 'right', value: '#336699' }); const r = pp.el.getBoundingClientRect(), q = row.getBoundingClientRect(); pp.close(); return { right: r.right, left: r.left, rowLeft: q.left }; });
+  if (near.right > near.rowLeft) bad.push('a forced right side with no room flips to the left (' + Math.round(near.left) + ' to ' + Math.round(near.right) + ' against a row at ' + Math.round(near.rowLeft) + ')');
+  const wide = await ev(() => { const a = document.getElementById('anchor2'), row = document.getElementById('wide'); const pp = __m.openColourPopup(a, { row, side: 'right', value: '#336699' }); const r = pp.el.getBoundingClientRect(); pp.close(); return { left: r.left, right: r.right, w: window.innerWidth }; });
+  if (wide.left < 6 || wide.right > wide.w - 6 + .5) bad.push('a popup with no room on either side stays inside the window (' + Math.round(wide.left) + ' to ' + Math.round(wide.right) + ')');
+  const closed = await ev(() => { window.nclosed = 0; const pp = __m.openColourPopup(document.getElementById('anchor'), { row: document.getElementById('anchorrow'), onClose: () => window.nclosed++ }); pp.close(); pp.close(); return window.nclosed; });
+  if (closed !== 1) bad.push('close() is idempotent, onClose runs once (' + closed + ')');
   // one popup at a time; the eyedropper keeps it open
   await ev(() => { window.popup = __m.openColourPopup(document.getElementById('anchor'), { row: document.getElementById('anchorrow'), value: '#336699', eyedropper: async () => { await new Promise((r) => setTimeout(r, 500)); return '#000000'; } }); });
   await ev(() => { window.popup2 = __m.openColourPopup(document.getElementById('anchor'), { row: document.getElementById('anchorrow'), value: '#996633', eyedropper: async () => { await new Promise((r) => setTimeout(r, 500)); return '#000000'; } }); });
@@ -126,9 +150,17 @@ try {
   const bad = await measure(CSS, SRC); ok(!bad.length, bad.join('; '));
   for (const [name, [c, s]] of [
     ['a grey loses its hue', subS("if (!(keepHue && (s === 0 || v === 0))) H = h;", 'H = h;')],
-    ['Shift while dragging is not fine', subS('S = CPK_clamp(an.S + fx * CPK_FINE, 0, 1)', 'S = CPK_clamp(an.S + fx, 0, 1)')],
+    ['Shift while dragging is not fine', subS('const k = ev.shiftKey ? CPK_FINE : 1,', 'const k = 1,')],
     ['Shift+arrow steps the hue by 10 degrees', subS('(n === 10 ? 36 : 1)', '(n === 10 ? 10 : 1)')],
     ['three digits do not expand', subS("t = t.replace(/./g, (c) => c + c);", 't = t;')],
+    ['the puck loses its halo (the invalid box-shadow)', subC('box-shadow:0 0 0 2px #fff;filter:var(--hdl-halo);pointer-events:none;', 'box-shadow:0 0 0 2px #fff,0 0 0 3px var(--hdl-halo);pointer-events:none;')],
+    ['a commit with no change still fires', subS('if (k === lastKey) return; lastKey = k; ', '')],
+    ['releasing Shift jumps the value', subS('if (!anc || ev.shiftKey !== lastShift) {', 'if (!anc) {')],
+    ['the hex goes live at three digits', subS('if (/^#?[0-9a-f]{6}$/i.test(hexIn.value.trim()) ||', 'if (/^#?[0-9a-f]{3}$|^#?[0-9a-f]{6}$/i.test(hexIn.value.trim()) ||')],
+    ['eight digits are ignored', subS('eight = o.alpha && /^[0-9a-f]{8}$/i.test(t)', 'eight = false')],
+    ['a forced side with no room does not flip', subS("if (side === 'right' && room.right < w && room.left >= w) side = 'left'; else if (side === 'left' && room.left < w && room.right >= w) side = 'right';", '')],
+    ['the popup runs off the window', subS("CPK_clamp(side === 'left' ? r.left - gap - w : r.right + gap, 6, Math.max(6, win.innerWidth - w - 6))", "Math.max(6, side === 'left' ? r.left - gap - w : r.right + gap)")],
+    ['close() runs onClose twice', subS('if (shut) return; shut = true; ', '')],
     ['a drag never commits', subS("el.removeEventListener('pointercancel', up); commit(); };", "el.removeEventListener('pointercancel', up); };")],
     ['a press in the area keeps None on', subS('isNone = false; fn(...at(ev)); input();', 'fn(...at(ev)); input();')],
     ['the popup closes while the eyedropper is open', subS(' || pop.firstChild.dataset.cpkBusy', '')],

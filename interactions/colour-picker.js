@@ -81,19 +81,20 @@ export function mountColourPicker(host, opts = {}) {
     root.classList.toggle('is-none', isNone); if (noneBtn) noneBtn.setAttribute('aria-pressed', String(isNone));
   };
   const input = () => { paint(); o.onInput && o.onInput(snap()); };
-  const commit = () => { o.onCommit && o.onCommit(snap()); };
+  let lastKey = null; const keyOf = (c) => c.none ? 'none' : c.hex + '|' + c.a.toFixed(3);
+  const commit = () => { const c = snap(), k = keyOf(c); if (k === lastKey) return; lastKey = k; o.onCommit && o.onCommit(c); };
   const setHex = (hex, keepHue = true) => { const rgb = cpkHexToRgb(hex); if (!rgb) return false; const [h, s, v] = cpkRgbToHsv(...rgb); if (!(keepHue && (s === 0 || v === 0))) H = h; S = s; V = v; return true; };
 
   // pointer drags (area, hue, alpha) with the Shift-fine rule: a held Shift moves a tenth as far from where it was pressed
   function drag(el, fn) {
     el.addEventListener('pointerdown', (e) => {
       if (e.button) return; try { el.setPointerCapture(e.pointerId); } catch (_) { /* a synthetic pointer */ }
-      const r = el.getBoundingClientRect(); let anchor = null, last = null;
-      const at = (ev) => { // [fx, fy] in 0..1, absolute, or relative at a tenth while Shift is held (from where the pointer was when Shift went down)
-        const fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height, prev = last || { fx, fy }; last = { fx, fy };
-        if (!ev.shiftKey) { anchor = null; return [fx, fy, false]; }
-        if (!anchor) anchor = { fx: prev.fx, fy: prev.fy, S, V, H, A };
-        return [fx - anchor.fx, fy - anchor.fy, anchor];
+      const r = el.getBoundingClientRect(); let anc = null, lastShift = false, last = { x: e.clientX, y: e.clientY };
+      const at = (ev) => { // absolute until Shift is first pressed; then relative to a point re-based on every Shift change
+        const x = ev.clientX, y = ev.clientY;
+        if (!anc && !ev.shiftKey) { last = { x, y }; return [(x - r.left) / r.width, (y - r.top) / r.height, null, 1]; }
+        if (!anc || ev.shiftKey !== lastShift) { anc = { x: last.x, y: last.y, S, V, H, A }; lastShift = ev.shiftKey; }
+        const k = ev.shiftKey ? CPK_FINE : 1, out = [(x - anc.x) / r.width * k, (y - anc.y) / r.height * k, anc, 1]; last = { x, y }; return out;
       };
       const apply = (ev) => { isNone = false; fn(...at(ev)); input(); };
       apply(e);
@@ -101,9 +102,9 @@ export function mountColourPicker(host, opts = {}) {
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     });
   }
-  drag(area, (fx, fy, an) => { if (an) { S = CPK_clamp(an.S + fx * CPK_FINE, 0, 1); V = CPK_clamp(an.V - fy * CPK_FINE, 0, 1); } else { S = CPK_clamp(fx, 0, 1); V = CPK_clamp(1 - fy, 0, 1); } });
-  drag(hue, (fx, _fy, an) => { H = an ? CPK_clamp(an.H + fx * 360 * CPK_FINE, 0, 360) : CPK_clamp(fx * 360, 0, 360); });
-  if (alphaBar) drag(alphaBar, (fx, _fy, an) => { A = an ? CPK_clamp(an.A + fx * CPK_FINE, 0, 1) : CPK_clamp(fx, 0, 1); });
+  drag(area, (fx, fy, an) => { if (an) { S = CPK_clamp(an.S + fx, 0, 1); V = CPK_clamp(an.V - fy, 0, 1); } else { S = CPK_clamp(fx, 0, 1); V = CPK_clamp(1 - fy, 0, 1); } });
+  drag(hue, (fx, _fy, an) => { H = an ? CPK_clamp(an.H + fx * 360, 0, 360) : CPK_clamp(fx * 360, 0, 360); });
+  if (alphaBar) drag(alphaBar, (fx, _fy, an) => { A = an ? CPK_clamp(an.A + fx, 0, 1) : CPK_clamp(fx, 0, 1); });
 
   // keyboard: arrows 1%, Shift+arrow 10% (the suite's slider rule); hue 1 degree and 36
   const key = (el, fn) => el.addEventListener('keydown', (e) => {
@@ -115,10 +116,11 @@ export function mountColourPicker(host, opts = {}) {
   if (alphaBar) key(alphaBar, (dx, dy, n) => { A = CPK_clamp(A + (dx || dy) * n / 100, 0, 1); });
 
   // hex: live on a valid entry, committed on Enter or blur; an invalid entry goes back to the current colour on blur
-  hexIn.addEventListener('input', () => { const t = hexIn.value.trim().replace(/^#/, ''); if (/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(t) && setHex(t)) { isNone = false; input(); } });
-  hexIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); hexIn.blur(); } });
+  const applyHex = () => { const t = hexIn.value.trim().replace(/^#/, ''), eight = o.alpha && /^[0-9a-f]{8}$/i.test(t); if ((eight || /^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(t)) && setHex(eight ? t.slice(0, 6) : t)) { if (eight) A = parseInt(t.slice(6), 16) / 255; isNone = false; input(); } };
+  hexIn.addEventListener('input', () => { if (/^#?[0-9a-f]{6}$/i.test(hexIn.value.trim()) || (o.alpha && /^#?[0-9a-f]{8}$/i.test(hexIn.value.trim()))) applyHex(); });
+  hexIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyHex(); commit(); hexIn.blur(); } });
   hexIn.addEventListener('blur', () => { paint(); });
-  hexIn.addEventListener('change', commit);
+  hexIn.addEventListener('change', () => { applyHex(); commit(); });
   rgbIn.forEach((inp) => {
     inp.addEventListener('input', () => { const [r, g, b] = rgbIn.map((x) => CPK_clamp(+x.value || 0, 0, 255)); const [h, s, v] = cpkRgbToHsv(r, g, b); if (!(s === 0 || v === 0)) H = h; S = s; V = v; isNone = false; input(); });
     inp.addEventListener('change', () => { commit(); paint(); });
@@ -139,14 +141,14 @@ export function mountColourPicker(host, opts = {}) {
     set(v, { silent = false } = {}) {
       if (v === null || v === 'none') isNone = true;
       else { isNone = false; const hex = typeof v === 'string' ? v : v && v.hex; if (hex) setHex(hex); if (v && typeof v === 'object' && typeof v.a === 'number') A = CPK_clamp(v.a, 0, 1); }
-      paint(); if (!silent) input();
+      paint(); lastKey = keyOf(snap()); if (!silent) input();
     },
     setBefore(hex) { beforeHex = hex; if (beforeChip) beforeChip.style.background = hex || ''; },
     destroy() { root.remove(); },
   };
   if (o.value === null || o.value === 'none') isNone = true; else if (o.value) { const hex = typeof o.value === 'string' ? o.value : o.value.hex; if (hex) setHex(hex, false); if (typeof o.value === 'object' && typeof o.value.a === 'number') A = CPK_clamp(o.value.a, 0, 1); }
   if (o.before) api.setBefore(isNone ? null : cpkRgbToHex(...rgbNow()));
-  paint();
+  paint(); lastKey = keyOf(snap());
   return api;
 }
 
@@ -160,13 +162,15 @@ export function openColourPopup(anchor, opts = {}) {
   const picker = mountColourPicker(pop, { ...opts, before: opts.before !== false });
   const rowEl = opts.row || anchor, r = rowEl.getBoundingClientRect(), w = pop.offsetWidth || 240, h = pop.offsetHeight || 260, gap = 6;
   const room = { left: r.left - gap - 6, right: win.innerWidth - r.right - gap - 6 };
-  const side = opts.side === 'left' || opts.side === 'right' ? opts.side : (room.left >= w || room.left >= room.right ? 'left' : 'right');
-  pop.style.left = Math.max(6, side === 'left' ? r.left - gap - w : r.right + gap) + 'px';
+  let side = opts.side === 'left' || opts.side === 'right' ? opts.side : (room.left >= w || room.left >= room.right ? 'left' : 'right');
+  if (side === 'right' && room.right < w && room.left >= w) side = 'left'; else if (side === 'left' && room.left < w && room.right >= w) side = 'right';
+  pop.style.left = CPK_clamp(side === 'left' ? r.left - gap - w : r.right + gap, 6, Math.max(6, win.innerWidth - w - 6)) + 'px';
   pop.style.top = CPK_clamp(r.top, 6, Math.max(6, win.innerHeight - h - 6)) + 'px';
   const onDown = (e) => { if (pop.contains(e.target) || anchor.contains(e.target) || pop.firstChild.dataset.cpkBusy) return; close(); };
   const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); try { anchor.focus(); } catch (_) { /* gone */ } } };
   doc.addEventListener('pointerdown', onDown, true); doc.addEventListener('keydown', onKey, true);
-  function close() { doc.removeEventListener('pointerdown', onDown, true); doc.removeEventListener('keydown', onKey, true); pop.remove(); if (cpkOpen && cpkOpen.pop === pop) cpkOpen = null; opts.onClose && opts.onClose(); }
+  let shut = false;
+  function close() { if (shut) return; shut = true; doc.removeEventListener('pointerdown', onDown, true); doc.removeEventListener('keydown', onKey, true); pop.remove(); if (cpkOpen && cpkOpen.pop === pop) cpkOpen = null; opts.onClose && opts.onClose(); }
   cpkOpen = { pop, close };
   return { picker, close, el: pop };
 }
