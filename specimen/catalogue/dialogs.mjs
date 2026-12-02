@@ -75,7 +75,7 @@ export default {
       since: '0.41.209',
       rule: 'AGENTS.md "Wide dialog and dialog focus"',
       classes: [],
-      note: 'interactions/modal-focus.js: trapFocus(modalEl, { initial }) keeps Tab and Shift+Tab inside an open dialog and release() hands focus back to the control that opened it. It reaches links (a link with an href was unreachable in the first app trap), buttons, fields, selects, text areas and tabindex 0; it skips disabled, tabindex -1, hidden and inert ones; a button that is only aria-disabled stays in, so its why-tip can be reached. Dialogs over dialogs: only the newest traps. Escape and the scrim click stay with the app.',
+      note: 'interactions/modal-focus.js: trapFocus(modalEl, { initial }) keeps Tab and Shift+Tab inside an open dialog and release() hands focus back to the control that opened it. It reaches links (a link with an href was unreachable in the first app trap), buttons, fields, selects, text areas, a scrolling text box, contenteditable and tabindex 0, and one stop per radio group; it skips disabled (a disabled fieldset too), tabindex -1, hidden, visibility:hidden, inert and closed-details content; a button that is only aria-disabled stays in, so its why-tip can be reached. Dialogs over dialogs: only the newest traps. Escape and the scrim click stay with the app.',
       html: `<div class="vk-modal"><div class="vk-modal__title">Tab order</div><div class="vk-modal__msg"><a href="#" style="color:var(--tx-1)">A link</a> comes first, then Cancel, then Export. Tab on Export goes back to the link.</div><div class="vk-modal__actions"><button class="vk-btn">Cancel</button><button class="vk-btn vk-btn--primary">Export</button></div></div>`,
     },
   ],

@@ -18,7 +18,7 @@ const SRC = rd('interactions/modal-focus.js');
 const mut = (text, from, to) => { if (!text.includes(from)) throw new Error('mutation changed nothing: ' + from); return text.replace(from, to); };
 
 const HTML = `<!doctype html><meta charset=utf-8><body data-app="processor" style="margin:0;background:var(--bg-1)">
-<button id="opener">Open</button>
+<button id="opener">Open</button><button id="mid">Mid</button>
 <div class="vk-scrim is-on"><div class="vk-modal vk-modal--wide" id="m">
   <div class="vk-modal__title">Licences</div>
   <div class="vk-modal__body">
@@ -29,9 +29,22 @@ const HTML = `<!doctype html><meta charset=utf-8><body data-app="processor" styl
   <div class="vk-modal__actions"><button id="cancel">Cancel</button><button id="ok">Export</button></div>
 </div></div>
 <div class="vk-scrim is-on" style="display:none" id="s2"><div class="vk-modal" id="m2"><div class="vk-modal__actions"><button id="b1">One</button><button id="b2">Two</button></div></div></div>
+<div class="vk-scrim is-on" style="display:none" id="s3"><div class="vk-modal" id="m3" tabindex="-1">
+  <div id="head" tabindex="-1">head</div>
+  <button id="c1">c1</button>
+  <pre id="scr" style="height:40px;overflow:auto;margin:0">${'a long licence text line\n'.repeat(14)}</pre>
+  <fieldset disabled><button id="fd">in a disabled fieldset</button></fieldset>
+  <button id="vh" style="visibility:hidden">visibility hidden</button>
+  <details><summary id="sum">Closed details</summary><button id="dt">inside the closed details</button></details>
+  <div id="ce" contenteditable="true">editable</div>
+  <input type="radio" name="g" id="r1"><input type="radio" name="g" id="r2" checked><input type="radio" name="g" id="r3">
+  <button id="c2">c2</button><a id="c3" href="#">c3</a>
+  <div id="tail" tabindex="-1">tail</div>
+</div></div>
 <div class="vk-modal" id="plain" style="position:absolute;left:0;top:0;visibility:hidden">x</div>
 <button id="outside">Outside</button>`;
 const ORDER = ['lnk', 'inp', 'sel', 'ta', 'ad', 'cancel', 'ok'];
+const SHAPES = ['c1', 'scr', 'sum', 'ce', 'r2', 'c2', 'c3'];
 
 const b = await chromium.launch({ channel: 'msedge' });
 async function measure(src, css) {
@@ -56,6 +69,8 @@ async function measure(src, css) {
   t(await tab() === 'lnk', 'Tab with focus outside the dialog comes back in at the first control (got ' + await act() + ')');
   await p.evaluate(() => document.getElementById('outside').focus());
   t(await tab(true) === 'ok', 'Shift+Tab with focus outside comes back in at the last control (got ' + await act() + ')');
+  await p.evaluate(() => document.getElementById('opener').focus());
+  t(await tab() === 'lnk', 'Tab from a control before the dialog, with another control between, comes into the dialog and not to that one (got ' + await act() + ')');
   // release: focus returns to the opener, Tab is free again, a second release does nothing
   await p.evaluate(() => { window.__t.release(); });
   t(await act() === 'opener', 'release puts focus back on the control that opened the dialog (got ' + await act() + ')');
@@ -84,6 +99,23 @@ async function measure(src, css) {
   await p.focus('#ok');
   t(await tab() === 'lnk', 'after the newest closes, the one under it traps again (got ' + await act() + ')');
   await p.evaluate(() => { window.__a.release(); });
+  // real dialog shapes: the browser's own order is the truth (a licence text that scrolls, a disabled fieldset, visibility, details, contenteditable, a radio group)
+  await p.evaluate(() => { document.getElementById('s3').style.display = 'flex'; document.getElementById('opener').focus(); window.__s = __m.trapFocus(document.getElementById('m3'), { initial: document.getElementById('c1') }); });
+  const sl = await p.evaluate(() => __m.mfxFocusable(document.getElementById('m3')).map((e) => e.id));
+  t(JSON.stringify(sl) === JSON.stringify(SHAPES), 'the stops are the scrolling text, the summary, the editable box, ONE radio, and not the disabled-fieldset, visibility:hidden or closed-details buttons or the other radios: got ' + sl.join(','));
+  const fw = [await act()]; for (let i = 0; i < SHAPES.length - 1; i++) fw.push(await tab());
+  t(JSON.stringify(fw) === JSON.stringify(SHAPES), 'Tab walks every stop, the scrolling text in the middle included: ' + fw.join(','));
+  t(await tab() === 'c1', 'Tab on the last stop wraps to the first (got ' + await act() + ')');
+  t(await tab(true) === 'c3', 'Shift+Tab on the first stop wraps to the last (got ' + await act() + ')');
+  const bw = [await act()]; for (let i = 0; i < SHAPES.length - 1; i++) bw.push(await tab(true));
+  t(JSON.stringify(bw) === JSON.stringify([...SHAPES].reverse()), 'Shift+Tab walks the same stops backwards: ' + bw.join(','));
+  await p.evaluate(() => document.getElementById('tail').focus());
+  t(await tab() === 'c1', 'Tab from a script-focusable element after the last stop wraps to the first, not out of the dialog (got ' + await act() + ')');
+  await p.evaluate(() => document.getElementById('head').focus());
+  t(await tab(true) === 'c3', 'Shift+Tab from a script-focusable element before the first stop wraps to the last (got ' + await act() + ')');
+  await p.evaluate(() => { const b = document.createElement('button'); b.id = 'late'; document.getElementById('c3').before(b); document.getElementById('c2').focus(); });
+  t(await tab() === 'late', 'a control added after the trap started is reached (got ' + await act() + ')');
+  await p.evaluate(() => { window.__s.release(); document.getElementById('late').remove(); document.getElementById('s3').style.display = 'none'; });
   // the wide dialog
   const w = (id) => p.evaluate((i) => { const c = getComputedStyle(document.getElementById(i)); return [parseFloat(c.width), c.maxWidth]; }, id);
   const w1 = await w('m');
@@ -102,24 +134,32 @@ let n = 0;
 const base = await measure(SRC, CSS);
 assert.deepEqual(base, [], 'the shipped module and CSS pass every check:\n' + base.join('\n')); n += 1;
 const mutants = [
-  ['links left out of the order', SRC, (s) => mut(s, 'a[href],button', 'button'), CSS],
-  ['aria-disabled buttons skipped', SRC, (s) => mut(s, "!el.disabled &&", "!el.disabled && el.getAttribute('aria-disabled') !== 'true' &&"), CSS],
-  ['tabindex -1 included', SRC, (s) => mut(s, 'el.tabIndex >= 0 && ', ''), CSS],
-  ['hidden controls included', SRC, (s) => mut(s, ' && el.getClientRects().length > 0', ''), CSS],
-  ['inert controls included', SRC, (s) => mut(s, "!el.closest('[inert],[hidden]') && ", ''), CSS],
-  ['no wrap from the last control', SRC, (s) => mut(s, "else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); }", ''), CSS],
-  ['no wrap from the first control', SRC, (s) => mut(s, "else if (e.shiftKey && i === 0) { f[f.length - 1].focus(); e.preventDefault(); }", ''), CSS],
-  ['focus outside is left outside', SRC, (s) => mut(s, "if (i === -1) { f[e.shiftKey ? f.length - 1 : 0].focus(); e.preventDefault(); }", 'if (i === -1) { }'), CSS],
-  ['focus not put back on release', SRC, (s) => mut(s, "if (before && before !== doc.body && before.isConnected && before.focus) before.focus();", ''), CSS],
-  ['the key listener survives a release', SRC, (s) => mut(s, "doc.removeEventListener('keydown', onKey, true);", ''), CSS],
-  ['every trap acts, not only the newest', SRC, (s) => mut(s, ' || MFX_stack[MFX_stack.length - 1] !== entry', ''), CSS],
-  ['initial ignored', SRC, (s) => mut(s, 'if (initial) initial.focus();\n  else if', 'if (false) {}\n  else if'), CSS],
-  ['no focus moved in on open', SRC, (s) => mut(s, 'if (f.length) f[0].focus(); }', '}'), CSS],
-  ['the wide dialog rule removed', SRC, (s) => s, (c) => mut(c, '.vk-modal--wide{width:560px;max-width:min(560px,90vw);}', '')],
-  ['the wide dialog is not capped by the window', SRC, (s) => s, (c) => mut(c, 'max-width:min(560px,90vw);}', 'max-width:none;}')],
+  ['links left out of the order', (s) => mut(s, 'a[href],button', 'button'), CSS],
+  ['aria-disabled buttons skipped', (s) => mut(s, "!el.matches(':disabled') && el.type", "!el.matches(':disabled') && el.getAttribute('aria-disabled') !== 'true' && el.type"), CSS],
+  ['tabindex -1 included', (s) => mut(s, "(el.tabIndex >= 0 || (el.isContentEditable && !el.hasAttribute('tabindex')))", 'true'), CSS],
+  ['hidden controls included', (s) => mut(s, 'mfxShown(el) && mfxRadioStop(el)', 'mfxRadioStop(el)'), CSS],
+  ['inert controls included', (s) => mut(s, " && !el.closest('[inert],[hidden]')", ''), CSS],
+  ['no wrap from the last stop', (s) => mut(s, 'if (atEnd) { first.focus(); e.preventDefault(); }', 'if (false) { }'), CSS],
+  ['no wrap from the first stop', (s) => mut(s, 'else if (atStart) { last.focus(); e.preventDefault(); }', ''), CSS],
+  ['focus outside is left outside', (s) => mut(s, 'if (!modal.contains(a)) { f[e.shiftKey ? f.length - 1 : 0].focus(); e.preventDefault(); return; }', ''), CSS],
+  ['a stop the list does not hold is not placed (after the last)', (s) => mut(s, '(a !== first && after(last, a))', 'false'), CSS],
+  ['a stop the list does not hold is not placed (before the first)', (s) => mut(s, '(a !== last && after(a, first))', 'false'), CSS],
+  ['focus not put back on release', (s) => mut(s, 'if (before && before !== doc.body && before.isConnected && before.focus) before.focus();', ''), CSS],
+  ['the key listener survives a release', (s) => mut(s, "doc.removeEventListener('keydown', onKey, true);", ''), CSS],
+  ['every trap acts, not only the newest', (s) => mut(s, ' || MFX_stack[MFX_stack.length - 1] !== entry', ''), CSS],
+  ['initial ignored', (s) => mut(s, 'if (initial) initial.focus();\n  else if', 'if (false) {}\n  else if'), CSS],
+  ['no focus moved in on open', (s) => mut(s, 'if (f.length) f[0].focus(); }', '}'), CSS],
+  ['a scrolling box is not a stop', (s) => mut(s, ': mfxScroller(el, root))', ': false)'), CSS],
+  ['a disabled fieldset is not seen', (s) => mut(s, "!el.matches(':disabled') && el.type", '!el.disabled && el.type'), CSS],
+  ['visibility:hidden is not seen', (s) => mut(s, '{ visibilityProperty: true }', '{}'), CSS],
+  ['a closed details is not seen', (s) => mut(s, "typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true }) : ", ''), CSS],
+  ['contenteditable is not a stop', (s) => mut(s, '[contenteditable]:not([contenteditable="false"]),', ''), CSS],
+  ['every radio is a stop', (s) => mut(s, "if (el.type !== 'radio' || !el.name) return true;", 'return true;'), CSS],
+  ['the wide dialog rule removed', null, (c) => mut(c, '.vk-modal--wide{width:560px;max-width:min(560px,90vw);}', '')],
+  ['the wide dialog is not capped by the window', null, (c) => mut(c, 'max-width:min(560px,90vw);}', 'max-width:none;}')],
 ];
-for (const [name, , fs, fc] of mutants) {
-  const s = typeof fs === 'function' ? fs(SRC) : SRC; const c = typeof fc === 'function' ? fc(CSS) : CSS;
+for (const [name, fs, fc] of mutants) {
+  const s = fs ? fs(SRC) : SRC; const c = typeof fc === 'function' ? fc(CSS) : CSS;
   const r = await measure(s, c);
   assert.ok(r.length > 0, 'mutant not caught: ' + name); n++;
 }
