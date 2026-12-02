@@ -41,6 +41,7 @@ const HTML = `<!doctype html><meta charset=utf-8><body data-app="processor" styl
   <button id="c2">c2</button><a id="c3" href="#">c3</a>
   <div id="tail" tabindex="-1">tail</div>
 </div></div>
+<div class="vk-scrim is-on" style="display:none" id="s4"><div class="vk-modal" id="m4" tabindex="-1"></div></div>
 <div class="vk-modal" id="plain" style="position:absolute;left:0;top:0;visibility:hidden">x</div>
 <button id="outside">Outside</button>`;
 const ORDER = ['lnk', 'inp', 'sel', 'ta', 'ad', 'cancel', 'ok'];
@@ -116,6 +117,27 @@ async function measure(src, css) {
   await p.evaluate(() => { const b = document.createElement('button'); b.id = 'late'; document.getElementById('c3').before(b); document.getElementById('c2').focus(); });
   t(await tab() === 'late', 'a control added after the trap started is reached (got ' + await act() + ')');
   await p.evaluate(() => { window.__s.release(); document.getElementById('late').remove(); document.getElementById('s3').style.display = 'none'; });
+  // more shapes, one dialog each: a scrolling body that HOLDS controls (not a stop itself), a sideways-scrolling text box, a dialog of text only, a radio group with a disabled member
+  const shape = async (name, html, expected) => {
+    await p.evaluate((h) => { document.getElementById('m4').innerHTML = h; document.getElementById('s4').style.display = 'flex'; document.getElementById('opener').focus(); }, html);
+    await p.evaluate(() => { window.__sh = __m.trapFocus(document.getElementById('m4')); });
+    const got = await p.evaluate(() => __m.mfxFocusable(document.getElementById('m4')).map((e) => e.id));
+    t(JSON.stringify(got) === JSON.stringify(expected), name + ': the stops are ' + expected.join(',') + ' (got ' + got.join(',') + ')');
+    const fwd = [await act()]; for (let i = 0; i < expected.length - 1; i++) fwd.push(await tab());
+    t(JSON.stringify(fwd) === JSON.stringify(expected), name + ': Tab walks them in order: ' + fwd.join(','));
+    t(await tab() === expected[0], name + ': Tab on the last stop wraps to the first (got ' + await act() + ')');
+    t(await tab(true) === expected[expected.length - 1], name + ': Shift+Tab on the first stop wraps to the last (got ' + await act() + ')');
+    await p.evaluate(() => { window.__sh.release(); document.getElementById('s4').style.display = 'none'; });
+  };
+  const btns = (n) => Array.from({ length: n }, (_, i) => '<button id="t' + (i + 1) + '">T' + (i + 1) + '</button>').join('');
+  await shape('a scrolling body that holds controls', '<div id="tb" style="max-height:90px;overflow:auto;display:flex;flex-direction:column">' + btns(6) + '</div><button id="t7">T7</button>', ['t1', 't2', 't3', 't4', 't5', 't6', 't7']);
+  await shape('a sideways-scrolling text box', '<button id="b1">B1</button><pre id="hp" style="overflow:auto;white-space:pre;width:120px;margin:0">' + 'x'.repeat(300) + '</pre><button id="b2">B2</button>', ['b1', 'hp', 'b2']);
+  await shape('a radio group with a disabled member and none checked', '<button id="x1">X1</button><input type="radio" name="d" id="d1" disabled><input type="radio" name="d" id="d2"><input type="radio" name="d" id="d3"><button id="x2">X2</button>', ['x1', 'd2', 'x2']);
+  // a dialog of text only: Tab stays where it is, on the dialog
+  await p.evaluate(() => { document.getElementById('m4').innerHTML = '<p>Only text, nothing to reach.</p>'; document.getElementById('s4').style.display = 'flex'; document.getElementById('opener').focus(); window.__sh = __m.trapFocus(document.getElementById('m4')); });
+  t(await tab() === 'm4', 'a dialog with nothing to reach keeps Tab on the dialog itself (got ' + await act() + ')');
+  t(await tab(true) === 'm4', 'and Shift+Tab too (got ' + await act() + ')');
+  await p.evaluate(() => { window.__sh.release(); document.getElementById('s4').style.display = 'none'; });
   // the wide dialog
   const w = (id) => p.evaluate((i) => { const c = getComputedStyle(document.getElementById(i)); return [parseFloat(c.width), c.maxWidth]; }, id);
   const w1 = await w('m');
@@ -155,6 +177,10 @@ const mutants = [
   ['a closed details is not seen', (s) => mut(s, "typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true }) : ", ''), CSS],
   ['contenteditable is not a stop', (s) => mut(s, '[contenteditable]:not([contenteditable="false"]),', ''), CSS],
   ['every radio is a stop', (s) => mut(s, "if (el.type !== 'radio' || !el.name) return true;", 'return true;'), CSS],
+  ['a scrolling box that holds controls is counted as a stop', (s) => mut(s, '|| el.querySelector(MFX_SELECTOR)', ''), CSS],
+  ['a sideways-scrolling box is not a stop', (s) => mut(s, 'sx = /auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1;', 'sx = false;'), CSS],
+  ['a dialog with nothing to reach lets Tab out', (s) => mut(s, 'if (!f.length) { e.preventDefault(); modal.focus && modal.focus(); return; }', 'if (!f.length) return;'), CSS],
+  ['disabled radios kept in the group', (s) => mut(s, "r.name === el.name && !r.matches(':disabled') && mfxShown(r)", 'r.name === el.name'), CSS],
   ['the wide dialog rule removed', null, (c) => mut(c, '.vk-modal--wide{width:560px;max-width:min(560px,90vw);}', '')],
   ['the wide dialog is not capped by the window', null, (c) => mut(c, 'max-width:min(560px,90vw);}', 'max-width:none;}')],
 ];
