@@ -4,7 +4,10 @@
 // Every check also runs against deliberate MUTANTS of the CSS (a rule removed or changed): each must fail at least one check, so a test that cannot fail cannot pass quietly.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire('E:/00 CLAUDE APPS/V3KTR-kompositor/package.json')('playwright');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -13,7 +16,10 @@ const css = (readFileSync(ROOT + 'tokens.css', 'utf8') + readFileSync(ROOT + 'th
 assert.ok(css.includes('.vk-ab__row'), 'dist/app.css carries app/asset-browser.css (run node scripts/build-dist.mjs)');
 const COLS = '26px minmax(150px,1fr) minmax(180px,1.8fr) 84px 96px 54px';
 const row = (cls, extra = '') => `<div class="vk-ab__row ${cls}" role="option"><span class="vk-ab__lead${extra}">★</span><span class="vk-ab__name"><b>Space Mono with a name long enough to be cut by the column edge</b><small>Shared · 4 styles</small></span><span class="vk-ab__prev" style="font-family:monospace">Hamburgefonstiv</span><span class="vk-ab__cell">Mono</span><span><span class="vk-tag vk-tag--lic">OFL 1.1</span></span><button class="vk-btn vk-btn--compact vk-ab__act">Use</button></div>`;
-const page = (c, app = 'processor') => `<!doctype html><meta charset=utf-8><style>${c}</style><body data-app="${app}" style="margin:0;background:#161616;font:var(--fs-body)/1.35 var(--sans);color:var(--tx-1)">
+// the page loads the repo's own fonts: a width test must not depend on what the machine has installed (without JetBrains Mono the tag fits one line and the wrap mutant survives)
+const FONTS = pathToFileURL(ROOT + 'fonts/fonts.css').href;
+const load = async (p, html) => { const file = join(tmpdir(), 'v3ktr-asset-browser-' + process.pid + '.html'); writeFileSync(file, html); await p.goto(pathToFileURL(file).href); await p.evaluate(() => document.fonts.load('11px "JetBrains Mono"')); await p.evaluate(() => document.fonts.ready); };
+const page = (c, app = 'processor') => `<!doctype html><meta charset=utf-8><link rel=stylesheet href="${FONTS}"><style>${c}</style><body data-app="${app}" style="margin:0;background:#161616;font:var(--fs-body)/1.35 var(--sans);color:var(--tx-1)">
 <div id="shell" class="vk-ab" style="width:1000px;height:auto;--ab-cols:${COLS};display:block;padding:20px">
   <div class="vk-ab__cols" id="cols"><span></span><span>Family</span><span>Preview</span><span>Category</span><span>Licence</span><span></span></div>
   <div class="vk-ab__rows" id="rows" tabindex="0" role="listbox">${row('vk-ab__row--specimen', ' is-on')}${row('vk-ab__row--specimen is-selected is-cursor')}${row('vk-ab__row--specimen')}<div id="plain">${row('')}${row('')}</div></div>
@@ -26,7 +32,7 @@ const b = await chromium.launch({ channel: 'msedge' });
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
 // every check returns a list of failures ('' = none) so a mutant can be required to produce at least one
 async function checks(c) {
-  const p = await b.newPage({ viewport: { width: 1100, height: 900 } }); await p.setContent(page(c)); await p.waitForTimeout(250);
+  const p = await b.newPage({ viewport: { width: 1100, height: 900 } }); await load(p, page(c)); await p.waitForTimeout(250);
   const bad = [];
   const g = await p.evaluate(() => { const r = (e) => e.getBoundingClientRect(), q = (s) => document.querySelector(s), qa = (s) => [...document.querySelectorAll(s)], cs = (e, k) => getComputedStyle(e)[k];
     const sp = qa('#rows > .vk-ab__row'), pl = qa('#plain .vk-ab__row'), hc = [...q('#cols').children], rc = [...sp[0].children];
@@ -74,7 +80,7 @@ async function checks(c) {
 }
 // WCAG contrast of what is printed on a selected row and on a hovered item in use, measured from computed styles in each app's theme (4.5 for text, 3 for the star)
 async function contrast(c, app) {
-  const p = await b.newPage({ viewport: { width: 1100, height: 900 } }); await p.setContent(page(c, app)); await p.waitForTimeout(200);
+  const p = await b.newPage({ viewport: { width: 1100, height: 900 } }); await load(p, page(c, app)); await p.waitForTimeout(200);
   await p.hover('#cur .vk-ab__row:nth-child(2)'); await p.waitForTimeout(120);
   const r = await p.evaluate(() => { const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const rgba = (col) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = col; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
