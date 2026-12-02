@@ -3,7 +3,10 @@
 // Negative controls: without the list rule a row is invisible against the dialog; without flex-wrap three actions overflow at 300px; without the hover rule the note on a hovered row is under AA.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire('E:/00 CLAUDE APPS/V3KTR-kompositor/package.json')('playwright');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -13,7 +16,8 @@ const noList = css.replace(/\.vk-modal__list \.vk-row\{background:var\(--bg-3\);
 const noWrap = css.replace('.vk-modal__actions{display:flex;flex-wrap:wrap;', '.vk-modal__actions{display:flex;');
 assert.ok(noList.length < css.length && noWrap.length < css.length, 'the negative controls really removed their rule');
 const acts = '<div class="vk-modal__actions"><button class="vk-btn">Keep mine</button><button class="vk-btn">Use in an FX…</button><button class="vk-btn vk-btn--primary">Replace</button></div>';
-const page = (c, app = 'processor') => `<!doctype html><meta charset=utf-8><style>${c}</style><body data-app="${app}" style="margin:0;background:#161616;font:var(--fs-body)/1.35 var(--sans);color:var(--tx-1)">
+const FONTS = pathToFileURL(ROOT + 'fonts/fonts.css').href;   // the self-hosted JetBrains Mono and Manrope, so the button widths are the app's, not a fallback font's
+const page = (c, app = 'processor') => `<!doctype html><meta charset=utf-8><link rel=stylesheet href="${FONTS}"><style>${c}</style><body data-app="${app}" style="margin:0;background:#161616;font:var(--fs-body)/1.35 var(--sans);color:var(--tx-1)">
 <div class="vk-modal" id="m1" style="width:390px"><div class="vk-modal__title">Use in an FX</div><div class="vk-modal__msg">Pick the image slot to fill with it.</div>
 <div class="vk-modal__list" id="list"><div class="vk-row is-selected" id="r1"><span class="vk-row__label">Image · Image</span><span class="vk-row__note" id="n1">has an image</span></div><div class="vk-row" id="r2"><span class="vk-row__label">Pattern · Stamp Image</span><span class="vk-row__note" id="n2">no image</span></div></div>
 <div class="vk-modal__actions"><button class="vk-btn">Back</button></div></div>
@@ -21,7 +25,7 @@ const page = (c, app = 'processor') => `<!doctype html><meta charset=utf-8><styl
 <div class="vk-modal" id="narrow" style="width:300px;min-width:300px"><div class="vk-modal__title">Image</div><div class="vk-modal__msg">Replace it?</div>${acts}</div>`;
 const b = await chromium.launch({ channel: 'msedge' });
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
-const open = async (c = css, app = 'processor') => { const p = await b.newPage({ viewport: { width: 700, height: 900 } }); await p.setContent(page(c, app)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); return p; };
+const open = async (c = css, app = 'processor') => { const p = await b.newPage({ viewport: { width: 700, height: 900 } }); const file = join(tmpdir(), 'v3ktr-dialog-lists-' + process.pid + '.html'); writeFileSync(file, page(c, app)); await p.goto(pathToFileURL(file).href); await p.evaluate(() => document.fonts.load('11px "JetBrains Mono"')); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); return p; };
 const luma = (rgb) => { const sc = /^color\(/.test(rgb) ? 255 : 1; const [r, g, bl] = rgb.match(/[\d.]+/g).slice(0, 3).map((v) => Number(v) * sc).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
 const cr = (a, c) => { const [x, y] = [luma(a), luma(c)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 try {
@@ -41,7 +45,8 @@ try {
   await p.hover('#r2'); await p.waitForTimeout(150);
   const hv = await p.evaluate(() => getComputedStyle(document.getElementById('r2')).backgroundColor);
   ok(hv !== g.r2 && hv !== g.r1, `hover is its own tint, neither resting nor selected (${hv})`);
-  // three actions
+  // three actions (measured in the app's own fonts: with a fallback monospace the three buttons fit one line at 300px and this check would lie)
+  ok(await p.evaluate(() => ['JetBrains Mono', 'Manrope'].every((fam) => [...document.fonts].some((x) => x.family.replace(/[\'"]/g, '') === fam && x.status === 'loaded'))), 'the page has the real JetBrains Mono and Manrope loaded, so the widths below are the app\'s');
   const lay = await p.evaluate(() => { const o = (id) => { const m = document.getElementById(id), bs = [...m.querySelectorAll('.vk-modal__actions .vk-btn')].map((e) => e.getBoundingClientRect()), mr = m.getBoundingClientRect(), a = m.querySelector('.vk-modal__actions').getBoundingClientRect();
       return { lines: new Set(bs.map((x) => Math.round(x.top))).size, over: bs.some((x) => x.right > a.right - 18 + 0.5 || x.left < a.left + 18 - 0.5), lastRight: Math.round(a.right - 18 - bs[2].right), heights: [...new Set(bs.map((x) => x.height))], gapX: Math.round(bs[1].left - bs[0].right), gapY: Math.round([...bs].sort((x, y) => x.top - y.top)[2].top - bs[0].bottom) }; }; return { wide: o('wide'), narrow: o('narrow') }; });
   ok(lay.wide.lines === 1 && !lay.wide.over && lay.wide.lastRight === 0, `440px: three actions on one line, the main one at the right edge (${JSON.stringify(lay.wide)})`);
