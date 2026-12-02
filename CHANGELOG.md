@@ -2,6 +2,15 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.208 (2026-12-02)
+
+The shared colour picker (`REQ-DS-colour-picker-build-r1`; Patrick 2026-12-02, card `DS-colour-picker-area`: "A square and a hue bar"). New: `app/colour-picker.css` (class family `.vk-cpick*`, in `dist/app.css`) and `interactions/colour-picker.js`. Nothing changes in an app until it adopts it.
+- **One picker, parts optional per setting:** the colour area and the hue bar always; an alpha bar, the before and now chips, the hex field, the shared eyedropper (`MENU_ICONS.eyedrop`), a None button and R G B fields as the setting needs. 240px wide, 12px padding, `--bg-2` with `--app-shadow-pop`, fields on `--bg-3`.
+- **`mountColourPicker(host, { value, alpha, none, eyedropper, before, rgb, title, onInput, onCommit, onNone })`** returns `{ get, set, setBefore, destroy, el }`; **`openColourPopup(anchor, opts)`** opens it beside the row, never over it (auto prefers the left), closes on Esc and an outside press, and never closes while the eyedropper is open (the stranded-picker bug PROCESSOR found). The maths (`cpkHexToRgb`, `cpkRgbToHex`, `cpkRgbToHsv`, `cpkHsvToRgb`) is exported. No imports, names prefixed `cpk`, so PROCESSOR can paste it flat.
+- Gestures: drag the area and the bars (Shift = a tenth as far), arrow keys 1% (hue 1 degree), Shift+arrow 10% (hue 36), hex takes 3 or 6 digits with or without `#`, R G B 0 to 255; a grey keeps its hue.
+- **Where it replaces something (the apps' own work, one at a time):** PROCESSOR's `.cp-pop` and its native colour inputs on FX colour params (`76-params.js`) and the motion From and To colours (`74-motion.js`); INCEPTOR's wheel popover (`in-clr-pop`); DIMENSOR's native colour inputs (`src/ui/controls.js`); KOMPOSITOR's Background colours (`ui/background-ui.js`).
+- `node test/colour-picker.test.mjs`: the maths round-trips, every part, the gestures, the popup, and the dropper drawing against `MENU_ICONS.eyedrop`, each with a mutant.
+
 ## 0.41.207 (2026-12-01)
 
 Four rules INCEPTOR had to re-declare, now shared (the INCEPTOR UI audit, `V3KTR-COWORK/reports/inceptor-audit/AUDIT.md`, items B5 to B8; `REQ-DS-shared-gaps-r1`). No new look: each is the rule INCEPTOR already draws, written once.

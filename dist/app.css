@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.207
+/* V3KTR design tokens · v0.41.208
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.207 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.208 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -1753,3 +1753,35 @@ button.vk-thumb{border:0;padding:0;background:none;font:inherit;color:inherit;te
 .vk-lic a{color:var(--tx-1);font-size:var(--fs-row);text-decoration:underline;cursor:pointer;}   /* v0.41.201: the Source link, same as .vk-store-detail a; the browser blue failed axe on --bg-3 (INCEPTOR) */
 .vk-lic a:hover{color:var(--tx-0);}
 .vk-lic__text{margin:8px 0 0;padding:8px 10px;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-word;background:var(--bg-1);color:var(--tx-1);font:10px/1.5 var(--mono);user-select:text;}
+
+/* V3KTR colour picker (v0.41.208; Patrick 2026-12-02, card DS-colour-picker-area: "A square and a hue bar"). Behaviour: interactions/colour-picker.js (mountColourPicker, openColourPopup). Tested: node test/colour-picker.test.mjs.
+   One picker for every app; PARTS ARE OPTIONAL per setting (the area and the hue bar always; an alpha bar, the before and now chips, the hex field, the eyedropper, a None button and R G B fields as the setting needs).
+   240px wide, 12px padding (216px inside), --bg-2 with --app-shadow-pop and no keyline, fields on --bg-3 (the shared field fill), rows --row-h, bars 12px, the area 120px.
+   The colour area and the bars paint the colour itself, so their stops are the colour model's own (#fff, #000, the hue ramp), the way .vk-wheel's are; every other value is a token. */
+.vk-cpick{box-sizing:border-box;width:240px;padding:12px;background:var(--bg-2);color:var(--tx-0);display:flex;flex-direction:column;}
+.vk-cpick-pop{position:fixed;z-index:9000;box-shadow:var(--app-shadow-pop);}
+.vk-cpick__head{margin:0 0 10px;font:700 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--tx-0);}
+.vk-cpick__area{position:relative;flex:none;height:120px;margin-bottom:10px;cursor:crosshair;touch-action:none;--cpk-h:0;
+  background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--cpk-h) 100% 50%));}
+.vk-cpick__puck{position:absolute;width:var(--hdl-size);height:var(--hdl-size);margin:calc(var(--hdl-size) / -2) 0 0 calc(var(--hdl-size) / -2);border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--hdl-halo);pointer-events:none;}
+.vk-cpick__bar{position:relative;flex:none;height:12px;margin-bottom:10px;cursor:ew-resize;touch-action:none;}
+.vk-cpick__hue{background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);}
+.vk-cpick__alpha{--cpk-c:#000;background:linear-gradient(to right,transparent,var(--cpk-c)),repeating-conic-gradient(var(--checker-a) 0 25%,var(--checker-b) 0 50%) 0 0 / var(--checker-cell) var(--checker-cell);}
+.vk-cpick__tick{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px var(--hdl-halo);pointer-events:none;}
+.vk-cpick__area:focus-visible,.vk-cpick__bar:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset);}
+.vk-cpick__row{display:flex;align-items:stretch;gap:3px;height:var(--row-h);margin-bottom:8px;}
+.vk-cpick__row:last-child{margin-bottom:0;}
+.vk-cpick__chips{display:flex;flex:none;width:44px;}
+.vk-cpick__chips--one{width:22px;}
+.vk-cpick__chips i{flex:1;display:block;background:var(--bg-3);}
+.vk-cpick__chips i.is-none{background:linear-gradient(135deg,transparent 45%,var(--danger) 45% 55%,transparent 55%),var(--bg-1);}
+.vk-cpick__row .vk-input,.vk-cpick__hex{flex:1;min-width:0;width:0;box-sizing:border-box;font-family:var(--mono);text-transform:uppercase;}
+.vk-cpick__eye{flex:none;width:var(--row-h);height:auto;background:var(--bg-3);}
+.vk-cpick__none{flex:none;height:auto;}
+.vk-cpick__rgb{display:flex;gap:6px;}
+.vk-cpick__rgb label{flex:1;display:flex;align-items:center;gap:4px;font:9px var(--mono);color:var(--tx-2-hi);}
+.vk-cpick__rgb .vk-input{flex:1;min-width:0;width:0;box-sizing:border-box;text-align:center;padding:0 2px;font-family:var(--mono);-moz-appearance:textfield;}
+.vk-cpick__rgb .vk-input::-webkit-outer-spin-button,.vk-cpick__rgb .vk-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+/* None: the colour is off; the area and bars dim like any disabled control and the puck leaves */
+.vk-cpick.is-none .vk-cpick__area,.vk-cpick.is-none .vk-cpick__bar{opacity:.38;}
+.vk-cpick.is-none .vk-cpick__puck{display:none;}
