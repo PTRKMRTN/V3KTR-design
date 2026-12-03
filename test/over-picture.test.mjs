@@ -21,7 +21,9 @@ const ICON = '<span class="vk-menu-ic"><svg viewBox="0 0 24 24" width="14" heigh
 const btn = (id, extra, cls = 'vk-btn vk-btn--ic vk-btn--float') => `<button type="button" id="${id}" class="${cls}" style="margin:6px" ${extra}>${ICON}Snap</button>`;
 const OFF = { aria: 'aria-disabled="true"', native: 'disabled', cls: 'data-x' };
 const bar = (p, on) => Object.entries(OFF).map(([k, a]) => btn(`${p}-${k}`, on + a, 'vk-btn vk-btn--ic vk-btn--float' + (k === 'cls' ? ' is-disabled' : ''))).join('');
-const body = `<div>${btn('live', '')}${bar('off', '')}</div><div>${btn('on', 'aria-pressed="true" ')}${bar('onoff', 'aria-pressed="true" ')}</div><div>${btn('plain', 'aria-disabled="true"', 'vk-btn vk-btn--ic')}</div>
+const onForm = (p, cls) => Object.entries(OFF).map(([k, a]) => btn(`${p}-${k}`, a, `vk-btn vk-btn--ic vk-btn--float ${cls}` + (k === 'cls' ? ' is-disabled' : ''))).join('');
+const onCls = onForm('oncls', 'is-on'), onPri = onForm('onpri', 'vk-btn--primary');
+const body = `<div>${btn('onclslive', '', 'vk-btn vk-btn--ic vk-btn--float is-on')}${onCls}</div><div>${btn('onprilive', '', 'vk-btn vk-btn--ic vk-btn--float vk-btn--primary')}${onPri}</div><div>${btn('live', '')}${bar('off', '')}</div><div>${btn('on', 'aria-pressed="true" ')}${bar('onoff', 'aria-pressed="true" ')}</div><div>${btn('plain', 'aria-disabled="true"', 'vk-btn vk-btn--ic')}</div>
 <div style="width:30px"><button type="button" id="before" class="vk-vtools__t">a</button><button type="button" id="val" class="vk-vtools__t vk-vtools__t--val">AUTO</button><label id="wrap" class="vk-vtools__t vk-vtools__t--val">1x<select id="sel" aria-label="Scale"><option>1x</option><option>2x</option></select></label></div>
 <div style="position:relative;margin:20px 0 0 200px;width:30px" class="vk-vtools__fly"><button type="button" class="vk-vtools__t vk-vtools__t--val">+2</button><div class="vk-vtools__opts"><div class="vk-vscrub" id="fold-scrub"></div><div class="vk-vtools__fly" id="fold-pick"><button type="button" class="vk-vtools__t vk-vtools__t--val">OPE</button></div><button type="button" class="vk-vtools__o" id="fold-opt">Chord</button></div></div>`;
 const file = join(tmpdir(), 'v3ktr-over-picture.html');
@@ -39,7 +41,8 @@ async function measure(c, app = 'inceptor') {
   const away = () => p.mouse.move(690, 390);
   await away();
   const live = await look('live'), on = await look('on'), liveBg = await pixel('live'), onBg = await pixel('on');
-  for (const [row, ref, refBg] of [['off', live, liveBg], ['onoff', on, onBg]]) {
+  const onC = await look('onclslive'), onCBg = await pixel('onclslive'), onP = await look('onprilive'), onPBg = await pixel('onprilive');
+  for (const [row, ref, refBg] of [['off', live, liveBg], ['onoff', on, onBg], ['oncls', onC, onCBg], ['onpri', onP, onPBg]]) {
     for (const k of Object.keys(OFF)) {
       const id = `${row}-${k}`;
       await away(); const rest = await look(id), px = await pixel(id);
@@ -76,7 +79,7 @@ try {
   for (const app of ['inceptor', 'processor', 'kompositor']) { const bad = await measure(css, app); ok(!bad.length, bad.join('\n')); }
   const D = ':is(:disabled,.is-disabled,[aria-disabled="true"])';
   const OFFRULE = `.vk-btn.vk-btn--float${D}{opacity:1;background:var(--bg-3);color:color-mix(in srgb,var(--tx-1) 38%,var(--bg-3));}`;
-  const ONRULE = `.vk-btn.vk-btn--float[aria-pressed="true"]${D}{background:var(--accent);color:color-mix(in srgb,var(--on-accent) 55%,var(--accent));}`;
+  const ONRULE = `.vk-btn.vk-btn--float:is(.vk-btn--primary,.is-on,[aria-pressed="true"])${D}{background:var(--accent);color:color-mix(in srgb,var(--on-accent) 55%,var(--accent));}`;
   const RING = '.vk-vtools__t--val:focus-visible,.vk-vtools__t--val:has(>select:focus-visible){';
   for (const [name, c, why] of [
     ['the fly-out row stretches what it holds', sub('top:0;display:flex;align-items:flex-start;gap:2px;', 'top:0;display:flex;gap:2px;'), /fold: whole controls/],
@@ -84,6 +87,8 @@ try {
     ['the glyph is not dimmed', sub(OFFRULE, OFFRULE.replace('color:color-mix(in srgb,var(--tx-1) 38%,var(--bg-3));', '')), /the glyph dims/],
     ['the rule is outranked, so hover brings the word back', sub(OFFRULE, OFFRULE.replace('.vk-btn.vk-btn--float', '.vk-btn--float')), /off-aria: no hover look/],
     ['a disabled button that is on loses its fill', sub(ONRULE, ''), /onoff-aria: the fill stays solid/],
+    ['only aria-pressed counts as on', sub(ONRULE, ONRULE.replace(':is(.vk-btn--primary,.is-on,[aria-pressed="true"])', '[aria-pressed="true"]')), /oncls-aria: the fill stays solid/],
+    ['a primary button is not counted as on', sub(ONRULE, ONRULE.replace('.vk-btn--primary,', '')), /onpri-aria: the fill stays solid/],
     ['the ring is back after a mouse press', sub(RING, '.vk-vtools__t--val:focus-within{'), /no ring after a mouse press/],
     ['a select tile loses its ring', sub(RING, '.vk-vtools__t--val:focus-visible{'), /select inside is ringed/],
   ]) { const m = await measure(c); ok(m.some((x) => why.test(x)), `mutant not caught for its own reason: ${name}: ${m.join(' | ')}`); }

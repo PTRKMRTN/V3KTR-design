@@ -6,7 +6,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
 Controls over the picture: two faults found by round 2 of the INCEPTOR audit, and the fold fly-out written down (`REQ-DS-over-picture-r1`).
 - **Tool fly-out row** (`.vk-vtools__opts`): tops aligned, so it can hold whole controls of unlike heights; this is the "+n" fold, kept as tiles (Patrick, card `DS-tool-flyout`). An app drops its own rule for it (INCEPTOR `.in-toolctl__more`).
-- **`.vk-btn--float`** (new, `app/app.css`): a viewport toolbar button that cannot act keeps its solid fill and dims only its glyph or word; one that is also on keeps the accent fill. At .38 it turned see-through and over a white picture read as lit.
+- **`.vk-btn--float`** (new, `app/app.css`): a viewport toolbar button that cannot act keeps its solid fill and dims only its glyph or word; one that is also on (primary, `.is-on` or `aria-pressed`) keeps the accent fill. At .38 it turned see-through and over a white picture read as lit.
 - **Value tile** (`.vk-vtools__t--val`): a button tile shows the accent ring on keyboard focus only; `:focus-within` also ringed it after a mouse press. A tile with a native select inside rings when the select does (keyboard, and also a click, which the browser counts as keyboard focus for a select).
 
 ## 0.41.212 (2026-12-03)

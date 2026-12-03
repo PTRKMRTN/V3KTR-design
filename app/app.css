@@ -117,9 +117,9 @@
 .vk-btn[aria-disabled="true"]{opacity:0.38;cursor:not-allowed;}
 .vk-btn[aria-disabled="true"]:hover{background:var(--bg-3);color:var(--tx-1);}
 /* A button that floats over the picture (a viewport toolbar), v0.41.213 (INCEPTOR Snap): at .38 the whole tile turns see-through and over a white picture it is the palest
-   one in the bar, so it reads as lit. Add .vk-btn--float to such a button: disabled, its fill stays solid and only the glyph or word dims; one that is also on keeps its fill. */
+   one in the bar, so it reads as lit. Add .vk-btn--float to such a button: disabled, its fill stays solid and only the glyph or word dims; one that is also on (.vk-btn--primary, .is-on or aria-pressed, the three accent-filled forms) keeps its fill. */
 .vk-btn.vk-btn--float:is(:disabled,.is-disabled,[aria-disabled="true"]){opacity:1;background:var(--bg-3);color:color-mix(in srgb,var(--tx-1) 38%,var(--bg-3));}
-.vk-btn.vk-btn--float[aria-pressed="true"]:is(:disabled,.is-disabled,[aria-disabled="true"]){background:var(--accent);color:color-mix(in srgb,var(--on-accent) 55%,var(--accent));}
+.vk-btn.vk-btn--float:is(.vk-btn--primary,.is-on,[aria-pressed="true"]):is(:disabled,.is-disabled,[aria-disabled="true"]){background:var(--accent);color:color-mix(in srgb,var(--on-accent) 55%,var(--accent));}
 
 /* Icon + label button (v0.41.60, DIMENSOR's Show / Hide library): `<button class="vk-btn vk-btn--sm vk-btn--ic"><span class="vk-menu-ic">svg</span>Show library</button>`.
    The icon takes the label's colour (so it follows hover), 14px, 6px before the text. */
