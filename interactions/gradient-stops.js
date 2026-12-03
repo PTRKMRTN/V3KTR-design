@@ -16,7 +16,8 @@
 // a run of presses is one undo step; + or Insert adds a stop halfway to the next (from the last, toward the one before); Delete or Backspace
 // removes and the pick goes to the stop before; Enter or Space opens its colour. These keys never reach the app's shortcuts; every other key,
 // and any key with Ctrl, Cmd or Alt, is the app's. A pending run is committed before the app acts: on such a key, on a press anywhere, and
-// when the focus leaves. fixedEnds: the first and last stop stay at 0 and 100% and cannot be removed.
+// when the focus leaves. While a stop is being dragged no key does anything, and a drag that loses the pointer ends like a cancel (an app
+// that undoes from a window capture listener ignores it while a step is open). fixedEnds: the first and last stop stay at 0 and 100% and cannot be removed.
 // NO IMPORTS (it vendors flat); top-level names are prefixed gst / GST_ so they cannot collide with an app's.
 
 export const GST_OFF = 30;      // px above or below the bar at which a dragged stop is removed
@@ -147,6 +148,9 @@ export function mountGradientStops(host, o) {
   }
 
   function key(e, b) {
+    // inside a drag the undo step is open, so no key does anything: Tab would move the dragged button and lose its release, and an app key
+    // would act inside the step. Before the lookup below: a stop dragged off the bar still has the focus and is no longer one of the items
+    if (drag) { e.preventDefault(); e.stopPropagation(); return; }
     const i = items.indexOf(b);
     if (i < 0) return;
     if (e.ctrlKey || e.metaKey || e.altKey) { flush(); return; }   // the app's (undo must find the run committed)
@@ -154,7 +158,6 @@ export function mountGradientStops(host, o) {
     const own = () => { e.preventDefault(); e.stopPropagation(); };
     const adds = k === '+' || k === 'Insert', removes = k === 'Delete' || k === 'Backspace', picks = k === 'Enter' || k === ' ';
     if (!(dir || k === 'Home' || k === 'End' || adds || removes || picks)) { if (!/^(Shift|Control|Alt|AltGraph|Meta)$/.test(k)) flush(); return; }   // the app's, likewise
-    if (drag) { own(); return; }   // nothing starts a second step inside a drag
     if (dir || k === 'Home' || k === 'End') {
       own();
       const st = read();
@@ -205,8 +208,9 @@ export function mountGradientStops(host, o) {
       }
       tell();
     };
+    const lost = () => end({ type: 'pointercancel' });   // the button lost the pointer some other way: the drag still ends
     const end = (ev) => {
-      b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', end); b.removeEventListener('pointercancel', end);
+      b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', end); b.removeEventListener('pointercancel', end); b.removeEventListener('lostpointercapture', lost);
       drag = null;
       if (!going) return;
       if (gone && ev.type === 'pointercancel') { gone = false; sel = i; emit(start); }   // a cancelled drag never removes
@@ -215,8 +219,8 @@ export function mountGradientStops(host, o) {
       render(); tell();
       items[sel].focus({ preventScroll: true, focusVisible: false });
     };
-    drag = { drop() { b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', end); b.removeEventListener('pointercancel', end); drag = null; if (going) commit(); } };
-    b.addEventListener('pointermove', move); b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+    drag = { drop() { b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', end); b.removeEventListener('pointercancel', end); b.removeEventListener('lostpointercapture', lost); drag = null; if (going) commit(); } };
+    b.addEventListener('pointermove', move); b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('lostpointercapture', lost);
   }
 
   bar.addEventListener('pointerdown', (e) => {
