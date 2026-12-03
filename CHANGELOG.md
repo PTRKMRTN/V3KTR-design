@@ -5,7 +5,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 ## 0.41.215 (2026-12-03)
 
 Drawings for INCEPTOR's menu rows that had an empty icon column (UI audit, item 5). New drawings, **pending Patrick**.
-- **`icons/menu-icons.js`:** Align and its six directions, both Distributes, Tidy; Arrange and the four front/back moves; Group, Ungroup; the nine Boolean verbs; Join, Average, Set start point, Offset path, Clean up, Trace; Make symbol, All on this layer, Select same; Font browser, OpenType, Variable axes, Change case; Load audio, Depth, Library, Save Look, Canvas.
+- **`icons/menu-icons.js`:** Align and its six directions, both Distributes, Tidy; Arrange and the four front/back moves; Group, Ungroup; the nine Boolean verbs; Join, Average, Set start point, Offset path, Clean up, Trace; Make symbol, All on this layer, Select same; Font browser, OpenType, Variable axes, Change case; Load audio, Depth, Library, Save Look, Canvas; Help › Welcome (`welcome`, a flag).
 - **Four are copies under INCEPTOR's menu names** (the same verb): `cut` (the scissors), `animator` (text animator), `stroke` (outline stroke), `image` (the image source).
 - **INCEPTOR:** vendor `menu-icons.js`; in the Boolean menu use `boolTrim`, `boolCrop` and `boolOutline` for Trim, Crop and Outline (their names from the label draw Trim paths, the crop tool and Outline view). Tick rows (Pixel preview, Rulers, Blend) show the tick, not an icon, so they have none.
 - `scripts/check-icon-dupes.mjs` allows the four copies by name.
