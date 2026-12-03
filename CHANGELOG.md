@@ -2,6 +2,13 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.216 (2026-12-03)
+
+A tool's extra settings open in the column and push the tools down (Patrick on review `DS-tool-flyout-r1`: "inline vertically, with the push if possible"; design `REQ-DS-tool-flyout-r2`). Rules and a specimen entry; no new class and no style change.
+- **"+n" fold:** the folded controls open under the tile in a nested `.vk-vtools`; where the column has no room they open in the sideways row as before. Closing, keys and the fit rule are in `AGENTS.md` "Tool-column extras".
+- **A press below an open push** (a "+n" fold or a tool group's block) closes it on the click, never on press-down, so the press is not lost.
+- **INCEPTOR to build:** `foldExtras`, the group close in the tool column, and its local `.in-toolctl__more` rule goes.
+
 ## 0.41.215 (2026-12-03)
 
 Drawings for INCEPTOR's menu rows that had an empty icon column (UI audit, item 5). New drawings, **pending Patrick**.
