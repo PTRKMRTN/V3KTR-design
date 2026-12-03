@@ -33,9 +33,25 @@ export default {
       classes: ['vk-ab__row', 'vk-ab__cols'],
       note: 'A row that is text and facets, with no picture, stays at 34px: a play control, the title with its meta under it, the source, the length, the licence tag and Add. The same grid on --ab-cols as the header. Hover and the selected row tint over the row; the keyboard cursor draws its ring inside.',
       html: `<div class="vk-ab" style="height:auto;--ab-cols:26px minmax(160px,2fr) 100px 52px 96px 62px;padding:0 14px 14px;display:block"><div class="vk-ab__cols"><span></span><span>Title</span><span>Source</span><span>Length</span><span>Licence</span><span></span></div><div class="vk-ab__rows" role="listbox" aria-label="Sounds">
-  <div class="vk-ab__row" role="option" aria-selected="false"><button type="button" class="vk-ab__lead" aria-label="Play" style="background:none;border:0;color:inherit;padding:0">▶</button><span class="vk-ab__name"><b>Rain on a tin roof</b><small>ambience · rain</small></span><span class="vk-ab__cell">Openverse</span><span class="vk-ab__cell">0:58</span><span><span class="vk-tag vk-tag--lic">CC BY 4.0</span></span><button type="button" class="vk-btn vk-btn--compact vk-ab__act">Add</button></div>
-  <div class="vk-ab__row is-selected" role="option" aria-selected="true"><button type="button" class="vk-ab__lead" aria-label="Play" style="background:none;border:0;color:inherit;padding:0">▶</button><span class="vk-ab__name"><b>Low drone, D</b><small>drone · dark</small></span><span class="vk-ab__cell">Openverse</span><span class="vk-ab__cell">2:31</span><span><span class="vk-tag vk-tag--lic">CC0 1.0</span></span><button type="button" class="vk-btn vk-btn--compact vk-ab__act">Add</button></div>
-  <div class="vk-ab__row" role="option" aria-selected="false"><button type="button" class="vk-ab__lead" aria-label="Play" style="background:none;border:0;color:inherit;padding:0">▶</button><span class="vk-ab__name"><b>Street band loop</b><small>music · live</small></span><span class="vk-ab__cell">Openverse</span><span class="vk-ab__cell">1:12</span><span><span class="vk-tag vk-tag--lic vk-tag--nc">CC BY-NC 4.0</span></span><button type="button" class="vk-btn vk-btn--compact vk-ab__act">Add</button></div></div></div>`,
+  <div class="vk-ab__row" role="option" aria-selected="false"><button type="button" class="vk-ab__lead" aria-label="Play">▶</button><span class="vk-ab__name"><b>Rain on a tin roof</b><small>ambience · rain</small></span><span class="vk-ab__cell">Openverse</span><span class="vk-ab__cell">0:58</span><span><span class="vk-tag vk-tag--lic">CC BY 4.0</span></span><button type="button" class="vk-btn vk-btn--compact vk-ab__act">Add</button></div>
+  <div class="vk-ab__row is-selected" role="option" aria-selected="true"><button type="button" class="vk-ab__lead" aria-label="Play">▶</button><span class="vk-ab__name"><b>Low drone, D</b><small>drone · dark</small></span><span class="vk-ab__cell">Openverse</span><span class="vk-ab__cell">2:31</span><span><span class="vk-tag vk-tag--lic">CC0 1.0</span></span><button type="button" class="vk-btn vk-btn--compact vk-ab__act">Add</button></div>
+  <div class="vk-ab__row" role="option" aria-selected="false"><button type="button" class="vk-ab__lead" aria-label="Play">▶</button><span class="vk-ab__name"><b>Street band loop</b><small>music · live</small></span><span class="vk-ab__cell">Openverse</span><span class="vk-ab__cell">1:12</span><span><span class="vk-tag vk-tag--lic vk-tag--nc">CC BY-NC 4.0</span></span><button type="button" class="vk-btn vk-btn--compact vk-ab__act">Add</button></div></div></div>`,
+    },
+    {
+      name: 'The Library item in the top bar',
+      since: '0.41.217',
+      rule: 'AGENTS.md "Library menu"',
+      classes: ['vk-topbar', 'vk-menu'],
+      note: 'One form in every app: a button set as the menu titles are, at the right end of the bar. It takes the hover colour while the browser is open.',
+      html: `<div style="width:560px;display:grid;gap:8px"><div class="vk-topbar"><div class="vk-menu">File</div><div class="vk-menu">Edit</div><div class="vk-menu">View</div><span style="flex:1"></span><button type="button" class="vk-menu" aria-pressed="false">Library</button></div><div class="vk-topbar"><div class="vk-menu">File</div><div class="vk-menu">Edit</div><div class="vk-menu">View</div><span style="flex:1"></span><button type="button" class="vk-menu" aria-pressed="true">Library</button></div></div>`,
+    },
+    {
+      name: 'Asset browser: an empty view in the list',
+      since: '0.41.217',
+      rule: 'AGENTS.md "Asset browser shell"',
+      classes: ['vk-ab__msg', 'vk-empty__body'],
+      note: 'The words of an empty view standing where the rows would, at the list\'s left: a normal line length, not a narrow panel\'s.',
+      html: `<div style="width:700px;padding:0 14px 14px"><div class="vk-ab__msg"><div class="vk-empty"><div class="vk-empty__title">No favourites yet</div><div class="vk-empty__body">Press the star beside a sound to keep it here. Favourites stay on this computer, in this browser.</div></div></div></div>`,
     },
     {
       name: 'Licence tags: open and limiting',

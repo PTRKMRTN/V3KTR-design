@@ -28,6 +28,31 @@ const page = (c, app = 'processor') => `<!doctype html><meta charset=utf-8><link
 <div style="padding:20px;display:flex;gap:10px;align-items:center;width:200px"><span id="tagA" class="vk-tag vk-tag--lic">CC BY 4.0 with more words than fit</span><span id="tagB" class="vk-tag vk-tag--lic vk-tag--nc">CC BY-NC 4.0</span></div>
 <div class="vk-store-detail" id="det" style="width:420px"><span class="vk-store-detail__name">Kiwi</span><span class="vk-store-detail__credit" id="cred">"Kiwi Soda" by Pixel Sagas, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://example.org/kiwi-soda-and-a-long-path</span></div>
 <div class="vk-modal" style="width:520px"><div class="vk-licences"><div class="vk-lic" id="lic"><div class="vk-lic__head"><span class="vk-lic__name">Shared fonts<small>155 families</small></span><span class="vk-tag vk-tag--lic">OFL 1.1</span><a href="#" id="lica">Source</a><button class="vk-btn vk-btn--compact">Licence text</button></div><pre class="vk-lic__text vk-copyable" id="lt" hidden>text</pre><pre class="vk-lic__text vk-copyable" id="lt2">open text</pre></div></div></div>`;
+// v0.41.217: appended to the page: a lead that is a button beside a span lead, a button title beside a menu title, and an empty view in a list beside one in a narrow panel
+const WORDS = 'Press the star beside a sound to keep it here. Favourites stay on this computer, in this browser.';
+const extra = `<div style="padding:20px"><div class="vk-ab__rows" style="width:1000px;--ab-cols:${COLS}"><div class="vk-ab__row"><span class="vk-ab__lead" id="spanLead">▶</span><span>a</span></div><div class="vk-ab__row"><button type="button" class="vk-ab__lead" id="btnLead" aria-label="Play">▶</button><span>b</span></div></div>
+<div class="vk-topbar" style="width:600px"><div class="vk-menu" id="divMenu">File</div><button type="button" class="vk-menu" id="btnMenu" aria-pressed="false">Library</button><button type="button" class="vk-menu" id="onMenu" aria-pressed="true">Library</button></div>
+<div class="vk-ab__msg" style="width:700px"><div class="vk-empty"><div class="vk-empty__body" id="listWords">${WORDS}</div></div></div><div class="vk-empty" style="width:700px"><div class="vk-empty__body" id="panelWords">${WORDS}</div></div></div>`;
+async function parts(c) {
+  const p = await b.newPage({ viewport: { width: 1100, height: 900 } }); await load(p, page(c).replace(/$/, extra)); await p.waitForTimeout(200);
+  const g = await p.evaluate(() => { const q = (i) => document.getElementById(i), cs = (e) => getComputedStyle(e), r = (e) => e.getBoundingClientRect(), box = (e) => [cs(e).borderTopWidth, cs(e).backgroundColor].join(' ');
+    const type = (e) => [cs(e).fontFamily, cs(e).fontSize, cs(e).color].join(' | '), title = (e) => [cs(e).fontFamily, cs(e).fontSize, cs(e).fontWeight, cs(e).paddingLeft, Math.round(r(e).height), Math.round(r(e).top)].join(' | ');
+    const d = document.createElement('div'); d.style.color = 'var(--hover)'; document.body.appendChild(d); const hover = cs(d).color; d.remove();
+    return { leadBox: box(q('btnLead')), leadH: r(q('btnLead')).height, leadW: r(q('btnLead')).width, leadType: type(q('btnLead')), spanType: type(q('spanLead')), leadCur: cs(q('btnLead')).cursor,
+      menuBox: box(q('btnMenu')), menuTitle: title(q('btnMenu')), divTitle: title(q('divMenu')), menuCol: cs(q('btnMenu')).color, divCol: cs(q('divMenu')).color, onCol: cs(q('onMenu')).color, hover, listW: r(q('listWords')).width, panelW: r(q('panelWords')).width }; });
+  const bad = [], ok = (cond, m) => { if (!cond) bad.push(m); }, clear = '0px rgba(0, 0, 0, 0)';
+  ok(g.leadBox === clear && g.leadCur === 'pointer', `a button lead has no browser box and the pointer (${g.leadBox}, ${g.leadCur})`);
+  ok(g.leadH === 28 && g.leadW === 26, `a button lead is the column wide and 28px high (${g.leadW}x${g.leadH})`);
+  ok(g.leadType === g.spanType, `a button lead reads as a span lead (${g.leadType} against ${g.spanType})`);
+  ok(g.menuBox === clear, `a button title has no browser box (${g.menuBox})`);
+  ok(g.menuTitle === g.divTitle && g.menuCol === g.divCol, `a button title is set as a menu title (${g.menuTitle} ${g.menuCol} against ${g.divTitle} ${g.divCol})`);
+  ok(g.onCol === g.hover && g.onCol !== g.menuCol, `an open one takes the hover colour (${g.onCol}, ${g.hover}, ${g.menuCol})`);
+  ok(g.listW > g.panelW * 1.6 && g.listW <= 460, `an empty view's words run wider in a list than in a panel (${g.listW} against ${g.panelW})`);
+  for (const id of ['btnLead', 'btnMenu']) { await p.evaluate((i) => { const e = document.getElementById(i); const a = document.createElement('span'); a.tabIndex = 0; a.id = 'before-' + i; e.before(a); a.focus(); }, id); await p.keyboard.press('Tab');
+    const f = await p.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return [e.id, s.outlineStyle, s.outlineOffset]; }); ok(f[0] === id && f[1] === 'solid' && f[2] === '-2px', `the keyboard ring on ${id} is drawn inside (${f})`); await p.evaluate((i) => document.getElementById('before-' + i).remove(), id); }
+  await p.close();
+  return bad;
+}
 const b = await chromium.launch({ channel: 'msedge' });
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
 // every check returns a list of failures ('' = none) so a mutant can be required to produce at least one
@@ -76,6 +101,7 @@ async function checks(c) {
   ok(ring[0] === 'rows' && ring[1] !== 'none' && ring[2] === '-2px', `the keyboard cursor ring sits inside the row (${ring})`);
   await p.close();
   for (const app of ['processor', 'kompositor', 'dimensor', 'inceptor']) bad.push(...await contrast(c, app));
+  bad.push(...await parts(c));
   return bad;
 }
 // WCAG contrast of what is printed on a selected row and on a hovered item in use, measured from computed styles in each app's theme (4.5 for text, 3 for the star)
@@ -118,6 +144,12 @@ const mutants = [
   ['the caution tag keeps the neutral tint', () => sub('background:color-mix(in srgb,var(--status-caution) 12%,var(--bg-0));', '')],
   ['the licence text box has no scroll cap', () => sub('max-height:160px;', '')],
   ['the specimen is not 22px', () => sub('.vk-ab__prev{font-size:22px;', '.vk-ab__prev{font-size:13px;')],
+  ['a button lead keeps the browser box', () => rm(/button\.vk-ab__lead\{[^}]*\}/)],
+  ['a button lead has no ring of its own', () => rm(/button\.vk-ab__lead:focus-visible\{[^}]*\}/)],
+  ['a button title keeps the browser box', () => rm(/button\.vk-menu\{[^}]*\}/)],
+  ['an open title looks closed', () => rm(/\.vk-menu\[aria-pressed="true"\]\{[^}]*\}/)],
+  ['a button title has no ring of its own', () => rm(/button\.vk-menu:focus-visible\{[^}]*\}/)],
+  ['the words in a list are as narrow as in a panel', () => rm(/\.vk-ab__msg \.vk-empty__body\{[^}]*\}/)],
   ['a name is not cut', () => sub('.vk-ab__name b{display:block;color:var(--tx-0);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}', '.vk-ab__name b{display:block;color:var(--tx-0);font-weight:600;}')],
 ];
 for (const [name, make] of mutants) { let c; try { c = make(); } catch (e) { if (/changed nothing/.test(e.message)) throw e; throw e; } const bad = await checks(c); assert.ok(bad.length > 0, 'MUTANT NOT CAUGHT: ' + name); n++; console.log('  mutant caught: ' + name); }

@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.216
+/* V3KTR design tokens · v0.41.217
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.216 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.217 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -551,6 +551,10 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 /* from .menu:hover */
 .vk-menu:hover,
 .vk-menu.is-hover{color:var(--hover);}
+/* a top-bar title that is a button, not a menu (v0.41.217, the Library item): <button type="button" class="vk-menu" aria-pressed="false">Library</button>; set as the menu titles, --hover while what it opens is open */
+button.vk-menu{margin:0;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:inherit;line-height:inherit;letter-spacing:inherit;white-space:nowrap;}
+.vk-menu[aria-pressed="true"]{color:var(--hover);}
+button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 /* from .menu-pop */
 /* FLAT (v0.21.0): no keyline; the popup is one step lighter than what it opens over, and a hovered item fills with
    the app colour. The 1px stays as transparent space. */
@@ -1737,6 +1741,9 @@ button.vk-thumb{border:0;padding:0;background:none;font:inherit;color:inherit;te
 .vk-ab__lead{color:var(--tx-2-hi);font-size:13px;line-height:1;text-align:center;}
 .vk-ab__lead.is-on{color:var(--accent);}
 .vk-ab__lead:hover{color:var(--tx-0);}
+/* a lead that does something (play, star) is a <button type="button"> wearing the class (v0.41.217): the browser's button box off, a hit area the column wide and 28px high; the colours above stay */
+button.vk-ab__lead{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:24px;height:28px;margin:0;padding:0;border:0;background:transparent;font-family:inherit;cursor:pointer;}
+button.vk-ab__lead:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-ab__name{min-width:0;}
 .vk-ab__name b{display:block;color:var(--tx-0);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .vk-ab__row.is-current .vk-ab__name b{color:var(--accent);}
@@ -1752,6 +1759,7 @@ button.vk-thumb{border:0;padding:0;background:none;font:inherit;color:inherit;te
 .vk-ab__sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
 .vk-ab__msg{padding-top:6px;}
 .vk-ab__msg .vk-empty{align-items:flex-start;text-align:left;padding-left:0;}
+.vk-ab__msg .vk-empty__body{max-width:60ch;}   /* v0.41.217: a wide list has room for a normal line; the 30ch cap is for narrow panels */
 
 /* the foot: the selected item's strip, its styles, then Use */
 .vk-ab__foot{flex:none;margin:0 var(--pad) var(--pad);}

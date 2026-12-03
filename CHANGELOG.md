@@ -2,6 +2,13 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.217 (2026-12-04)
+
+Three parts of the asset browser KOMPOSITOR asked for (`notes/DESIGN-REQUEST-asset-browser-three-parts.md`).
+- **A lead that is a button** (`<button class="vk-ab__lead">`): no browser button box, the column wide and 28px high, keyboard ring inside. KOMPOSITOR drops its local lines.
+- **One form of the Library item:** a `<button class="vk-menu">` set as the menu titles are, `--hover` while the browser is open. KOMPOSITOR drops its reset; INCEPTOR's boxed button becomes this.
+- **Empty views in an asset list** run to 60ch (`.vk-ab__msg .vk-empty__body`).
+
 ## 0.41.216 (2026-12-03)
 
 A tool's extra settings open in the column and push the tools down (Patrick on review `DS-tool-flyout-r1`: "inline vertically, with the push if possible"; design `REQ-DS-tool-flyout-r2`). Rules and a specimen entry; no new class and no style change.
