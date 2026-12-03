@@ -2,6 +2,17 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.210 (2026-12-03)
+
+The character grid and the rules INCEPTOR's font work needed written down; the dialog focus trap carries on from a clicked spot (`REQ-DS-char-grid-font-cells-r1`).
+- **`.vk-tilegrid--char`** (`app/thumbs.css`): fixed 30px character tiles, as many a line as fit, the character centred in mono under its picture, the shared X while empty, the focus ring drawn inside the tile. Lifted from INCEPTOR's Font project navigator; its local `.in-fcell` rules go when it adopts the class.
+- **AGENTS.md:** the character grid and its keys (one Tab stop, arrows); the type metric lines and the advance handle on a font cell (Patrick: "As drawn: five guide lines"); Help > Licences gets a "Software" group, last, for bundled code.
+- **`docs/VIEWPORT-HANDLES.md` section 16:** the advance-width handle, a white square with an accent ring.
+- **Licences runs under a heading** (`app/asset-browser.css`): a `.vk-sub-head` between two `.vk-licences` runs lines up with the rows and sits 22px under the first run, 6px over the second.
+- **`trapFocus`: a click, then Tab** (`interactions/modal-focus.js`; PROCESSOR, DS-MODAL-WIDE-TRAP). After a click inside a dialog on something that takes no focus (a row's name, an open licence text, the title), Tab and Shift+Tab carry on from the clicked spot, as Edge does with no trap, and wrap at the dialog's ends. They went to the first or last stop. A new copy of the file is all an app needs.
+- **Specimen:** Character grid (Thumbnails); the Licences Software group (Asset browser).
+- **Tests:** `node test/char-grid.test.mjs`, the specimen's own markup in Edge with the repo's fonts, 6 mutants each failing a check; `node test/licence-groups.test.mjs`, the Software group's spacing, 2 mutants; `node test/modal-focus.test.mjs`, now 35 mutants, with 18 clicked spots checked against Edge's own order.
+
 ## 0.41.209 (2026-12-02)
 
 A wide dialog and a shared dialog focus trap (PROCESSOR's Help > Licences dialog, PR #596; `REQ-DS-dialog-width-focus-r1`). New: `.vk-modal--wide` in `app/app.css` and `interactions/modal-focus.js`. Nothing changes in an app until it adopts them.

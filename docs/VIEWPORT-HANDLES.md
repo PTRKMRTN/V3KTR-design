@@ -120,3 +120,11 @@ Handle-family parts only: the same stem and foot as the Path point's height cue 
 - **The floor:** the Ground's top surface height when a Ground is on (including its Float), otherwise the scene's world floor plane (y = 0, the grid's plane). A marker's foot is its x and z at that height.
 - **Marker below the floor:** the same line runs UP to the floor foot, same style, so the cue still says "this much below". **Marker on the floor** (the line would be shorter than 8 screen px): the line is hidden and only the foot shows.
 - A light or camera whose foot would fall off screen keeps the line to the edge of the view; no clamped foot is drawn.
+
+## 16. The advance-width handle (a font cell, 2D canvas; v0.41.210)
+A cell's advance width is one number with a place on the canvas: the vertical advance line, and one handle on it at the baseline.
+- **Shape: a square**, 10px (`--hdl-size`) white with a 2px accent ring; **12px** (`--hdl-hot`) under the pointer or dragging, the ring in `--hover`; 24px hit area, the halo. A square on the 2D canvas cannot be taken for a path node or a selection box handle (corner diamonds, edge circles, as section 1). The filled square of the camera aim target (section 13) lives in the 3D viewport and is filled with the accent at rest; the two are never in one view. A square is never a curve or lattice point.
+- **Gesture:** x only, Shift = fine; while dragging, a `.vk-vp-pill` ("ADVANCE 920").
+- **Shown** on the selected and the hovered cell only; every cell shows its quiet advance line.
+- **Keyboard:** the typed Advance row in the panel is the route; the handle takes no focus.
+- Never rendered or exported. The metric lines it sits among: AGENTS.md "Type metric lines and the advance handle on a font cell".

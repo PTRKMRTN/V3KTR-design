@@ -51,6 +51,16 @@
 .vk-tilegrid:not(:last-child){margin-bottom:var(--sec-head-gap);}
 .vk-tilegrid--s{--tile-min:52px;}.vk-tilegrid--m{--tile-min:78px;}.vk-tilegrid--l{--tile-min:108px;}
 .vk-tilegrid--s .vk-thumb__label{display:none;}
+/* A CHARACTER GRID (v0.41.210, from INCEPTOR's Font project navigator): a picker of characters. FIXED 30px tiles, as many a line as fit (seven in a
+   222px run), 2px apart. Each tile is an ordinary .vk-thumb.vk-thumb--card: a 30px square picture on --bg-3 (the character's artwork, or the shared X
+   while it has none) and the character as its label, centred in mono. Rule: AGENTS.md "Character grid". */
+.vk-tilegrid--char{grid-template-columns:repeat(auto-fill,30px);gap:2px;justify-content:start;}
+.vk-tilegrid--char .vk-thumb__pic{height:30px;background:var(--bg-3);overflow:hidden;}
+.vk-tilegrid--char .vk-thumb__label{text-align:center;padding:4px 0;font-family:var(--mono);}
+/* The focus ring sits INSIDE the tile and above its picture: with 2px gaps an outer ring runs under the neighbours and a scrolling grid cuts it, and an
+   inside outline would be painted under the positioned picture. So the tile's own ::after draws it. */
+.vk-tilegrid--char .vk-thumb:focus-visible{outline:none;}
+.vk-tilegrid--char .vk-thumb:focus-visible::after{display:block;opacity:1;mix-blend-mode:normal;background:none;border:var(--stroke) solid var(--accent);z-index:2;}
 /* picture shape: 1:1 for a Mode or seed, 4:3 for a Library card, 16:9 for a video frame (KOMPOSITOR) */
 .vk-thumb--sq .vk-thumb__pic{aspect-ratio:1;}
 .vk-thumb--wide .vk-thumb__pic{aspect-ratio:4/3;}

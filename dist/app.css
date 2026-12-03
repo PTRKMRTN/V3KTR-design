@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.209
+/* V3KTR design tokens · v0.41.210
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.209 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.210 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -1569,6 +1569,16 @@ button.vk-lnk:hover{background:color-mix(in srgb,var(--owner) var(--tint-ctrl),v
 .vk-tilegrid:not(:last-child){margin-bottom:var(--sec-head-gap);}
 .vk-tilegrid--s{--tile-min:52px;}.vk-tilegrid--m{--tile-min:78px;}.vk-tilegrid--l{--tile-min:108px;}
 .vk-tilegrid--s .vk-thumb__label{display:none;}
+/* A CHARACTER GRID (v0.41.210, from INCEPTOR's Font project navigator): a picker of characters. FIXED 30px tiles, as many a line as fit (seven in a
+   222px run), 2px apart. Each tile is an ordinary .vk-thumb.vk-thumb--card: a 30px square picture on --bg-3 (the character's artwork, or the shared X
+   while it has none) and the character as its label, centred in mono. Rule: AGENTS.md "Character grid". */
+.vk-tilegrid--char{grid-template-columns:repeat(auto-fill,30px);gap:2px;justify-content:start;}
+.vk-tilegrid--char .vk-thumb__pic{height:30px;background:var(--bg-3);overflow:hidden;}
+.vk-tilegrid--char .vk-thumb__label{text-align:center;padding:4px 0;font-family:var(--mono);}
+/* The focus ring sits INSIDE the tile and above its picture: with 2px gaps an outer ring runs under the neighbours and a scrolling grid cuts it, and an
+   inside outline would be painted under the positioned picture. So the tile's own ::after draws it. */
+.vk-tilegrid--char .vk-thumb:focus-visible{outline:none;}
+.vk-tilegrid--char .vk-thumb:focus-visible::after{display:block;opacity:1;mix-blend-mode:normal;background:none;border:var(--stroke) solid var(--accent);z-index:2;}
 /* picture shape: 1:1 for a Mode or seed, 4:3 for a Library card, 16:9 for a video frame (KOMPOSITOR) */
 .vk-thumb--sq .vk-thumb__pic{aspect-ratio:1;}
 .vk-thumb--wide .vk-thumb__pic{aspect-ratio:4/3;}
@@ -1748,6 +1758,9 @@ button.vk-thumb{border:0;padding:0;background:none;font:inherit;color:inherit;te
    like a dialog pick list. <div class="vk-licences"><div class="vk-lic"><div class="vk-lic__head"><span class="vk-lic__name">Shared fonts<small>155 families</small></span><span class="vk-tag vk-tag--lic">OFL 1.1</span><a href="https://openfontlicense.org/">Source</a>
    <button class="vk-btn vk-btn--compact" aria-expanded="false">Licence text</button></div><pre class="vk-lic__text vk-copyable" hidden>…</pre></div></div> */
 .vk-licences{display:flex;flex-direction:column;gap:4px;padding:0 18px 14px;}
+/* A second run under its own heading ("Software", v0.41.210): the heading lines up with the rows, and the two runs part by the heading's own 22px, not by the first run's padding as well. */
+.vk-licences:has(+ .vk-sub-head){padding-bottom:0;}
+.vk-licences + .vk-sub-head{padding:0 18px;}
 .vk-lic{background:var(--bg-3);padding:8px 10px;}
 .vk-lic__head{display:flex;align-items:center;gap:12px;min-height:var(--row-h);}
 .vk-lic__name{flex:1 1 auto;min-width:0;color:var(--tx-0);font-weight:600;font-size:var(--fs-row);}

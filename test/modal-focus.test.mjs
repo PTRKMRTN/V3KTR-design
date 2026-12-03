@@ -42,10 +42,53 @@ const HTML = `<!doctype html><meta charset=utf-8><body data-app="processor" styl
   <div id="tail" tabindex="-1">tail</div>
 </div></div>
 <div class="vk-scrim is-on" style="display:none" id="s4"><div class="vk-modal" id="m4" tabindex="-1"></div></div>
+<div class="vk-scrim is-on" style="display:none" id="s5"><div class="vk-modal" id="m5" style="animation:none;width:420px;max-width:none">
+  <div id="k_title" style="padding:6px">Licences</div>
+  <div id="k_body" style="padding:14px">
+    <div style="display:flex;gap:10px"><span id="k_n1">Shared fonts</span><a id="k_a1" href="#a">Source</a><button id="k_t1">Licence text</button></div>
+    <pre id="k_pre" style="height:40px;overflow:auto;margin:6px 0">${'a long licence text line\n'.repeat(12)}</pre>
+    <div style="display:flex;gap:10px" id="k_row"><span id="k_n2">Transformers.js</span><a id="k_a2" href="#b">Source</a><button id="k_t2">Licence text</button></div>
+    <div id="k_mid" style="height:20px">a paragraph in the middle</div>
+    <input type="radio" name="kg" id="k_r1"><span id="k_rt">between radios</span><input type="radio" name="kg" id="k_r2" checked><span id="k_rt2">after radios</span>
+    <button id="k_dis" disabled>Disabled</button>
+    <div><span id="k_n3">Last row name</span></div>
+  </div>
+  <div id="k_foot" style="display:flex;gap:10px;justify-content:flex-end;padding:4px 14px"><span id="k_note">note</span><button id="k_cancel">Cancel</button><span id="k_gap">gap</span><button id="k_ok">Close</button><span id="k_end">end</span></div>
+  <div id="k_tail" style="padding:8px">before words <a id="k_tl" href="#t">tail link</a> after words</div>
+</div></div>
 <div class="vk-modal" id="plain" style="position:absolute;left:0;top:0;visibility:hidden">x</div>
 <button id="outside">Outside</button>`;
 const ORDER = ['lnk', 'inp', 'sel', 'ta', 'ad', 'cancel', 'ok'];
 const SHAPES = ['c1', 'scr', 'sum', 'ce', 'r2', 'c2', 'c3'];
+
+// a click on a spot that takes no focus, then Tab / Shift+Tab. Each pair is [Tab, Shift+Tab]; the values are Edge's own (checked below with no trap),
+// except where Edge would leave the dialog: there the trap wraps. A spot is an id, 'id@' (its top left corner) or 'id#n' (the middle of its n-th child, a run of text).
+const CLICKS = [
+  ['k_title', 'a1', 'tl'], ['k_n1', 'a1', 'tl'], ['k_pre', 'a2', 't1'], ['k_pre@', 'a2', 'pre'], ['k_n2', 'a2', 'pre'], ['k_mid', 'r2', 't2'], ['k_body@', 'a1', 'tl'],
+  ['k_rt', 'r2', 't2'], ['k_rt2', 'cancel', 'r2'], ['k_dis', 'cancel', 'r2'], ['k_n3', 'cancel', 'r2'], ['k_note', 'cancel', 'r2'], ['k_gap', 'ok', 'cancel'],
+  ['k_end', 'tl', 'ok'], ['k_tail#0', 'tl', 'ok'], ['k_tail#2', 'a1', 'tl'], ['k_m5@', 'a1', 'tl'], ['k_foot@', 'cancel', 'r2'],
+].map(([s, f, k]) => [s.replace('k_m5', 'm5'), 'k_' + f, 'k_' + k]);
+const clickOn = async (p, spec) => {
+  const [id, n] = spec.replace('@', '').split('#');
+  const r = await p.evaluate(([i, k]) => { const e = document.getElementById(i); if (k == null) return e.getBoundingClientRect().toJSON(); const g = document.createRange(); g.selectNodeContents(e.childNodes[+k]); return g.getBoundingClientRect().toJSON(); }, [id, n ?? null]);
+  const corner = spec.endsWith('@');
+  await p.mouse.click(r.x + (corner ? 4 : r.width / 2), r.y + (corner ? 4 : r.height / 2));
+};
+const showK = (p) => p.evaluate(() => { document.getElementById('s5').style.display = 'flex'; });
+
+// the oracle: with no trap, every value in the table that Edge keeps inside the dialog is Edge's own, and every other one is a wrap
+async function native() {
+  const bad = [];
+  const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
+  for (const [spec, fwd, back] of CLICKS) for (const [key, want, wrap] of [['Tab', fwd, 'k_a1'], ['Shift+Tab', back, 'k_tl']]) {
+    await p.setContent(HTML.replace('<body', `<style>${CSS}</style><body`)); await showK(p); await p.focus('#k_t1');
+    await clickOn(p, spec); await p.keyboard.press(key);
+    const got = await p.evaluate(() => (document.getElementById('m5').contains(document.activeElement) ? document.activeElement.id : null));
+    if (got ? got !== want : want !== wrap) bad.push(spec + ' ' + key + ': Edge goes to ' + got + ', the table says ' + want);
+  }
+  await p.close();
+  return bad;
+}
 
 const b = await chromium.launch({ channel: 'msedge' });
 async function measure(src, css) {
@@ -80,11 +123,11 @@ async function measure(src, css) {
   await p.evaluate(() => { window.__t.release(); });
   t(await act() === 'outside', 'a second release is harmless and moves nothing (got ' + await act() + ')');
   // a release leaves no key listener behind
-  const leaks = await p.evaluate(() => { let n = 0; const add = document.addEventListener, rem = document.removeEventListener;
-    document.addEventListener = function (t, ...r) { if (t === 'keydown') n++; return add.call(this, t, ...r); };
-    document.removeEventListener = function (t, ...r) { if (t === 'keydown') n--; return rem.call(this, t, ...r); };
-    const k = __m.trapFocus(document.getElementById('m')); k.release(); document.addEventListener = add; document.removeEventListener = rem; return n; });
-  t(leaks === 0, 'a release removes the key listener it added (net ' + leaks + ')');
+  const leaks = await p.evaluate(() => { const n = {}; const add = document.addEventListener, rem = document.removeEventListener;
+    document.addEventListener = function (t, ...r) { n[t] = (n[t] || 0) + 1; return add.call(this, t, ...r); };
+    document.removeEventListener = function (t, ...r) { n[t] = (n[t] || 0) - 1; return rem.call(this, t, ...r); };
+    const k = __m.trapFocus(document.getElementById('m')); k.release(); document.addEventListener = add; document.removeEventListener = rem; return Object.entries(n).filter(([, v]) => v !== 0).map(([t]) => t).join(','); });
+  t(leaks === '', 'a release removes every listener it added (left: ' + leaks + ')');
   await p.focus('#outside');
   // initial
   await p.focus('#opener');
@@ -138,6 +181,22 @@ async function measure(src, css) {
   t(await tab() === 'm4', 'a dialog with nothing to reach keeps Tab on the dialog itself (got ' + await act() + ')');
   t(await tab(true) === 'm4', 'and Shift+Tab too (got ' + await act() + ')');
   await p.evaluate(() => { window.__sh.release(); document.getElementById('s4').style.display = 'none'; });
+  // after a click on something that takes no focus, Tab carries on from the clicked spot, wrapping at the dialog's ends
+  await showK(p);
+  await p.evaluate(() => { window.__k = __m.trapFocus(document.getElementById('m5')); });
+  for (const [spec, fwd, back] of CLICKS) for (const [key, want] of [['Tab', fwd], ['Shift+Tab', back]]) {
+    await clickOn(p, spec); await p.keyboard.press(key);
+    const got = await act();
+    t(got === want, 'after a click on ' + spec + ', ' + key + ' goes to ' + want + ' (got ' + got + ')');
+    t(await p.evaluate(() => document.activeElement.matches(':focus-visible')), 'and shows its focus ring (' + spec + ' ' + key + ')');
+  }
+  await clickOn(p, 'k_n2'); await p.evaluate(() => { document.getElementById('k_t1').focus(); document.activeElement.blur(); });
+  t(await tab() === 'k_a1', 'a clicked spot is forgotten once something has taken focus (got ' + await act() + ')');
+  await clickOn(p, 'k_n2'); await p.mouse.click(5, 5);
+  t(await tab() === 'k_a1', 'and after a click outside the dialog (got ' + await act() + ')');
+  await clickOn(p, 'k_n2'); await p.evaluate(() => { const r = document.getElementById('k_row'); window.__row = [r, r.nextSibling]; r.remove(); });
+  t(await tab() === 'k_a1', 'a clicked spot that has gone from the page falls back to the first stop (got ' + await act() + ')');
+  await p.evaluate(() => { window.__row[1].before(window.__row[0]); window.__k.release(); document.getElementById('s5').style.display = 'none'; });
   // the wide dialog
   const w = (id) => p.evaluate((i) => { const c = getComputedStyle(document.getElementById(i)); return [parseFloat(c.width), c.maxWidth]; }, id);
   const w1 = await w('m');
@@ -155,6 +214,8 @@ async function measure(src, css) {
 let n = 0;
 const base = await measure(SRC, CSS);
 assert.deepEqual(base, [], 'the shipped module and CSS pass every check:\n' + base.join('\n')); n += 1;
+const oracle = await native();
+assert.deepEqual(oracle, [], 'the click table agrees with Edge:\n' + oracle.join('\n')); n += 1;
 const mutants = [
   ['links left out of the order', (s) => mut(s, 'a[href],button', 'button'), CSS],
   ['aria-disabled buttons skipped', (s) => mut(s, "!el.matches(':disabled') && el.type", "!el.matches(':disabled') && el.getAttribute('aria-disabled') !== 'true' && el.type"), CSS],
@@ -163,7 +224,7 @@ const mutants = [
   ['inert controls included', (s) => mut(s, " && !el.closest('[inert],[hidden]')", ''), CSS],
   ['no wrap from the last stop', (s) => mut(s, 'if (atEnd) { first.focus(); e.preventDefault(); }', 'if (false) { }'), CSS],
   ['no wrap from the first stop', (s) => mut(s, 'else if (atStart) { last.focus(); e.preventDefault(); }', ''), CSS],
-  ['focus outside is left outside', (s) => mut(s, 'if (!modal.contains(a)) { f[e.shiftKey ? f.length - 1 : 0].focus(); e.preventDefault(); return; }', ''), CSS],
+  ['focus outside is left outside', (s) => mut(s, 'if (!modal.contains(a)) {', 'if (false) {'), CSS],
   ['a stop the list does not hold is not placed (after the last)', (s) => mut(s, '(a !== first && after(last, a))', 'false'), CSS],
   ['a stop the list does not hold is not placed (before the first)', (s) => mut(s, '(a !== last && after(a, first))', 'false'), CSS],
   ['focus not put back on release', (s) => mut(s, 'if (before && before !== doc.body && before.isConnected && before.focus) before.focus();', ''), CSS],
@@ -181,6 +242,14 @@ const mutants = [
   ['a sideways-scrolling box is not a stop', (s) => mut(s, 'sx = /auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1;', 'sx = false;'), CSS],
   ['a dialog with nothing to reach lets Tab out', (s) => mut(s, 'if (!f.length) { e.preventDefault(); modal.focus && modal.focus(); return; }', 'if (!f.length) return;'), CSS],
   ['disabled radios kept in the group', (s) => mut(s, "r.name === el.name && !r.matches(':disabled') && mfxShown(r)", 'r.name === el.name'), CSS],
+  ['a click then Tab does not carry on from the spot', (s) => mut(s, 'const on = spot ?', 'const on = false ?'), CSS],
+  ['the run of text under the pointer is not looked up', (s) => mut(s, 'mfxSpot(e.target, e.clientX, e.clientY)', 'e.target'), CSS],
+  ['a click then Tab looks the wrong way from the spot', (s) => mut(s, '(e.shiftKey ? 2 : 4)', '(e.shiftKey ? 4 : 2)'), CSS],
+  ['Tab skips the stops inside the spot', (s) => mut(s, 'spot.compareDocumentPosition(s) & (e.shiftKey ? 2 : 4))', '(spot.compareDocumentPosition(s) & (e.shiftKey ? 2 : 4)) && !(spot.compareDocumentPosition(s) & 16))'), CSS],
+  ['the spot outlives a focus', (s) => mut(s, "doc.addEventListener('focusin', onFocus, true);", ''), CSS],
+  ['a click outside keeps the old spot', (s) => mut(s, 'spot = modal.contains(e.target) ? mfxSpot(e.target, e.clientX, e.clientY) : null;', 'if (modal.contains(e.target)) spot = mfxSpot(e.target, e.clientX, e.clientY);'), CSS],
+  ['the press listener survives a release', (s) => mut(s, "doc.removeEventListener('pointerdown', onDown, true);", ''), CSS],
+  ['the focus listener survives a release', (s) => mut(s, "doc.removeEventListener('focusin', onFocus, true);", ''), CSS],
   ['the wide dialog rule removed', null, (c) => mut(c, '.vk-modal--wide{width:560px;max-width:min(560px,90vw);}', '')],
   ['the wide dialog is not capped by the window', null, (c) => mut(c, 'max-width:min(560px,90vw);}', 'max-width:none;}')],
 ];

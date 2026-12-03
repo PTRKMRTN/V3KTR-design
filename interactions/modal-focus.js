@@ -5,7 +5,9 @@
 //   …close the dialog…  trap.release();
 //
 // WHAT IT DOES: Tab on the last stop goes to the first, Shift+Tab on the first goes to the last, and in between the browser moves focus itself.
-// A press while focus is outside the dialog brings it back in. The list of stops is what Chromium's own Tab order reaches inside the dialog:
+// Tab pressed while focus is outside the dialog brings it back in. After a click on something that takes no focus (a row's name, an open licence
+// text, the title) focus is on nothing: Tab and Shift+Tab carry on from the clicked spot, as in any page, and wrap at the dialog's ends
+// (v0.41.210, PROCESSOR; they went to the first or last stop). The list of stops is what Chromium's own Tab order reaches inside the dialog:
 // links with an href, buttons, fields, selects, text areas, summaries, contenteditable and tabindex 0, and a scrolling box with nothing
 // focusable inside (an open licence text in a <pre> is a Tab stop, so a keyboard can scroll it). A radio group is one stop. It skips what the
 // keyboard skips: disabled controls (a fieldset[disabled] too), tabindex -1 (a roving list is entered once and moved with the arrows), anything
@@ -52,16 +54,36 @@ export function mfxFocusable(root) {
       : mfxScroller(el, root)) && !el.closest('[inert],[hidden]'));
 }
 
+// What a press landed on: the run of text under the pointer where there is one, else the element
+const mfxSpot = (el, x, y) => {
+  const r = el.ownerDocument.createRange();
+  for (const n of el.childNodes) {
+    if (n.nodeType !== 3) continue;
+    r.selectNodeContents(n);
+    if ([...r.getClientRects()].some((c) => x >= c.left && x <= c.right && y >= c.top && y <= c.bottom)) return n;
+  }
+  return el;
+};
+
 export function trapFocus(modal, { initial } = {}) {
   const doc = modal.ownerDocument;
   const before = doc.activeElement;
   const entry = {};
+  let spot = null;   // where the last press inside the dialog landed, while nothing has taken focus since
+  const onDown = (e) => { spot = modal.contains(e.target) ? mfxSpot(e.target, e.clientX, e.clientY) : null; };
+  const onFocus = () => { spot = null; };
   const onKey = (e) => {
     if (e.key !== 'Tab' || e.defaultPrevented || MFX_stack[MFX_stack.length - 1] !== entry) return;
     const f = mfxFocusable(modal);
     if (!f.length) { e.preventDefault(); modal.focus && modal.focus(); return; }
     const a = doc.activeElement, first = f[0], last = f[f.length - 1];
-    if (!modal.contains(a)) { f[e.shiftKey ? f.length - 1 : 0].focus(); e.preventDefault(); return; }   // outside: back in
+    if (!modal.contains(a)) {   // focus is outside the dialog, or on nothing: back in
+      // After a press inside the dialog (spot), Tab carries on from the pressed spot, as the browser would; with no stop that way it wraps.
+      // Ahead is document order, as the browser counts it: after the spot (what it holds included) for Tab, before it (what holds it included) for Shift+Tab.
+      const on = spot ? f.filter((s) => spot.compareDocumentPosition(s) & (e.shiftKey ? 2 : 4)) : [];
+      const go = on.length ? on : f;
+      go[e.shiftKey ? go.length - 1 : 0].focus(); e.preventDefault(); return;
+    }
     // Only the ends are the trap's: in the middle the browser moves focus itself, so a stop the list does not hold (the dialog box itself, a
     // control that is only focusable by script) is placed by where it sits in the page rather than sending focus to the first control.
     const after = (x, y) => !!(x.compareDocumentPosition(y) & 4);    // y follows x
@@ -71,6 +93,8 @@ export function trapFocus(modal, { initial } = {}) {
     else if (atStart) { last.focus(); e.preventDefault(); }
   };
   doc.addEventListener('keydown', onKey, true);
+  doc.addEventListener('pointerdown', onDown, true);
+  doc.addEventListener('focusin', onFocus, true);
   MFX_stack.push(entry);
   if (initial) initial.focus();
   else if (!modal.contains(doc.activeElement)) { const f = mfxFocusable(modal); if (f.length) f[0].focus(); }
@@ -79,6 +103,8 @@ export function trapFocus(modal, { initial } = {}) {
     release() {
       if (done) return; done = true;
       doc.removeEventListener('keydown', onKey, true);
+      doc.removeEventListener('pointerdown', onDown, true);
+      doc.removeEventListener('focusin', onFocus, true);
       const k = MFX_stack.indexOf(entry); if (k !== -1) MFX_stack.splice(k, 1);
       if (before && before !== doc.body && before.isConnected && before.focus) before.focus();
     },
