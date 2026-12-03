@@ -10,6 +10,7 @@ The character grid and the rules INCEPTOR's font work needed written down; the d
 - **`docs/VIEWPORT-HANDLES.md` section 16:** the advance-width handle, a white square with an accent ring.
 - **A headed run of licences** (`app/asset-browser.css`): a second `.vk-licences` run whose first child is a `.vk-sub-head` sits 22px under the first run, its rows 6px under the heading.
 - **`trapFocus`: a click, then Tab** (`interactions/modal-focus.js`; PROCESSOR, DS-MODAL-WIDE-TRAP). After a click inside a dialog on something that takes no focus (a row's name, an open licence text, the title), Tab and Shift+Tab carry on from the clicked spot, as Edge does with no trap, and wrap at the dialog's ends. They went to the first or last stop. A new copy of the file is all an app needs.
+- **AGENTS.md, the Font export dialog:** warnings that do not block move up, under Formats; blockers, failure and progress sit between the scrolling body and the actions (INCEPTOR QA).
 - **Specimen:** Character grid (Thumbnails); the Licences Software group (Asset browser).
 - **Tests:** `node test/char-grid.test.mjs`, the specimen's own markup in Edge with the repo's fonts, 6 mutants each failing a check; `node test/licence-groups.test.mjs`, the Software group's spacing, 2 mutants; `node test/modal-focus.test.mjs`, now 35 mutants, with 18 clicked spots checked against Edge's own order.
 
