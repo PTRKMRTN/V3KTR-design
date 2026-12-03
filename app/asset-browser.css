@@ -83,9 +83,9 @@
    like a dialog pick list. <div class="vk-licences"><div class="vk-lic"><div class="vk-lic__head"><span class="vk-lic__name">Shared fonts<small>155 families</small></span><span class="vk-tag vk-tag--lic">OFL 1.1</span><a href="https://openfontlicense.org/">Source</a>
    <button class="vk-btn vk-btn--compact" aria-expanded="false">Licence text</button></div><pre class="vk-lic__text vk-copyable" hidden>…</pre></div></div> */
 .vk-licences{display:flex;flex-direction:column;gap:4px;padding:0 18px 14px;}
-/* A second run under its own heading ("Software", v0.41.210): the heading lines up with the rows, and the two runs part by the heading's own 22px, not by the first run's padding as well. */
-.vk-licences:has(+ .vk-sub-head){padding-bottom:0;}
-.vk-licences + .vk-sub-head{padding:0 18px;}
+/* A second run with its own heading ("Software", v0.41.210): the heading is the run's first child, so it lines up with the rows. The runs part by the heading's own 22px (not the first run's padding as well), and the rows follow it by its 6px (not the run's gap as well). */
+.vk-licences:has(+ .vk-licences > .vk-sub-head:first-child){padding-bottom:0;}
+.vk-licences > .vk-sub-head{margin-bottom:2px;}
 .vk-lic{background:var(--bg-3);padding:8px 10px;}
 .vk-lic__head{display:flex;align-items:center;gap:12px;min-height:var(--row-h);}
 .vk-lic__name{flex:1 1 auto;min-width:0;color:var(--tx-0);font-weight:600;font-size:var(--fs-row);}

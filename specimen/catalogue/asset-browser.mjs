@@ -73,7 +73,7 @@ export default {
       note: 'Code an app ships that is not a font, an icon set or a model comes last, under its own sub-heading: one row per package with its version and what it is for, the licence tag, Source, and Licence text. Listed whether or not it has been used.',
       html: `<div class="vk-modal vk-modal--wide"><div class="vk-modal__title">Licences</div><div class="vk-modal__body vk-scrollbar" style="max-height:360px"><div class="vk-licences">
   <div class="vk-lic"><div class="vk-lic__head"><span class="vk-lic__name">Shared fonts<small>served from fonts.v3ktr.com</small></span><span class="vk-tag vk-tag--lic">OFL 1.1</span><button type="button" class="vk-btn vk-btn--compact" aria-expanded="false">Licence text</button></div></div></div>
-  <div class="vk-micro-label vk-sub-head">Software</div><div class="vk-licences">
+  <div class="vk-licences"><div class="vk-micro-label vk-sub-head" role="heading" aria-level="3">Software</div>
   <div class="vk-lic"><div class="vk-lic__head"><span class="vk-lic__name">woff2-encoder<small>2.0.0, writes .woff2 font files</small></span><span class="vk-tag vk-tag--lic">MIT</span><a href="#">Source</a><button type="button" class="vk-btn vk-btn--compact" aria-expanded="false">Licence text</button></div></div>
   <div class="vk-lic"><div class="vk-lic__head"><span class="vk-lic__name">brotli<small>compression, inside the encoder</small></span><span class="vk-tag vk-tag--lic">MIT</span><a href="#">Source</a><button type="button" class="vk-btn vk-btn--compact" aria-expanded="false">Licence text</button></div></div></div></div>
   <div class="vk-modal__actions"><button type="button" class="vk-btn vk-btn--primary">Close</button></div></div>`,

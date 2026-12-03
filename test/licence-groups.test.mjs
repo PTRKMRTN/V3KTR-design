@@ -1,4 +1,4 @@
-// node test/licence-groups.test.mjs: a second run of licences under its own heading (v0.41.210, the "Software" group), measured in a real browser (Edge)
+// node test/licence-groups.test.mjs: a second run of licences with its own heading (v0.41.210, the "Software" group), measured in a real browser (Edge)
 // from dist/app.css on the specimen entry's own markup. Mutants: each rule removed must make a check fail.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -27,10 +27,10 @@ async function measure(c) {
   writeFileSync(file, `<!doctype html><meta charset=utf-8><link rel=stylesheet href="${FONTS}"><style>${c} *{animation:none!important;transition:none!important}</style><body data-app="inceptor" style="margin:0;padding:20px;background:var(--bg-0);font-family:var(--sans)">${entry.html}`);
   await p.goto(pathToFileURL(file).href); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150);
   const m = await p.evaluate(() => {
-    const [first, second] = document.querySelectorAll('.vk-licences'), head = document.querySelector('.vk-licences + .vk-sub-head');
+    const [first, second] = document.querySelectorAll('.vk-licences'), head = second.querySelector(':scope > .vk-sub-head:first-child'), row = second.querySelector(':scope > .vk-lic');
     const R = (e) => e.getBoundingClientRect(), cs = getComputedStyle(head);
-    const textLeft = R(head).left + parseFloat(cs.paddingLeft);
-    return { above: R(head).top - R(first.lastElementChild).bottom, below: R(second.firstElementChild).top - R(head).bottom, offLeft: textLeft - R(second.firstElementChild).left, wide: R(document.querySelector('.vk-modal')).width };
+    const textLeft = R(head).left + parseFloat(cs.paddingLeft);   // the heading's text against the rows' own edge
+    return { above: R(head).top - R(first.lastElementChild).bottom, below: R(row).top - R(head).bottom, offLeft: textLeft - R(row).left, wide: R(document.querySelector('.vk-modal')).width };
   });
   await p.close();
   const bad = [];
@@ -46,8 +46,8 @@ const good = await measure(css);
 assert.deepEqual(good, [], good.join('\n')); n++;
 const mut = (from) => { assert.ok(css.includes(from), 'mutation changed nothing: ' + from); return css.split(from).join(''); };
 for (const [name, c] of [
-  ['the first run keeps its padding', mut('.vk-licences:has(+ .vk-sub-head){padding-bottom:0;}')],
-  ['the heading not lined up', mut('.vk-licences + .vk-sub-head{padding:0 18px;}')],
+  ['the first run keeps its padding', mut('.vk-licences:has(+ .vk-licences > .vk-sub-head:first-child){padding-bottom:0;}')],
+  ['the rows a run gap further down', mut('.vk-licences > .vk-sub-head{margin-bottom:2px;}')],
 ]) {
   const bad = await measure(c);
   assert.ok(bad.length > 0, 'mutant survived: ' + name); n++;
