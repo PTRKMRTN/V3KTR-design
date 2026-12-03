@@ -1,8 +1,8 @@
 <title>V3KTR Design</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* ===== core: tokens.css v0.41.213 ===== */
-/* V3KTR design tokens · v0.41.213
+/* ===== core: tokens.css v0.41.214 ===== */
+/* V3KTR design tokens · v0.41.214
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -99,7 +99,7 @@
 }
 
 /* ===== app layer ===== */
-/* V3KTR app layer · v0.41.213 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.214 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -1727,6 +1727,75 @@ button.vk-thumb{border:0;padding:0;background:none;font:inherit;color:inherit;te
 .vk-lic a{color:var(--tx-1);font-size:var(--fs-row);text-decoration:underline;cursor:pointer;}   /* v0.41.201: the Source link, same as .vk-store-detail a; the browser blue failed axe on --bg-3 (INCEPTOR) */
 .vk-lic a:hover{color:var(--tx-0);}
 .vk-lic__text{margin:8px 0 0;padding:8px 10px;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-word;background:var(--bg-1);color:var(--tx-1);font:10px/1.5 var(--mono);user-select:text;}
+
+/* V3KTR colour picker (v0.41.208; Patrick 2026-12-02, card DS-colour-picker-area: "A square and a hue bar"). Behaviour: interactions/colour-picker.js (mountColourPicker, openColourPopup). Tested: node test/colour-picker.test.mjs.
+   One picker for every app; PARTS ARE OPTIONAL per setting (the area and the hue bar always; an alpha bar, the before and now chips, the hex field, the eyedropper, a None button and R G B fields as the setting needs).
+   240px wide, 12px padding (216px inside), --bg-2 with --app-shadow-pop and no keyline, fields on --bg-3 (the shared field fill), rows --row-h, bars 12px, the area 120px.
+   The colour area and the bars paint the colour itself, so their stops are the colour model's own (#fff, #000, the hue ramp), the way .vk-wheel's are; every other value is a token. */
+.vk-cpick{box-sizing:border-box;width:240px;padding:12px;background:var(--bg-2);color:var(--tx-0);display:flex;flex-direction:column;}
+.vk-cpick-pop{position:fixed;z-index:9000;box-shadow:var(--app-shadow-pop);}
+.vk-cpick__head{margin:0 0 10px;font:700 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--tx-0);}
+.vk-cpick__area{position:relative;flex:none;height:120px;margin-bottom:10px;cursor:crosshair;touch-action:none;--cpk-h:0;
+  background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--cpk-h) 100% 50%));}
+.vk-cpick__puck{position:absolute;width:var(--hdl-size);height:var(--hdl-size);margin:calc(var(--hdl-size) / -2) 0 0 calc(var(--hdl-size) / -2);border-radius:50%;box-shadow:0 0 0 2px #fff;filter:var(--hdl-halo);pointer-events:none;}
+.vk-cpick__bar{position:relative;flex:none;height:12px;margin-bottom:10px;cursor:ew-resize;touch-action:none;}
+.vk-cpick__hue{background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);}
+.vk-cpick__alpha{--cpk-c:#000;background:linear-gradient(to right,transparent,var(--cpk-c)),repeating-conic-gradient(var(--checker-a) 0 25%,var(--checker-b) 0 50%) 0 0 / var(--checker-cell) var(--checker-cell);}
+.vk-cpick__tick{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;filter:var(--hdl-halo);pointer-events:none;}
+.vk-cpick__area:focus-visible,.vk-cpick__bar:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset);}
+.vk-cpick__row{display:flex;align-items:stretch;gap:3px;height:var(--row-h);margin-bottom:8px;}
+.vk-cpick__row:last-child{margin-bottom:0;}
+.vk-cpick__chips{display:flex;flex:none;width:44px;}
+.vk-cpick__chips--one{width:22px;}
+.vk-cpick__chips i{flex:1;display:block;background:var(--bg-3);}
+.vk-cpick__chips i.is-none{background:linear-gradient(135deg,transparent 45%,var(--danger) 45% 55%,transparent 55%),var(--bg-1);}
+.vk-cpick__row .vk-input,.vk-cpick__hex{flex:1;min-width:0;width:0;box-sizing:border-box;font-family:var(--mono);text-transform:uppercase;}
+.vk-cpick__eye{flex:none;width:var(--row-h);height:auto;background:var(--bg-3);}
+.vk-cpick__none{flex:none;height:auto;}
+.vk-cpick__rgb{display:flex;gap:6px;}
+.vk-cpick__rgb label{flex:1;display:flex;align-items:center;gap:4px;font:9px var(--mono);color:var(--tx-2-hi);}
+.vk-cpick__rgb .vk-input{flex:1;min-width:0;width:0;box-sizing:border-box;text-align:center;padding:0 2px;font-family:var(--mono);-moz-appearance:textfield;}
+.vk-cpick__rgb .vk-input::-webkit-outer-spin-button,.vk-cpick__rgb .vk-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+/* None: the colour is off; the area and bars dim like any disabled control and the puck leaves */
+.vk-cpick.is-none .vk-cpick__area,.vk-cpick.is-none .vk-cpick__bar{opacity:.38;}
+.vk-cpick.is-none .vk-cpick__puck{display:none;}
+
+/* V3KTR gradient stop editor (v0.41.214; Patrick 2026-12-03, card DS-gradient-stops: "A: stops under the bar", "run the gradient to the extents
+   without the insets and have the stop end have left aligned and right aligned pointers, instead of centred"). Behaviour:
+   interactions/gradient-stops.js (mountGradientStops). Tested: node test/gradient-stops.test.mjs.
+   The bar is the full width of its column. Stops hang under it: a pointer to the exact position and a square of the stop's colour. Nothing is
+   inset: away from the ends the pointer and the square are centred on the position; at 0% and 100% the pointer is a right-angled triangle whose
+   upright side is the bar's end, and the square (ring included) stops flush with it. The rows under the editor are shared parts the app builds:
+   .vk-grad__nums (Position, and Angle for a linear gradient: two .vk-scrub) and .vk-grad__colour (a control row: swatch, hex, Reverse). */
+.vk-grad{position:relative;height:40px;margin:6px 0 3px;}
+.vk-grad__bar{position:absolute;left:0;right:0;top:0;height:18px;cursor:copy;touch-action:none;
+  background:var(--vk-grad,none),conic-gradient(var(--checker-b) 25%,var(--checker-a) 0 50%,var(--checker-b) 0 75%,var(--checker-a) 0) 0 0 / var(--checker-cell) var(--checker-cell);
+  box-shadow:inset 0 0 0 1px var(--ctrl-line);}
+.vk-grad__stops{position:absolute;left:0;right:0;top:18px;height:22px;container-type:inline-size;}
+/* --p is the stop's position 0..1; --x that point in px; --b the left edge of the 24px hit area, which never leaves the bar's width. */
+.vk-grad__stop{--m:var(--hdl-size);--o:1px;--x:calc(var(--p) * 100cqw);--b:clamp(0px,var(--x) - var(--hdl-hit) / 2,100cqw - var(--hdl-hit));
+  position:absolute;top:0;left:var(--b);width:var(--hdl-hit);height:22px;margin:0;padding:0;border:0;background:none;cursor:grab;touch-action:none;}
+.vk-grad__stop:hover{--m:var(--hdl-hot);z-index:1;}
+.vk-grad__stop.is-on{--m:var(--hdl-hot);--o:3px;z-index:2;}
+.vk-grad__stop:active{cursor:grabbing;}
+.vk-grad__stop.is-fixed{cursor:pointer;}
+.vk-grad__stop:focus-visible{outline:var(--focus-ring);outline-offset:1px;}
+.vk-grad__stop::before{content:"";position:absolute;top:2px;height:4px;width:8px;left:calc(var(--x) - 4px - var(--b));background:var(--tx-0);
+  clip-path:polygon(max(0px,4px - var(--x)) 100%,4px 0,min(8px,100cqw - var(--x) + 4px) 100%);}
+.vk-grad__stop.is-on::before{background:var(--accent);}
+.vk-grad__stop i{position:absolute;top:7px;width:var(--m);height:var(--m);left:calc(clamp(var(--o),var(--x) - var(--m) / 2,100cqw - var(--m) - var(--o)) - var(--b));
+  background:var(--c);box-shadow:0 0 0 var(--o) var(--tx-0);filter:var(--hdl-halo);}
+.vk-grad__stop.is-on i{box-shadow:0 0 0 1px var(--tx-0),0 0 0 var(--o) var(--accent);}
+/* A stop dragged off the bar: it follows the pointer, faded; letting go removes it. */
+.vk-grad__stop.is-off{opacity:.55;transform:translateY(var(--dy,0px));z-index:5;cursor:grabbing;}
+.vk-grad__nums{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:3px 0;}
+.vk-grad__nums[hidden]{display:none;}
+.vk-grad__nums > *{margin:0;}
+.vk-grad__nums > [hidden]{display:none;}
+.vk-grad__nums > :only-child,.vk-grad__nums:has(> [hidden]) > *{grid-column:1 / -1;}
+.vk-row.vk-grad__colour .vk-swatch{flex:none;box-sizing:border-box;width:24px;height:24px;border:0;}
+.vk-grad__hex{font:11px var(--mono);color:var(--tx-0);}
+.vk-row.vk-grad__colour > .vk-btn:last-child{margin-left:auto;}
 
 /* ===== app themes (exploration) ===== */
 /* V3KTR app themes · LOCKED (Patrick 2026-09-30; INCEPTOR cobalt added 2026-11-14)
@@ -3561,7 +3630,7 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
 .sp-demo{padding:16px;background:var(--bg-0)}
 </style>
 <div class="shell">
-  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.213</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
+  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.214</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
   <p class="intro">Every token and component, rendered from the repo's own CSS. Built by <code>scripts/build-specimen.mjs</code>; if an app looks different from this page, the app has drifted.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-core" data-t="core" aria-selected="true">Core</button>
@@ -3965,7 +4034,15 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
   <div class="vk-licences"><div class="vk-micro-label vk-sub-head" role="heading" aria-level="3">Software</div>
   <div class="vk-lic"><div class="vk-lic__head"><span class="vk-lic__name">woff2-encoder<small>2.0.0, writes .woff2 font files</small></span><span class="vk-tag vk-tag--lic">MIT</span><a href="#">Source</a><button type="button" class="vk-btn vk-btn--compact" aria-expanded="false">Licence text</button></div></div>
   <div class="vk-lic"><div class="vk-lic__head"><span class="vk-lic__name">brotli<small>compression, inside the encoder</small></span><span class="vk-tag vk-tag--lic">MIT</span><a href="#">Source</a><button type="button" class="vk-btn vk-btn--compact" aria-expanded="false">Licence text</button></div></div></div></div>
-  <div class="vk-modal__actions"><button type="button" class="vk-btn vk-btn--primary">Close</button></div></div></div><p class="th-note">Code an app ships that is not a font, an icon set or a model comes last, under its own sub-heading: one row per package with its version and what it is for, the licence tag, Source, and Licence text. Listed whether or not it has been used.</p></div></div><div class="cat-group" id="cat-1"><h3 class="cat-h">Colour</h3><p class="th-note">Choosing a colour: one picker for every app.</p><div class="spec-group"><div class="spec-caption">Colour picker: a square and a hue bar · v0.41.208 · AGENTS.md "Colour picker"; interactions/colour-picker.js</div><div class="sp-demo"><div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+  <div class="vk-modal__actions"><button type="button" class="vk-btn vk-btn--primary">Close</button></div></div></div><p class="th-note">Code an app ships that is not a font, an icon set or a model comes last, under its own sub-heading: one row per package with its version and what it is for, the licence tag, Source, and Licence text. Listed whether or not it has been used.</p></div></div><div class="cat-group" id="cat-1"><h3 class="cat-h">Colour</h3><p class="th-note">Choosing a colour, and building a gradient: one editor of each for every app.</p><div class="spec-group"><div class="spec-caption">Gradient stop editor: stops under the bar · v0.41.214 · AGENTS.md "Gradient stop editor"; interactions/gradient-stops.js</div><div class="sp-demo"><div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+  <div style="width:270px"><div class="vk-grad"><div class="vk-grad__bar" data-tip="Gradient" data-tip-desc="Click to add a stop. Drag a stop off to remove it." style="--vk-grad:linear-gradient(90deg,rgba(77,155,255,1) 0%,rgba(180,107,255,1) 46%,rgba(255,138,76,.95) 72%,rgba(255,255,255,.15) 100%)"></div><div class="vk-grad__stops" role="group" aria-label="Gradient stops, linear"><button type="button" class="vk-grad__stop" role="slider" tabindex="0" aria-label="Stop, #4D9BFF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:0;--c:#4d9bff"><i></i></button><button type="button" class="vk-grad__stop is-on" role="slider" tabindex="0" aria-label="Stop, #B46BFF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="46" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:0.46;--c:#b46bff"><i></i></button><button type="button" class="vk-grad__stop" role="slider" tabindex="0" aria-label="Stop, #FF8A4C" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:0.72;--c:#ff8a4c"><i></i></button><button type="button" class="vk-grad__stop" role="slider" tabindex="0" aria-label="Stop, #FFFFFF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:1;--c:#ffffff"><i></i></button></div></div>
+    <div class="vk-grad__nums"><div class="vk-scrub" style="--fill:46%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Position</span><span class="vk-scrub__val">46 %</span></div><div class="vk-scrub" style="--fill:0%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Angle</span><span class="vk-scrub__val">0°</span></div></div>
+    <div class="vk-row vk-row--ctl vk-grad__colour"><span class="vk-row__label">Stop colour</span><button type="button" class="vk-swatch" aria-label="Stop colour"><i style="background:#b46bff"></i></button><span class="vk-grad__hex">#B46BFF</span><button type="button" class="vk-btn">Reverse</button></div></div>
+  <div style="width:270px"><div class="vk-grad"><div class="vk-grad__bar" data-tip="Gradient" data-tip-desc="Click to add a stop. Drag a stop off to remove it." style="--vk-grad:linear-gradient(90deg,rgba(10,14,39,1) 0%,rgba(122,76,158,1) 52%,rgba(255,255,255,1) 100%)"></div><div class="vk-grad__stops" role="group" aria-label="Gradient stops, no angle"><button type="button" class="vk-grad__stop is-on" role="slider" tabindex="0" aria-label="Stop, #0A0E27" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:0;--c:#0a0e27"><i></i></button><button type="button" class="vk-grad__stop" role="slider" tabindex="0" aria-label="Stop, #7A4C9E" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:0.52;--c:#7a4c9e"><i></i></button><button type="button" class="vk-grad__stop" role="slider" tabindex="0" aria-label="Stop, #FFFFFF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:1;--c:#ffffff"><i></i></button></div></div>
+    <div class="vk-grad__nums"><div class="vk-scrub" style="--fill:0%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Position</span><span class="vk-scrub__val">0 %</span></div></div>
+    <div class="vk-row vk-row--ctl vk-grad__colour"><span class="vk-row__label">Stop colour</span><button type="button" class="vk-swatch" aria-label="Stop colour"><i style="background:#0a0e27"></i></button><span class="vk-grad__hex">#0A0E27</span><button type="button" class="vk-btn">Reverse</button></div></div>
+  <div style="width:270px"><div class="vk-grad"><div class="vk-grad__bar" data-tip="Gradient" data-tip-desc="Click to add a stop. Drag a stop off to remove it." style="--vk-grad:linear-gradient(90deg,rgba(77,155,255,1) 0%,rgba(180,107,255,1) 46%,rgba(255,255,255,.15) 100%)"></div><div class="vk-grad__stops" role="group" aria-label="Gradient stops, one dragged off"><button type="button" class="vk-grad__stop" role="slider" tabindex="0" aria-label="Stop, #4D9BFF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:0;--c:#4d9bff"><i></i></button><button type="button" class="vk-grad__stop is-on" role="slider" tabindex="0" aria-label="Stop, #B46BFF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="46" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:0.46;--c:#b46bff"><i></i></button><button type="button" class="vk-grad__stop is-off" role="slider" tabindex="0" aria-label="Stop, #FF8A4C" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:0.72;--c:#ff8a4c;--dy:15px"><i></i></button><button type="button" class="vk-grad__stop" role="slider" tabindex="0" aria-label="Stop, #FFFFFF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-tip="Stop" data-tip-desc="+ adds a stop. Enter picks its colour. Delete removes it." style="--p:1;--c:#ffffff"><i></i></button></div></div></div>
+</div></div><p class="th-note">The one editor for a gradient's stops. The bar runs the full width of its column; each stop hangs under it with a pointer to its place, and at 0 and 100% the pointer is upright on the bar's end and the square stops flush with it. The picked stop wears the accent. The module (mountGradientStops) owns the bar and the stops; the two rows under it are shared parts the app builds. Left: a linear gradient with a see-through end. Middle: no Angle, so Position takes the line. Right: a stop dragged off, which letting go removes.</p></div><div class="spec-group"><div class="spec-caption">Colour picker: a square and a hue bar · v0.41.208 · AGENTS.md "Colour picker"; interactions/colour-picker.js</div><div class="sp-demo"><div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
   <div class="vk-cpick-pop" style="position:static"><div class="vk-cpick"><h3 class="vk-cpick__head">Fill</h3>
     <div class="vk-cpick__area" role="application" tabindex="0" aria-label="Saturation and brightness" style="--cpk-h:213"><i class="vk-cpick__puck" style="left:62%;top:24%"></i></div>
     <div class="vk-cpick__bar vk-cpick__hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360" aria-valuenow="213"><i class="vk-cpick__tick" style="left:59%"></i></div>

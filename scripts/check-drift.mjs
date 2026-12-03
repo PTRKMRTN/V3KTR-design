@@ -1,6 +1,7 @@
 // Drift check (v0.33.2): what quietly goes wrong between releases. Exits 1 on any failure.
 //   node scripts/check-drift.mjs
-// 1. every app/*.css is included whole in dist/app.css (a pullable file missing from the bundle drifts from it)
+// 1. every app/*.css is included whole in dist/app.css (a pullable file missing from the bundle drifts from it) and in specimen/index.html
+//    (a file missing there is shown unstyled: the colour picker was, from v0.41.208 to v0.41.213)
 // 2. dist/app.css and specimen/index.html are current with their sources (rebuilt, then compared)
 // 3. no surface loads Google Fonts: fonts/ is the source (v0.33.0)
 // 4. every vk- class the shared interactions/ use has a rule in app/ (an unstyled class is a silent gap)
@@ -19,6 +20,8 @@ for (const f of ['tokens.css', 'app/app.css']) check(read(f).split('\n')[0].incl
 const appFiles = ['app/app.css', ...readdirSync(new URL('app/', root)).filter((f) => f.endsWith('.css') && f !== 'app.css').map((f) => 'app/' + f)];
 const bundle = read('dist/app.css');
 for (const f of appFiles) check(bundle.includes(read(f).trim()), `${f} is not whole in dist/app.css (run scripts/build-dist.mjs)`);
+const shown = read('specimen/index.html');
+for (const f of appFiles) check(shown.includes(read(f).trim()), `${f} is not whole in specimen/index.html (add it to the list in scripts/build-specimen.mjs and rebuild)`);
 
 // rebuilt comparisons: run the builder, see whether the output moved, and restore the committed copy either way
 for (const [built, script] of [['dist/app.css', 'build-dist.mjs'], ['specimen/index.html', 'build-specimen.mjs']]) {

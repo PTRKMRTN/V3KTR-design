@@ -1,0 +1,36 @@
+/* V3KTR gradient stop editor (v0.41.214; Patrick 2026-12-03, card DS-gradient-stops: "A: stops under the bar", "run the gradient to the extents
+   without the insets and have the stop end have left aligned and right aligned pointers, instead of centred"). Behaviour:
+   interactions/gradient-stops.js (mountGradientStops). Tested: node test/gradient-stops.test.mjs.
+   The bar is the full width of its column. Stops hang under it: a pointer to the exact position and a square of the stop's colour. Nothing is
+   inset: away from the ends the pointer and the square are centred on the position; at 0% and 100% the pointer is a right-angled triangle whose
+   upright side is the bar's end, and the square (ring included) stops flush with it. The rows under the editor are shared parts the app builds:
+   .vk-grad__nums (Position, and Angle for a linear gradient: two .vk-scrub) and .vk-grad__colour (a control row: swatch, hex, Reverse). */
+.vk-grad{position:relative;height:40px;margin:6px 0 3px;}
+.vk-grad__bar{position:absolute;left:0;right:0;top:0;height:18px;cursor:copy;touch-action:none;
+  background:var(--vk-grad,none),conic-gradient(var(--checker-b) 25%,var(--checker-a) 0 50%,var(--checker-b) 0 75%,var(--checker-a) 0) 0 0 / var(--checker-cell) var(--checker-cell);
+  box-shadow:inset 0 0 0 1px var(--ctrl-line);}
+.vk-grad__stops{position:absolute;left:0;right:0;top:18px;height:22px;container-type:inline-size;}
+/* --p is the stop's position 0..1; --x that point in px; --b the left edge of the 24px hit area, which never leaves the bar's width. */
+.vk-grad__stop{--m:var(--hdl-size);--o:1px;--x:calc(var(--p) * 100cqw);--b:clamp(0px,var(--x) - var(--hdl-hit) / 2,100cqw - var(--hdl-hit));
+  position:absolute;top:0;left:var(--b);width:var(--hdl-hit);height:22px;margin:0;padding:0;border:0;background:none;cursor:grab;touch-action:none;}
+.vk-grad__stop:hover{--m:var(--hdl-hot);z-index:1;}
+.vk-grad__stop.is-on{--m:var(--hdl-hot);--o:3px;z-index:2;}
+.vk-grad__stop:active{cursor:grabbing;}
+.vk-grad__stop.is-fixed{cursor:pointer;}
+.vk-grad__stop:focus-visible{outline:var(--focus-ring);outline-offset:1px;}
+.vk-grad__stop::before{content:"";position:absolute;top:2px;height:4px;width:8px;left:calc(var(--x) - 4px - var(--b));background:var(--tx-0);
+  clip-path:polygon(max(0px,4px - var(--x)) 100%,4px 0,min(8px,100cqw - var(--x) + 4px) 100%);}
+.vk-grad__stop.is-on::before{background:var(--accent);}
+.vk-grad__stop i{position:absolute;top:7px;width:var(--m);height:var(--m);left:calc(clamp(var(--o),var(--x) - var(--m) / 2,100cqw - var(--m) - var(--o)) - var(--b));
+  background:var(--c);box-shadow:0 0 0 var(--o) var(--tx-0);filter:var(--hdl-halo);}
+.vk-grad__stop.is-on i{box-shadow:0 0 0 1px var(--tx-0),0 0 0 var(--o) var(--accent);}
+/* A stop dragged off the bar: it follows the pointer, faded; letting go removes it. */
+.vk-grad__stop.is-off{opacity:.55;transform:translateY(var(--dy,0px));z-index:5;cursor:grabbing;}
+.vk-grad__nums{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:3px 0;}
+.vk-grad__nums[hidden]{display:none;}
+.vk-grad__nums > *{margin:0;}
+.vk-grad__nums > [hidden]{display:none;}
+.vk-grad__nums > :only-child,.vk-grad__nums:has(> [hidden]) > *{grid-column:1 / -1;}
+.vk-row.vk-grad__colour .vk-swatch{flex:none;box-sizing:border-box;width:24px;height:24px;border:0;}
+.vk-grad__hex{font:11px var(--mono);color:var(--tx-0);}
+.vk-row.vk-grad__colour > .vk-btn:last-child{margin-left:auto;}

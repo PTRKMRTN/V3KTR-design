@@ -2,6 +2,14 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.214 (2026-12-03)
+
+One gradient stop editor for the suite (Patrick, card `DS-gradient-stops`: "A: stops under the bar", run to the extents, end pointers aligned to them).
+- **`.vk-grad*`** (new, `app/gradient.css`, in `dist/app.css`) and **`interactions/gradient-stops.js`** (`mountGradientStops`): a full-width bar with its stops under it; at 0 and 100% the pointer is upright on the bar's end and the square stops flush with it. Click to add, drag, drag off to remove; `+` / Insert, Delete / Backspace, arrows, Home, End, Enter from the keyboard; a run of presses is one undo step; options `alpha` and `fixedEnds`. Rows under it from `.vk-grad__nums` and `.vk-grad__colour`.
+- **Apps adopt it** in place of their own (INCEPTOR `.in-clr-grad*`, PROCESSOR `.ramp-*`). For INCEPTOR three things change in behaviour: after a removal the pick goes to the stop before; a run of arrow presses is one undo step; the row labelled Stop is Position.
+- Specimen group Colour; `vk-swatch` is now shown there and leaves the pending list.
+- **Fixed:** the specimen page did not include `app/colour-picker.css`, so its colour picker has been shown unstyled since v0.41.208 (apps were not affected: `dist/app.css` had it). `check-drift` now fails when an app stylesheet is missing from the specimen.
+
 ## 0.41.213 (2026-12-03)
 
 Controls over the picture: two faults found by round 2 of the INCEPTOR audit, and the fold fly-out written down (`REQ-DS-over-picture-r1`).
