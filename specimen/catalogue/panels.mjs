@@ -4,6 +4,14 @@ export default {
   blurb: 'Section headings and the tools that sit on them.',
   entries: [
     {
+      name: 'A chip that cannot act',
+      since: '0.41.212',
+      rule: 'AGENTS.md "A disabled chip"',
+      classes: ['vk-chip'],
+      note: 'aria-disabled chips (plain, selected, group) dimmed beside live ones: no hover look, the pointer kept so the tip can say why. The app ignores the click.',
+      html: `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0"><button type="button" class="vk-chip">Rise</button><button type="button" class="vk-chip" aria-disabled="true" data-tip="Morph" data-tip-desc="Not built yet. It comes in a later release.">Morph</button><button type="button" class="vk-chip is-active" aria-pressed="true">Spin</button><button type="button" class="vk-chip is-active" aria-pressed="true" aria-disabled="true" data-tip="Drift" data-tip-desc="Locked by this preset. Pick another preset to change it.">Drift</button><button type="button" class="vk-chip vk-chip--group" style="--gcol:var(--type-teal)">Signal</button><button type="button" class="vk-chip vk-chip--group" style="--gcol:var(--type-teal)" aria-disabled="true" data-tip="Glitch" data-tip-desc="Nothing here yet. Add an image first.">Glitch</button></div>`,
+    },
+    {
       name: 'Section actions: labelled buttons under the heading',
       since: '0.41.160',
       rule: 'AGENTS.md "Section actions"',

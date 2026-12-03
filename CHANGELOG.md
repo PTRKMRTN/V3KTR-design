@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.212 (2026-12-03)
+
+A chip that cannot act now looks it (`REQ-DS-chip-disabled-r1`).
+- **`.vk-chip[aria-disabled="true"]`** and `.vk-chip:disabled` (`app/app.css`): .38, not-allowed cursor, no hover look on plain, selected or group chips. INCEPTOR needs it for motion presets that cannot act; KOMPOSITOR's own copy in `ui/kmp.css` can go.
+
 ## 0.41.211 (2026-12-03)
 
 A card you can put away, and INCEPTOR's two font dialog rulings written into the rules (`REQ-DS-card-close-r1`).
