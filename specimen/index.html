@@ -498,6 +498,7 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 button.vk-menu{margin:0;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:inherit;line-height:inherit;letter-spacing:inherit;white-space:nowrap;}
 .vk-menu[aria-pressed="true"]{color:var(--hover);}
 button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
+.vk-topbar button.vk-menu[aria-pressed]:last-child{margin-right:-14px;}   /* at the bar's right end its own padding hangs out, so the WORD ends on the window margin (--pad) */
 /* from .menu-pop */
 /* FLAT (v0.21.0): no keyline; the popup is one step lighter than what it opens over, and a hovered item fills with
    the app colour. The 1px stays as transparent space. */

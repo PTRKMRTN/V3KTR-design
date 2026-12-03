@@ -32,6 +32,7 @@ const page = (c, app = 'processor') => `<!doctype html><meta charset=utf-8><link
 const WORDS = 'Press the star beside a sound to keep it here. Favourites stay on this computer, in this browser.';
 const extra = `<div style="padding:20px"><div class="vk-ab__rows" style="width:1000px;--ab-cols:${COLS}"><div class="vk-ab__row"><span class="vk-ab__lead" id="spanLead">▶</span><span>a</span></div><div class="vk-ab__row"><button type="button" class="vk-ab__lead" id="btnLead" aria-label="Play">▶</button><span>b</span></div></div>
 <div class="vk-topbar" style="width:600px"><div class="vk-menu" id="divMenu">File</div><button type="button" class="vk-menu" id="btnMenu" aria-pressed="false">Library</button><button type="button" class="vk-menu" id="onMenu" aria-pressed="true">Library</button></div>
+<div class="vk-topbar" style="width:600px"><div class="vk-menu">File</div><span style="flex:1"></span><div><button type="button" class="vk-menu" id="endMenu" aria-pressed="false">Library</button></div></div>
 <div class="vk-ab__msg" style="width:700px"><div class="vk-empty"><div class="vk-empty__body" id="listWords">${WORDS}</div></div></div><div class="vk-empty" style="width:700px"><div class="vk-empty__body" id="panelWords">${WORDS}</div></div></div>`;
 async function parts(c) {
   const p = await b.newPage({ viewport: { width: 1100, height: 900 } }); await load(p, page(c).replace(/$/, extra)); await p.waitForTimeout(200);
@@ -39,7 +40,7 @@ async function parts(c) {
     const type = (e) => [cs(e).fontFamily, cs(e).fontSize, cs(e).color].join(' | '), title = (e) => [cs(e).fontFamily, cs(e).fontSize, cs(e).fontWeight, cs(e).paddingLeft, Math.round(r(e).height), Math.round(r(e).top)].join(' | ');
     const d = document.createElement('div'); d.style.color = 'var(--hover)'; document.body.appendChild(d); const hover = cs(d).color; d.remove();
     return { leadBox: box(q('btnLead')), leadH: r(q('btnLead')).height, leadW: r(q('btnLead')).width, leadType: type(q('btnLead')), spanType: type(q('spanLead')), leadCur: cs(q('btnLead')).cursor,
-      menuBox: box(q('btnMenu')), menuTitle: title(q('btnMenu')), divTitle: title(q('divMenu')), menuCol: cs(q('btnMenu')).color, divCol: cs(q('divMenu')).color, onCol: cs(q('onMenu')).color, hover, listW: r(q('listWords')).width, panelW: r(q('panelWords')).width }; });
+      menuBox: box(q('btnMenu')), menuTitle: title(q('btnMenu')), divTitle: title(q('divMenu')), menuCol: cs(q('btnMenu')).color, divCol: cs(q('divMenu')).color, onCol: cs(q('onMenu')).color, hover, endGap: (() => { const e = q('endMenu'), bar = e.closest('.vk-topbar'), t = document.createRange(); t.selectNodeContents(e); return [Math.round(r(bar).right - t.getBoundingClientRect().right), parseFloat(cs(bar).paddingRight), cs(q('btnMenu')).marginRight]; })(), listW:r(q('listWords')).width, panelW: r(q('panelWords')).width }; });
   const bad = [], ok = (cond, m) => { if (!cond) bad.push(m); }, clear = '0px rgba(0, 0, 0, 0)';
   ok(g.leadBox === clear && g.leadCur === 'pointer', `a button lead has no browser box and the pointer (${g.leadBox}, ${g.leadCur})`);
   ok(g.leadH === 28 && g.leadW === 26, `a button lead is the column wide and 28px high (${g.leadW}x${g.leadH})`);
@@ -47,6 +48,7 @@ async function parts(c) {
   ok(g.menuBox === clear, `a button title has no browser box (${g.menuBox})`);
   ok(g.menuTitle === g.divTitle && g.menuCol === g.divCol, `a button title is set as a menu title (${g.menuTitle} ${g.menuCol} against ${g.divTitle} ${g.divCol})`);
   ok(g.onCol === g.hover && g.onCol !== g.menuCol, `an open one takes the hover colour (${g.onCol}, ${g.hover}, ${g.menuCol})`);
+  ok(g.endGap[0] === g.endGap[1] && g.endGap[1] === 22 && g.endGap[2] === '0px', `at the bar's right end the word ends on the window margin, and only there (${g.endGap})`);
   ok(g.listW > g.panelW * 1.6 && g.listW <= 460, `an empty view's words run wider in a list than in a panel (${g.listW} against ${g.panelW})`);
   for (const id of ['btnLead', 'btnMenu']) { await p.evaluate((i) => { const e = document.getElementById(i); const a = document.createElement('span'); a.tabIndex = 0; a.id = 'before-' + i; e.before(a); a.focus(); }, id); await p.keyboard.press('Tab');
     const f = await p.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return [e.id, s.outlineStyle, s.outlineOffset]; }); ok(f[0] === id && f[1] === 'solid' && f[2] === '-2px', `the keyboard ring on ${id} is drawn inside (${f})`); await p.evaluate((i) => document.getElementById('before-' + i).remove(), id); }
@@ -147,6 +149,7 @@ const mutants = [
   ['a button lead keeps the browser box', () => rm(/button\.vk-ab__lead\{[^}]*\}/)],
   ['a button lead has no ring of its own', () => rm(/button\.vk-ab__lead:focus-visible\{[^}]*\}/)],
   ['a button title keeps the browser box', () => rm(/button\.vk-menu\{[^}]*\}/)],
+  ['the Library word sits inside the margin', () => rm(/\.vk-topbar button\.vk-menu\[aria-pressed\]:last-child\{[^}]*\}/)],
   ['an open title looks closed', () => rm(/\.vk-menu\[aria-pressed="true"\]\{[^}]*\}/)],
   ['a button title has no ring of its own', () => rm(/button\.vk-menu:focus-visible\{[^}]*\}/)],
   ['the words in a list are as narrow as in a panel', () => rm(/\.vk-ab__msg \.vk-empty__body\{[^}]*\}/)],

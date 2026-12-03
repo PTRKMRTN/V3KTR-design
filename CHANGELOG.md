@@ -6,7 +6,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
 Three parts of the asset browser KOMPOSITOR asked for (`notes/DESIGN-REQUEST-asset-browser-three-parts.md`).
 - **A lead that is a button** (`<button class="vk-ab__lead">`): no browser button box, the column wide and 28px high, keyboard ring inside. KOMPOSITOR drops its local lines.
-- **One form of the Library item:** a `<button class="vk-menu">` set as the menu titles are, `--hover` while the browser is open. KOMPOSITOR drops its reset; INCEPTOR's boxed button becomes this.
+- **One form of the Library item:** a `<button class="vk-menu">` set as the menu titles are, `--hover` while the browser is open. At the right end of the bar the word ends on the 22px window margin. KOMPOSITOR drops its reset; INCEPTOR's boxed button becomes this.
 - **Empty views in an asset list** run to 60ch (`.vk-ab__msg .vk-empty__body`).
 
 ## 0.41.216 (2026-12-03)
