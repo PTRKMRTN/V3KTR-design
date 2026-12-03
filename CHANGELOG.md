@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.218 (2026-12-04)
+
+Icons in a library carry no printed name (Patrick on card `DS-library-names`: "No names on tiles"; design `REQ-DS-library-names-r2`). A rule only: no CSS change.
+- **A library of drawings is a grid of the drawings.** The name is in the tile's tip, in the strip under the grid for the selected icon, and in the accessible name. Glyphs, symbols and My library keep their tiles. INCEPTOR: leave the label off the Icons tab, say "name and licence" in the empty strip line, remeasure the grid's row height.
+
 ## 0.41.217 (2026-12-04)
 
 Three parts of the asset browser KOMPOSITOR asked for (`notes/DESIGN-REQUEST-asset-browser-three-parts.md`).
