@@ -71,6 +71,14 @@ export default {
   </div><svg width="80" height="80" style="position:absolute;left:30px;top:80px"><circle class="vk-brush-ring" cx="40" cy="40" r="30"/></svg></div>`,
     },
     {
+      name: 'A button over the picture that cannot act',
+      since: '0.41.213',
+      rule: 'AGENTS.md "A button over the picture that cannot act"',
+      classes: ['vk-btn--float'],
+      note: 'Viewport toolbar buttons over a white picture: live, cannot act, on, and on but cannot act. A disabled one keeps a solid fill and dims only what is on it.',
+      html: `<div style="display:flex;gap:6px;flex-wrap:wrap;width:max-content;max-width:100%;padding:14px;background:#f4f4f4"><button type="button" class="vk-btn vk-btn--ic vk-btn--float" ><span class="vk-menu-ic">{{ic:path:14}}</span>Path</button><button type="button" class="vk-btn vk-btn--ic vk-btn--float" aria-disabled="true" data-tip="Snap" data-tip-desc="Not built yet. It comes in a later release."><span class="vk-menu-ic">{{ic:snap:14}}</span>Snap</button><button type="button" class="vk-btn vk-btn--ic vk-btn--float" aria-pressed="true"><span class="vk-menu-ic">{{ic:eye:14}}</span>Guides</button><button type="button" class="vk-btn vk-btn--ic vk-btn--float" aria-pressed="true" aria-disabled="true" data-tip="Pin" data-tip-desc="Not built yet. It comes in a later release."><span class="vk-menu-ic">{{ic:lock:14}}</span>Pin</button></div>`,
+    },
+    {
       name: 'React toggle in a slider row',
       since: '0.41.125',
       rule: 'CHANGELOG 0.41.125',

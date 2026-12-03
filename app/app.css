@@ -1,4 +1,4 @@
-/* V3KTR app layer · v0.41.212 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.213 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -116,6 +116,10 @@
    takes none), so it looks disabled and the app guards the click. Never both :disabled and this. */
 .vk-btn[aria-disabled="true"]{opacity:0.38;cursor:not-allowed;}
 .vk-btn[aria-disabled="true"]:hover{background:var(--bg-3);color:var(--tx-1);}
+/* A button that floats over the picture (a viewport toolbar), v0.41.213 (INCEPTOR Snap): at .38 the whole tile turns see-through and over a white picture it is the palest
+   one in the bar, so it reads as lit. Add .vk-btn--float to such a button: disabled, its fill stays solid and only the glyph or word dims; one that is also on keeps its fill. */
+.vk-btn.vk-btn--float:is(:disabled,.is-disabled,[aria-disabled="true"]){opacity:1;background:var(--bg-3);color:color-mix(in srgb,var(--tx-1) 38%,var(--bg-3));}
+.vk-btn.vk-btn--float[aria-pressed="true"]:is(:disabled,.is-disabled,[aria-disabled="true"]){background:var(--accent);color:color-mix(in srgb,var(--on-accent) 55%,var(--accent));}
 
 /* Icon + label button (v0.41.60, DIMENSOR's Show / Hide library): `<button class="vk-btn vk-btn--sm vk-btn--ic"><span class="vk-menu-ic">svg</span>Show library</button>`.
    The icon takes the label's colour (so it follows hover), 14px, 6px before the text. */
@@ -824,7 +828,7 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 .vk-vscrub--h>i{top:0;bottom:0;left:0;right:auto;}
 /* Value tile (v0.41.116, PROCESSOR render scale): a 30px .vk-vtools__t showing a short value ("1x", "50%") in mono, with (the click opens a .vk-vtools__fly). Tip names it. Fit/100% pair (v0.41.116): a plain .vk-vtools__t under a .vk-vscrub (frame icon = fit, actual icon = 100%); the app swaps the icon and tip, click toggles. */
 .vk-vtools__t--val{position:relative;font:600 9px var(--mono);}
-.vk-vtools__t--val:focus-within{outline:2px solid var(--accent);outline-offset:-2px;}
+.vk-vtools__t--val:focus-visible,.vk-vtools__t--val:has(>select:focus-visible){outline:2px solid var(--accent);outline-offset:-2px;}   /* v0.41.213: a button tile rings on keyboard only (:focus-within also ringed it after a mouse press, INCEPTOR); a native select inside rings when the browser rings the select, which includes a click */
 .vk-vtools__t--val[aria-pressed="true"]{color:var(--tx-0);box-shadow:inset 0 -2px 0 var(--accent);}   /* v0.41.207: a pressed text tile keeps --tx-0 and shows pressed with an accent bar; accent text at 9px is 4.0:1 on --bg-3 (axe) */
 /* TILE FLY-OUT (v0.41.119, Patrick 2026-11-13: the native select list looked off-brand; "tiles folding out to the left", the option-A flyout of the tool-controls mock). A picker in a tool column: .vk-vtools__fly wraps the face tile (.vk-vtools__t--val, shows the value) and .vk-vtools__opts, a row of 30px option tiles that opens to its LEFT, level with the tile, 2px apart. Option = .vk-vtools__o (hugs its text, 9px side padding, mono 10px caps); the chosen one is accent-filled. Behaviour interactions/vfly.js. Replaces the old transparent-select value tile. */
 .vk-vtools__fly{position:relative;}
@@ -852,7 +856,7 @@ input,textarea,[contenteditable],[contenteditable] *,.vk-input,.vk-input--inline
 .vk-vtools__glabel{align-self:stretch;font-size:9px;font-weight:var(--head-weight);letter-spacing:0.16em;text-transform:uppercase;line-height:1;color:var(--tx-2-hi);padding:8px 0 4px;text-shadow:0 0 4px var(--bg-0),0 0 8px var(--bg-0);}
 .vk-vtools__glabel:first-child{padding-top:0;}
 .vk-vtools__t[aria-expanded="true"]{color:var(--accent);background:var(--bg-4);}
-.vk-vtools__opts{position:absolute;right:calc(100% + 2px);top:0;display:flex;gap:2px;z-index:15;}
+.vk-vtools__opts{position:absolute;right:calc(100% + 2px);top:0;display:flex;align-items:flex-start;gap:2px;z-index:15;}   /* v0.41.213: the row also holds whole tool tiles of unlike heights (the "+n" fold), tops aligned */
 .vk-vtools__opts[hidden]{display:none;}
 .vk-vtools__o{height:30px;min-width:30px;padding:0 9px;border:0;background:var(--bg-3);color:var(--tx-1);font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer;}
 .vk-vtools__o:hover{background:var(--bg-4);color:var(--tx-0);}
