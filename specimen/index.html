@@ -1276,8 +1276,11 @@ button.vk-tag--sx:focus-visible{outline:var(--focus-ring);outline-offset:var(--f
 .vk-empty__body{font-size:11px;line-height:1.45;max-width:30ch;color:var(--tx-2-hi);}   /* v0.41.200: --tx-2 is 3.29:1 on a raised ground; the body is real reading text (INCEPTOR open-blank, axe); v0.41.145 fixed the other muted texts and missed this one */
 /* A card that can be put away (v0.41.211, INCEPTOR's blank-canvas card). The close is a normal icon button at the top-right; both sides give way
    equally, so centred text stays centred and never runs under it. A width the app gives such a card is its outer width (border-box), so the room for the close
-   never widens it. "Don't show again" is one plain button in the foot, set apart from the card's actions. */
-.vk-empty:has(> .vk-empty__close){position:relative;box-sizing:border-box;padding-left:44px;padding-right:44px;}
+   never widens it. The position carries no weight (:where), so a card the app places itself stays where the app put it. The actions sit in a .vk-btn-row, centred
+   line by line when they wrap. "Don't show again" is one plain button in the foot, set apart from the actions. */
+:where(.vk-empty:has(> .vk-empty__close)){position:relative;}
+.vk-empty:has(> .vk-empty__close){box-sizing:border-box;padding-left:44px;padding-right:44px;}
+.vk-empty:has(> .vk-empty__close) > .vk-btn-row{justify-content:center;}
 .vk-empty > .vk-empty__close{position:absolute;top:8px;right:8px;}
 .vk-empty__foot{margin-top:8px;}
 /* T4 toast for an error (interactions/toast.js, kind 'error'): a red tint across the toast, not a red outline. */

@@ -5,7 +5,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 ## 0.41.211 (2026-12-03)
 
 A card you can put away, and INCEPTOR's two font dialog rulings written into the rules (`REQ-DS-card-close-r1`).
-- **`.vk-empty__close`, `.vk-empty__foot`** (`app/help.css`, specimen group Panels): a close icon button at the top-right of an empty-state card, and a foot for "Don't show again". Such a card is border-box, so a width the app gives is its outer width. INCEPTOR's local rules for both go when it adopts them.
+- **`.vk-empty__close`, `.vk-empty__foot`** (`app/help.css`, specimen group Panels): a close icon button at the top-right of an empty-state card, and a foot for "Don't show again". Such a card is border-box, so a width the app gives is its outer width; an app's own placement of the card wins; its `.vk-btn-row` is centred when it wraps. INCEPTOR's local rules for both go when it adopts them.
 - **AGENTS.md:** "A card you can put away" (what Close and Don't show again mean, and the way back); under "Font project UI", starting a font project from a starter and adding your own licence text.
 
 ## 0.41.210 (2026-12-03)
