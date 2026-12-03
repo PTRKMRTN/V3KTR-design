@@ -75,7 +75,9 @@ const SAME_VERB = new Set(['done~menu:done', 'select~menu:cursor', 'zoom~menu:zo
   // v0.41.157: eyedrop was PROMOTED to the shared set (same drawing, same name: the shared one takes over); star (the shape tool) and fav (the favourite) are both a star and never sit in one control group
   'eyedrop~menu:eyedrop', 'star~menu:fav', 'star~menu:faved',
   // fav (off) and faved (on) are the same star, outline and solid
-  'fav~menu:faved']);
+  'fav~menu:faved',
+  // v0.41.215: copies under INCEPTOR's menu names (the same verb): Cut, Add text animator, Outline stroke, Place image
+  'scissors~menu:cut', 'textanimator~menu:animator', 'outlinestroke~menu:stroke', 'image~menu:srcimage']);
 const MENU_FAIL = 0.90;
 const fails = [], warns = [];
 for (const [a, c, d] of sims) {
