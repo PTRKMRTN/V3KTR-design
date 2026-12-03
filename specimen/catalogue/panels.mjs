@@ -38,5 +38,16 @@ export default {
       html: `<div style="width:424px;background:var(--bg-1);padding:6px 0 12px"><div class="vk-row vk-row--stack"><span class="vk-row__label">Avoid</span><div class="vk-tags" role="list" aria-label="Avoid">${['Title', 'Logo', 'Subtitle', 'Badge', 'Caption two', 'Frame'].map((n) => '<span class="vk-tags__tag" role="listitem"><span class="vk-tags__t">' + n + '</span><button type="button" class="vk-row__ctl vk-tags__x" data-tip="Remove ' + n + '" aria-label="Remove ' + n + '"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>').join('')}</div><div class="vk-btn-row vk-tags__more"><button type="button" class="vk-btn" data-tags-add>Add selected</button></div></div>
   <div class="vk-row vk-row--stack" style="margin-top:16px"><span class="vk-row__label">Avoid (nothing selected)</span><div class="vk-btn-row vk-tags__more"><button type="button" class="vk-btn" aria-disabled="true" data-tip="Add selected" data-tip-desc="Nothing selected. Pick an object on the canvas or in Layers.">Add selected</button></div></div></div>`,
     },
+    {
+      name: 'A card you can put away',
+      since: '0.41.211',
+      rule: 'AGENTS.md "A card you can put away"',
+      classes: ['vk-empty', 'vk-empty__close', 'vk-empty__foot'],
+      note: 'An empty-state card that comes up by itself over a working area. Close, the icon button at the top-right, puts it away until the next load. Don’t show again, only where the card would return at every load, is one plain button in the foot: not a tick box. An empty state standing where content is missing has neither.',
+      html: `<div class="vk-empty" style="width:424px;background:var(--bg-2)"><button type="button" class="vk-btn vk-btn--ic vk-empty__close" aria-label="Close" data-tip="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="vk-empty__title">A blank canvas</div><div class="vk-empty__body">Draw something, or open an example.</div>
+  <div class="vk-btn-row"><button type="button" class="vk-btn">Starter art</button><button type="button" class="vk-btn">Warped type</button></div>
+  <div class="vk-empty__foot"><button type="button" class="vk-btn" data-tip="Don’t show again" data-tip-desc="Hides this for good. The examples stay in the File menu.">Don’t show again</button></div></div>`,
+    },
   ],
 };
