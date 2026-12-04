@@ -451,6 +451,7 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-menu-item.is-static{cursor:default;}
 .vk-menu-item.is-static:hover,.vk-menu-item.is-static.is-hover{background:none;color:var(--tx-1);}
 .vk-menu-item.is-static:focus-visible{background:var(--bg-4);color:var(--tx-1);}
+.vk-menu-item.is-static:hover .vk-menu-kbd,.vk-menu-item.is-static.is-hover .vk-menu-kbd{color:var(--tx-2-hi);}
 .vk-menu-item:has(> .vk-menu-ic, > .vk-menu-check) .vk-menu-kbd{padding-left:18px;}
 
 /* ---------------------------------------------------------------- selects */

@@ -21,7 +21,7 @@ const PAGE = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
 ${bars.map(([app, state, peers], i) => `<div style="font:11px monospace;color:#8a8a8a;padding:10px 12px 4px">${app.toUpperCase()} · ${state}${peers.length ? ' · linked: ' + peers.join(', ') : ''}</div>
 <div data-app="${app}"><div class="vk-topbar"><div class="vk-menu">File</div><div class="vk-menu">Edit</div><div class="vk-link" id="l${i}"></div></div></div>`).join('')}
 <div data-app="inceptor" style="padding:10px 12px"><div class="vk-menu-pop" style="position:static;display:block;width:240px">
-${[['linked', 'processor', 'is-linked', ''], ['self', 'inceptor', 'is-self', ''], ['off', 'inceptor', 'is-self', ' is-disabled'], ['absent', 'kompositor', '', ''], ['ref', 'inceptor', 'is-self', ' is-static'], ['refoff', 'kompositor', '', ' is-static']].map(([id, app, kind, row]) => `<div class="vk-menu-item${row}" id="m-${id}" tabindex="0"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark ${kind}" data-app="${app}" aria-hidden="true">${app[0].toUpperCase()}</span></span><span>${app.toUpperCase()}</span></div>`).join('')}
+${[['linked', 'processor', 'is-linked', ''], ['self', 'inceptor', 'is-self', ''], ['off', 'inceptor', 'is-self', ' is-disabled'], ['absent', 'kompositor', '', ''], ['ref', 'inceptor', 'is-self', ' is-static'], ['refoff', 'kompositor', '', ' is-static']].map(([id, app, kind, row]) => `<div class="vk-menu-item${row}" id="m-${id}" tabindex="0"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark ${kind}" data-app="${app}" aria-hidden="true">${app[0].toUpperCase()}</span></span><span>${app.toUpperCase()}</span>${id === 'ref' ? '<span class="vk-menu-kbd">hold</span>' : ''}</div>`).join('')}
 </div></div>
 <script type="module">
 import { mountLinkLight } from '/interactions/link-light.js';
@@ -82,5 +82,9 @@ try {
     await p.mouse.move(880, 5); await p.keyboard.press('Shift'); await p.focus('#m-' + id); await p.waitForTimeout(200); const r2 = await tileOf(id);
     ok(await p.evaluate((id) => document.getElementById('m-' + id).matches(':focus-visible'), id) && r2.rowBg !== on.linked.rowBg && r2.rowBg !== 'rgba(0, 0, 0, 0)' && r2.ink === r0.ink, id + ': under the keyboard it has a cursor that is not the accent fill (' + r2.rowBg + ')');
   }
+  const kbd = () => p.evaluate(() => getComputedStyle(document.querySelector('#m-ref .vk-menu-kbd')).color);
+  await p.mouse.move(880, 5); await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(150); const k0 = await kbd();
+  await p.hover('#m-ref .vk-link__mark'); await p.waitForTimeout(200); const k1 = await kbd();
+  ok(k1 === k0, 'ref: its shortcut stays readable under the pointer (' + k1 + ' against ' + k0 + ')');
   console.log(`link-light: ${n} checks passed`);
 } finally { await b.close(); srv.close(); }
