@@ -8,7 +8,8 @@ const charTile = ([c, drawn]) => {
   const on = c === 'H', code = 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
   return `<button type="button" class="vk-thumb vk-thumb--card${on ? ' is-selected' : ''}" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" aria-label="${c === '&' ? '&amp;' : c} ${code}, ${drawn ? 'drawn' : 'empty'}"><span class="vk-thumb__pic${drawn ? '' : ' is-empty'}">${drawn ? glyph(c === '&' ? '&amp;' : c) : ''}</span><span class="vk-thumb__label">${c === '&' ? '&amp;' : c}</span></button>`;
 };
-const dropChars = [['A', 1], ['E', 1], ['H', 1], ['I', 0]].map((x, i) => (i === 1 || i === 3 ? charTile(x).replace('vk-thumb--card', 'vk-thumb--card is-drop') : charTile(x))).join('');
+// the drop targets are E (artwork on a light ground, as INCEPTOR draws its cells) and the empty I
+const dropChars = [['A', 1], ['E', 1], ['H', 1], ['I', 0]].map((x, i) => (i === 1 || i === 3 ? charTile(x).replace('vk-thumb--card', 'vk-thumb--card is-drop') : charTile(x))).map((t, i) => (i === 1 ? t.replace('class="vk-thumb__pic"', 'class="vk-thumb__pic" style="background:#f4f4f4"').replace('fill:var(--tx-0)', 'fill:#111') : t)).join('');
 const chars = [['A', 1], ['E', 1], ['H', 1], ['I', 0], ['O', 1], ['Q', 0], ['É', 1], ['Å', 0], ['a', 1], ['g', 1], ['p', 0], ['y', 1], ['3', 0], ['&', 1]].map(charTile).join('');
 export default {
   name: 'Thumbnails',
@@ -27,7 +28,7 @@ export default {
       since: '0.41.221',
       rule: 'AGENTS.md "A tile as a drop target"',
       classes: ['vk-thumb'],
-      note: 'While a file or item is dragged over a tile that would take it, the app sets `.is-drop` on that one tile: a 2px dashed line in the app colour (light on a selected tile) just inside it, over picture and label, with no tint. Taken off on leave, drop or Esc.',
+      note: 'While a file or item is dragged over a tile that would take it, the app sets `.is-drop` on that one tile: a 2px dashed line in the app colour (light on a selected tile) just inside it, on a solid 2px `--bg-0` line, over picture and label, with no tint. Taken off on leave, drop or Esc.',
       html: `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;padding:16px;background:var(--bg-1)">${tile(' is-drop', '#4d9bff', '#1c1c1c')}${card(' is-drop', 'Plain', '#bb6fff', '#1c1c1c')}${card(' is-selected is-drop', 'Selected', '#bb6fff', '#1c1c1c')}<div class="vk-tilegrid vk-tilegrid--char" style="width:126px">${dropChars}</div></div>`,
     },
     {

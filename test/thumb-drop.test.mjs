@@ -36,12 +36,13 @@ async function measure(c) {
       const t = tiles.nth(i);
       const m = await t.evaluate((e) => {
         const cs = getComputedStyle(e, '::after'), col = (v) => { const d = document.createElement('div'); d.style.color = `var(${v})`; document.body.append(d); const o = getComputedStyle(d).color; d.remove(); return o; };
-        return { drop: e.classList.contains('is-drop'), sel: e.classList.contains('is-selected'), shown: cs.display !== 'none' && cs.opacity === '1', style: cs.borderLeftStyle, w: parseFloat(cs.borderLeftWidth), colour: cs.borderLeftColor, accent: col('--accent'), light: col('--tx-0'), events: cs.pointerEvents };
+        return { drop: e.classList.contains('is-drop'), sel: e.classList.contains('is-selected'), shown: cs.display !== 'none' && cs.opacity === '1', style: cs.outlineStyle, w: parseFloat(cs.outlineWidth), colour: cs.outlineColor, under: cs.borderLeftStyle + ' ' + cs.borderLeftColor, dark: 'solid ' + col('--bg-0'), accent: col('--accent'), light: col('--tx-0'), events: cs.pointerEvents };
       });
       const who = `${app}: tile ${i + 1}${m.sel ? ' (selected)' : ''}`;
       if (!m.drop) { ok(m.style !== 'dashed', `${who}: a tile that is not a target draws no dashed line`); continue; }
       ok(m.shown && m.style === 'dashed' && m.w === 2, `${who}: a 2px dashed line shows (${JSON.stringify(m)})`);
       ok(m.colour === (m.sel ? m.light : m.accent), `${who}: the line is ${m.sel ? 'light' : 'the app colour'} (got ${m.colour})`);
+      ok(m.under === m.dark, `${who}: a dark line lies under the dashes (got ${m.under})`);
       ok(m.events === 'none', `${who}: the line takes no pointer`);
       // really painted on all four sides, over picture and label: each edge changes when the class comes off
       const r = await t.boundingBox();
@@ -55,8 +56,8 @@ async function measure(c) {
     await p.evaluate(() => { const t = document.querySelector('.vk-tilegrid--char .vk-thumb.is-drop'); t.tabIndex = 0; });
     for (let i = 0; i < 12 && !(await p.evaluate(() => document.activeElement.matches('.vk-tilegrid--char .vk-thumb.is-drop'))); i++) await p.keyboard.press('Tab');
     for (const sel of [false, true]) {
-      const f = await p.evaluate((s) => { const e = document.activeElement; e.classList.toggle('is-selected', s); const cs = getComputedStyle(e, '::after'), col = (v) => { const d = document.createElement('div'); d.style.color = `var(${v})`; document.body.append(d); const o = getComputedStyle(d).color; d.remove(); return o; }; return { on: e.matches('.vk-tilegrid--char .vk-thumb.is-drop:focus-visible'), style: cs.borderLeftStyle, colour: cs.borderLeftColor === col(s ? '--tx-0' : '--accent') }; }, sel);
-      ok(f.on && f.style === 'dashed' && f.colour, `${app}: a focused${sel ? ', selected' : ''} character tile shows the drop line (${JSON.stringify(f)})`);
+      const f = await p.evaluate((s) => { const e = document.activeElement; e.classList.toggle('is-selected', s); const cs = getComputedStyle(e, '::after'), col = (v) => { const d = document.createElement('div'); d.style.color = `var(${v})`; document.body.append(d); const o = getComputedStyle(d).color; d.remove(); return o; }; return { on: e.matches('.vk-tilegrid--char .vk-thumb.is-drop:focus-visible'), style: cs.outlineStyle, colour: cs.outlineColor === col(s ? '--tx-0' : '--accent'), under: cs.borderLeftColor === col('--bg-0') }; }, sel);
+      ok(f.on && f.style === 'dashed' && f.colour && f.under, `${app}: a focused${sel ? ', selected' : ''} character tile shows the drop line (${JSON.stringify(f)})`);
     }
   }
   await p.close(); return bad;
@@ -66,10 +67,11 @@ let n = 0;
 const good = await measure(css);
 assert.deepEqual(good, [], good.join('\n')); n++;
 const mut = (from, to) => { assert.ok(css.includes(from), 'mutation changed nothing: ' + from); return css.split(from).join(to); };
-const DROP = ".vk-thumb.is-drop::after,.vk-tilegrid--char .vk-thumb.is-drop:focus-visible::after{content:'';display:block;opacity:1;mix-blend-mode:normal;background:none;border:2px dashed var(--accent);z-index:3;}";
-const LIGHT = '.vk-thumb.is-selected.is-drop::after,.vk-tilegrid--char .vk-thumb.is-selected.is-drop:focus-visible::after{border-color:var(--tx-0);}';
+const DROP = ".vk-thumb.is-drop::after,.vk-tilegrid--char .vk-thumb.is-drop:focus-visible::after{content:'';display:block;opacity:1;mix-blend-mode:normal;background:none;border:2px solid var(--bg-0);outline:2px dashed var(--accent);outline-offset:-2px;z-index:3;}";
+const LIGHT = '.vk-thumb.is-selected.is-drop::after,.vk-tilegrid--char .vk-thumb.is-selected.is-drop:focus-visible::after{outline-color:var(--tx-0);}';
 for (const [name, c] of [
   ['the drop rule removed', mut(DROP, '')],
+  ['no dark under the dashes', mut(DROP, DROP.replace('border:2px solid var(--bg-0);', 'border:0;'))],
   ['a card keeps its overlay hidden', mut(DROP, DROP.replace('display:block;', ''))],
   ['the line left under the picture', mut(DROP, DROP.replace('z-index:3;', 'z-index:-1;'))],
   ['the focus ring wins on a focused character tile', mut(DROP, DROP.replace(',.vk-tilegrid--char .vk-thumb.is-drop:focus-visible::after', '')).split(',.vk-tilegrid--char .vk-thumb.is-selected.is-drop:focus-visible::after').join('')],
