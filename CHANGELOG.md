@@ -2,6 +2,10 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.224 (2026-12-05)
+
+- **A warning on a closed stack row** (`.vk-layer__warn`, `app/app.css`; INCEPTOR): a row whose open settings would show a warning note carries the caution mark while closed, with the note's line as its tip. Clicking it opens the row.
+
 ## 0.41.223 (2026-12-05)
 
 The menu rows that still had an empty icon column, and a Dash toggle that can be read.

@@ -30,6 +30,15 @@ export default {
   <div class="vk-scrub" style="--fill:50%"><span class="vk-scrub__label">Rotate</span><span class="vk-scrub__val">0°</span></div></div>`,
     },
     {
+      name: 'A warning on a closed row',
+      since: '0.41.224',
+      rule: 'AGENTS.md "A warning on a closed row"',
+      classes: ['vk-layer__warn'],
+      note: 'A row whose settings would show a warning note when open carries the caution mark while closed. Its tip is the note\'s own line; clicking it opens the row.',
+      html: `<div style="width:300px"><div class="vk-layer" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 6px"><span class="vk-layer__name" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Depth sheets</span><button type="button" class="vk-layer__warn" data-tip="Warning" data-tip-desc="Moves letters out of their cells. Use it on ordinary artwork." aria-label="Warning: Moves letters out of their cells. Use it on ordinary artwork."><svg viewBox="0 0 93 277" fill="currentColor" aria-hidden="true"><path d="M0 162.5V0h92.5v162.5zM92.5 184.4V277H0v-92.6z"/></svg></button><span class="vk-tag">Object</span></div>
+  <div class="vk-layer" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 6px"><span class="vk-layer__name" style="flex:1">Repeat</span><span class="vk-tag">Object</span></div></div>`,
+    },
+    {
       name: 'Locked row: only the lock stays whole',
       since: '0.41.157',
       rule: 'AGENTS.md "Locked row" (v0.41.157)',

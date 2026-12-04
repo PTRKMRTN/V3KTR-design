@@ -1,4 +1,4 @@
-/* V3KTR app layer · v0.41.223 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.224 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -662,6 +662,15 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-layer.is-active{background:color-mix(in srgb,var(--accent) var(--tint-sel),var(--bg-2));color:var(--tx-0);}
 /* from .layer.hidden-layer */
 .vk-layer.is-disabled{opacity:0.42;}
+/* A closed row that holds a warning (v0.41.224, INCEPTOR: a Look put a warned effect on, and nothing on the closed row said so):
+   <button class="vk-layer__warn" data-tip="Warning" data-tip-desc="…the note's own line" aria-label="Warning: …"> with the warning mark
+   (brand/status/warning.svg), right after the name. It opens the row, where the note is; hidden while the row is open. */
+.vk-layer__warn{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;
+  border-radius:var(--radius);background:none;color:var(--status-caution);cursor:pointer;}
+.vk-layer__warn svg{width:12px;height:12px;}
+.vk-layer__warn:hover,.vk-layer__warn.is-hover{background:var(--bg-4);}
+.vk-layer__warn:focus-visible{outline:var(--focus-ring);outline-offset:calc(-1 * var(--focus-offset));}
+.vk-layer__warn[hidden]{display:none;}
 .vk-layer__disc{flex:none;width:22px;height:22px;margin:0 -2px 0 -4px;padding:0;border:0;border-radius:var(--radius);background:none;color:var(--tx-2);cursor:pointer;display:flex;align-items:center;justify-content:center;}   /* group expand/collapse: 22px hit area (was 14px), empty button, chevron drawn here */
 .vk-layer__disc::before{content:"";width:7px;height:7px;box-sizing:border-box;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateX(-1.5px) rotate(-45deg);transition:transform .12s;}
 .vk-layer__disc[aria-expanded="true"]::before{transform:translateY(-1.5px) rotate(45deg);}
