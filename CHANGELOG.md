@@ -2,6 +2,13 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.223 (2026-12-05)
+
+The menu rows that still had an empty icon column, and a Dash toggle that can be read.
+- **Six menu icons** (`icons/menu-icons.js`): `surface` and `emitter` for PROCESSOR's Image > Paint surface… and Paint emitter…; `caseUpper`, `caseLower`, `caseTitle`, `caseSentence` for INCEPTOR's Type > Change case rows.
+- **Livelink's Connected rows** lead with the app's own tile, from DIMENSOR: `.vk-menu-ic.vk-livelink-tile` (`app/link.css`). On a highlighted row this app's letter takes the row's ink. DIMENSOR can drop its two local rules.
+- **`dash` redrawn** (`icons/inceptor-icons.js`): three heavy dashes, so the Dash toggle's on colour shows at 100%. The Dash effect's rail icon is the same drawing.
+
 ## 0.41.222 (2026-12-05)
 
 Two gaps PROCESSOR found taking the shared gradient editor, and two tooltip and test follow-ups from QA.

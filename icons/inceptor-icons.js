@@ -54,7 +54,7 @@ export const INCEPTOR_ICONS = {
   strikethrough: '<path d="M16.500 7.500C16.100 5.600 14.500 4.500 12 4.500c-2.700 0-4.500 1.300-4.500 3.300 0 1.700 1.500 2.500 4.500 3.200"/><path d="M12 13c3 .7 4.500 1.500 4.500 3.200 0 2-1.800 3.300-4.500 3.300-2.600 0-4.200-1.100-4.600-3.100"/><path d="M4 12h16" opacity="0.6"/>',
   lockratio: '<path d="M9 12h6v5H9z"/><path d="M10.300 12v-1.200a1.700 1.700 0 0 1 3.400 0V12"/><path d="M4 9.500V4h5.500M20 14.500V20h-5.500" opacity="0.6"/>',
   scalestrokes: '<path d="M3.500 3.500h11v11h-11z"/><path d="M6.500 6.500h5v5h-5z" opacity="0.6"/><path d="M13 13l7.500 7.500M15.500 20.500h5v-5"/>',
-  dash: '<path d="M3 15h3.500M9.500 15h3.500M16 15h5"/><path d="M3 9h18" opacity="0.3"/>',
+  dash: '<rect x="2.500" y="10" width="5" height="4"/><rect x="9.500" y="10" width="5" height="4"/><rect x="16.500" y="10" width="5" height="4"/>',
   invertdepth: '<path d="M3 12h12" opacity="0.3"/><path d="M3.500 11.500c1.200-5.500 9.800-5.500 11 0"/><path d="M3.500 12.500c1.200 5.500 9.800 5.500 11 0" stroke-dasharray="1.600 2" opacity="0.6"/><path d="M19.500 7v10M17.500 9l2-2 2 2M17.500 15l2 2 2-2"/>',
   goinside: '<path d="M4 4h16v16H4z" opacity="0.6"/><path d="M12 12h6v6h-6z"/><path d="M6.500 6.500l5 5M12 8.500v3h-3"/>',
   // batch 3 (card DS-tool-tile-faces, Patrick 2026-11-18: A, icons on the on/off tiles): the two tool toggles with no icon yet (rubber and autoadd are batch 1); APPROVED by Patrick 2026-11-18 (review card DS-inceptor-icons-b3-r1)

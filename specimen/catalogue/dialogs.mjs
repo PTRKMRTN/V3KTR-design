@@ -4,6 +4,17 @@ export default {
   blurb: 'What sits inside a modal dialog.',
   entries: [
     {
+      name: 'Livelink: the Connected rows',
+      since: '0.41.223',
+      rule: 'AGENTS.md "Livelink"',
+      classes: ['vk-livelink-tile'],
+      note: 'Each app leads its row with its own tile in the icon column: its letter in its colour for this app, a solid tile when linked, a grey letter when not open. The words say the state.',
+      html: `<div class="vk-menu-pop" style="position:static;display:block;width:250px"><div class="vk-menu-label">Connected</div>
+  <div class="vk-menu-item" tabindex="0"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark is-linked" data-app="processor" aria-hidden="true">P</span></span><span>PROCESSOR: linked</span></div>
+  <div class="vk-menu-item is-disabled"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark" data-app="kompositor" aria-hidden="true">K</span></span><span>KOMPOSITOR: not open</span></div>
+  <div class="vk-menu-item is-disabled"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark is-self" data-app="dimensor" aria-hidden="true">D</span></span><span>DIMENSOR: this app</span></div></div>`,
+    },
+    {
       name: 'Tall dialog: the middle scrolls',
       since: '0.41.152',
       rule: 'AGENTS.md "Tall dialogs scroll in the middle"',

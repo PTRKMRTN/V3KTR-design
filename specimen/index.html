@@ -1,8 +1,8 @@
 <title>V3KTR Design</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* ===== core: tokens.css v0.41.222 ===== */
-/* V3KTR design tokens · v0.41.222
+/* ===== core: tokens.css v0.41.223 ===== */
+/* V3KTR design tokens · v0.41.223
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -99,7 +99,7 @@
 }
 
 /* ===== app layer ===== */
-/* V3KTR app layer · v0.41.222 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.223 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -1321,6 +1321,12 @@ button.vk-tag--sx:focus-visible{outline:var(--focus-ring);outline-offset:var(--f
 .vk-link__mark.is-self{color:var(--app);}
 .vk-link__mark.is-linked{background:var(--app);color:var(--on-accent);cursor:pointer;}
 .vk-link__mark.is-linked:hover{background:var(--app-hover);}
+/* A Livelink menu's Connected row leads with the app's own tile in the icon column (v0.41.223, DIMENSOR's rows). The row is the
+   control, so the tile takes its pointer and has no hover of its own; on a highlighted row an unfilled letter takes the row's ink. */
+.vk-menu-ic.vk-livelink-tile{flex-basis:18px;width:18px;margin:0 -2px;}
+.vk-livelink-tile .vk-link__mark{cursor:inherit;}
+.vk-livelink-tile .vk-link__mark.is-linked:hover{background:var(--app);}
+.vk-menu-item:not(.is-disabled):not(.is-static):is(:hover,.is-hover,:focus-visible) .vk-livelink-tile .vk-link__mark:not(.is-linked){color:var(--on-accent);}
 
 /* V3KTR depth side view (v0.27.0): the canvas from interactions/side-view.js. Pullable on its own (like app/help.css);
    dist/app.css includes it. The well that holds it is the app's own (KOMPOSITOR: 132px high on --bg-1). */
@@ -3647,7 +3653,7 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
 .sp-demo{padding:16px;background:var(--bg-0)}
 </style>
 <div class="shell">
-  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.222</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
+  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.223</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
   <p class="intro">Every token and component, rendered from the repo's own CSS. Built by <code>scripts/build-specimen.mjs</code>; if an app looks different from this page, the app has drifted.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-core" data-t="core" aria-selected="true">Core</button>
@@ -4070,7 +4076,10 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
     <div class="vk-cpick__bar vk-cpick__hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360" aria-valuenow="232"><i class="vk-cpick__tick" style="left:64%"></i></div>
     <div class="vk-cpick__row"><span class="vk-cpick__chips"><i style="background:#0A0E27"></i><i style="background:#0A0E27"></i></span><input class="vk-input vk-cpick__hex" value="#0A0E27" aria-label="Hex colour"></div>
     <div class="vk-cpick__rgb"><label>R<input class="vk-input" type="number" value="10" aria-label="Red"></label><label>G<input class="vk-input" type="number" value="14" aria-label="Green"></label><label>B<input class="vk-input" type="number" value="39" aria-label="Blue"></label></div></div>
-</div></div><p class="th-note">The one colour picker. The square and the hue bar are always there; the alpha bar, the before and now chips, the hex field, the eyedropper, None and R G B are the parts a setting asks for. Left: a fill in its popup (alpha, before and now, hex, eyedropper, None; .vk-cpick-pop is the popup wrapper openColourPopup adds). Right: a plain colour row of PROCESSOR (hex, eyedropper, R G B). Behaviour in mountColourPicker; a popup opens beside the row with openColourPopup.</p></div></div><div class="cat-group" id="cat-2"><h3 class="cat-h">Dialogs</h3><p class="th-note">What sits inside a modal dialog.</p><div class="spec-group"><div class="spec-caption">Tall dialog: the middle scrolls · v0.41.152 · AGENTS.md "Tall dialogs scroll in the middle"</div><div class="sp-demo"><div class="vk-modal" style="width:340px;max-height:300px"><div class="vk-modal__title">Import SVG</div><div class="vk-modal__body vk-scrollbar" style="padding:8px 18px 16px">
+</div></div><p class="th-note">The one colour picker. The square and the hue bar are always there; the alpha bar, the before and now chips, the hex field, the eyedropper, None and R G B are the parts a setting asks for. Left: a fill in its popup (alpha, before and now, hex, eyedropper, None; .vk-cpick-pop is the popup wrapper openColourPopup adds). Right: a plain colour row of PROCESSOR (hex, eyedropper, R G B). Behaviour in mountColourPicker; a popup opens beside the row with openColourPopup.</p></div></div><div class="cat-group" id="cat-2"><h3 class="cat-h">Dialogs</h3><p class="th-note">What sits inside a modal dialog.</p><div class="spec-group"><div class="spec-caption">Livelink: the Connected rows · v0.41.223 · AGENTS.md "Livelink"</div><div class="sp-demo"><div class="vk-menu-pop" style="position:static;display:block;width:250px"><div class="vk-menu-label">Connected</div>
+  <div class="vk-menu-item" tabindex="0"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark is-linked" data-app="processor" aria-hidden="true">P</span></span><span>PROCESSOR: linked</span></div>
+  <div class="vk-menu-item is-disabled"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark" data-app="kompositor" aria-hidden="true">K</span></span><span>KOMPOSITOR: not open</span></div>
+  <div class="vk-menu-item is-disabled"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark is-self" data-app="dimensor" aria-hidden="true">D</span></span><span>DIMENSOR: this app</span></div></div></div><p class="th-note">Each app leads its row with its own tile in the icon column: its letter in its colour for this app, a solid tile when linked, a grey letter when not open. The words say the state.</p></div><div class="spec-group"><div class="spec-caption">Tall dialog: the middle scrolls · v0.41.152 · AGENTS.md "Tall dialogs scroll in the middle"</div><div class="sp-demo"><div class="vk-modal" style="width:340px;max-height:300px"><div class="vk-modal__title">Import SVG</div><div class="vk-modal__body vk-scrollbar" style="padding:8px 18px 16px">
   <div class="vk-dlg-preview is-empty">Preview</div><div class="vk-row vk-row--ctl" style="margin-top:3px"><span class="vk-row__label">Depth</span><span class="vk-scrub__val" style="margin-left:auto">12 mm</span></div>
   <div class="vk-row vk-row--ctl" style="margin-top:3px"><span class="vk-row__label">Bevel</span><span class="vk-scrub__val" style="margin-left:auto">1 mm</span></div>
   <div class="vk-row vk-row--ctl" style="margin-top:3px"><span class="vk-row__label">Material</span><span class="vk-scrub__val" style="margin-left:auto">Brushed</span></div></div>

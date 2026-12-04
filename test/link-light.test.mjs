@@ -20,6 +20,9 @@ const PAGE = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
 <body style="margin:0;background:#111;width:900px;font-family:Manrope,sans-serif">
 ${bars.map(([app, state, peers], i) => `<div style="font:11px monospace;color:#8a8a8a;padding:10px 12px 4px">${app.toUpperCase()} · ${state}${peers.length ? ' · linked: ' + peers.join(', ') : ''}</div>
 <div data-app="${app}"><div class="vk-topbar"><div class="vk-menu">File</div><div class="vk-menu">Edit</div><div class="vk-link" id="l${i}"></div></div></div>`).join('')}
+<div data-app="inceptor" style="padding:10px 12px"><div class="vk-menu-pop" style="position:static;display:block;width:240px">
+${[['linked', 'processor', 'is-linked', ''], ['self', 'inceptor', 'is-self', ''], ['off', 'inceptor', 'is-self', ' is-disabled'], ['absent', 'kompositor', '', '']].map(([id, app, kind, row]) => `<div class="vk-menu-item${row}" id="m-${id}" tabindex="0"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark ${kind}" data-app="${app}" aria-hidden="true">${app[0].toUpperCase()}</span></span><span>${app.toUpperCase()}</span></div>`).join('')}
+</div></div>
 <script type="module">
 import { mountLinkLight } from '/interactions/link-light.js';
 window.focused = [];
@@ -55,10 +58,22 @@ try {
     const L = (s) => { const [r, g, b2] = s.match(/\d+/g).map(Number); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b2); };
     const ratio = (a, b2) => { const x = L(a), y = L(b2); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
     const bar = getComputedStyle(document.querySelector('.vk-topbar')).backgroundColor;
-    return [...document.querySelectorAll('.vk-link__mark')].map((m) => { const cs = getComputedStyle(m); const bg = cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? bar : cs.backgroundColor; return [m.className.replace('vk-link__mark ', '') + ':' + m.dataset.app, ratio(cs.color, bg)]; });
+    return [...document.querySelectorAll('.vk-topbar .vk-link__mark')].map((m) => { const cs = getComputedStyle(m); const bg = cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? bar : cs.backgroundColor; return [m.className.replace('vk-link__mark ', '') + ':' + m.dataset.app, ratio(cs.color, bg)]; });
   });
   const worst = cr.reduce((a, c) => (c[1] < a[1] ? c : a));
   ok(worst[1] >= 4.5, `every mark passes 4.5:1 (worst ${worst[0]} ${worst[1].toFixed(2)})`);
   console.log('lowest contrast:', worst[0], worst[1].toFixed(2));
+  // a Livelink menu's Connected row leads with the app's tile (v0.41.223)
+  const tileOf = (id) => p.evaluate((id) => { const r = document.getElementById('m-' + id), c = r.querySelector('.vk-menu-ic'), m = r.querySelector('.vk-link__mark'), cs = getComputedStyle(m);
+    return { w: c.getBoundingClientRect().width, mark: m.getBoundingClientRect().width, ink: cs.color, bg: cs.backgroundColor, cursor: cs.cursor, rowCursor: getComputedStyle(r).cursor, rowInk: getComputedStyle(r).color, rowBg: getComputedStyle(r).backgroundColor }; }, id);
+  await p.mouse.move(880, 5);
+  const rest = {}; for (const id of ['linked', 'self', 'off', 'absent']) rest[id] = await tileOf(id);
+  ok(Object.values(rest).every((x) => x.w === 18 && x.mark === 18), 'the tile has its whole 18px in the icon column (' + Object.values(rest).map((x) => x.w + '/' + x.mark) + ')');
+  ok(rest.linked.cursor === rest.linked.rowCursor && rest.off.cursor === rest.off.rowCursor, 'the tile takes the row\'s pointer');
+  const on = {}; for (const id of ['linked', 'self', 'off', 'absent']) { await p.hover(`#m-${id} .vk-link__mark`); await p.waitForTimeout(250); on[id] = await tileOf(id); }
+  ok(on.linked.bg === rest.linked.bg, 'a linked tile has no hover of its own in a menu (' + on.linked.bg + ')');
+  ok(on.self.ink === on.self.rowInk && on.self.ink !== rest.self.ink, "on a highlighted row this app's letter takes the row's ink (" + on.self.ink + ' on ' + on.self.rowBg + ')');
+  ok(on.absent.ink === on.absent.rowInk, "so does a grey letter (" + on.absent.ink + ')');
+  ok(on.off.ink === rest.off.ink, "a disabled row is not highlighted: the letter keeps its colour (" + on.off.ink + ')');
   console.log(`link-light: ${n} checks passed`);
 } finally { await b.close(); srv.close(); }

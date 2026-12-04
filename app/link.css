@@ -14,3 +14,9 @@
 .vk-link__mark.is-self{color:var(--app);}
 .vk-link__mark.is-linked{background:var(--app);color:var(--on-accent);cursor:pointer;}
 .vk-link__mark.is-linked:hover{background:var(--app-hover);}
+/* A Livelink menu's Connected row leads with the app's own tile in the icon column (v0.41.223, DIMENSOR's rows). The row is the
+   control, so the tile takes its pointer and has no hover of its own; on a highlighted row an unfilled letter takes the row's ink. */
+.vk-menu-ic.vk-livelink-tile{flex-basis:18px;width:18px;margin:0 -2px;}
+.vk-livelink-tile .vk-link__mark{cursor:inherit;}
+.vk-livelink-tile .vk-link__mark.is-linked:hover{background:var(--app);}
+.vk-menu-item:not(.is-disabled):not(.is-static):is(:hover,.is-hover,:focus-visible) .vk-livelink-tile .vk-link__mark:not(.is-linked){color:var(--on-accent);}
