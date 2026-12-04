@@ -299,6 +299,7 @@ Patrick's pass set the app standard: `--pad` 22, side panel 400, buttons 8/14, r
   - **A disabled control is 38 %; a locked one is 60 %** with its label and its lock at full. A wrapper that holds the lock is no longer dimmed.
   - **A disabled menu row keeps the pointer** (its why-tip shows); the app ignores the click.
   - **The shared tip is hidden at rest** (no empty `role=tooltip` in the page); its description is at 90 %.
+  - **v0.41.220: a tip does not outlive its control's focus.** Focus moving to a control that opens no tip (none, one that only repeats the label, a focus with no ring) closes the old tip after the 150 ms grace; pull `interactions/help.js`, no app code. Tested: `node test/help.test.mjs`.
   - **`--row-h-sm` (22px)** is the compact control row: chips, small section-head tools, `.vk-btn--sm.vk-btn--ic` (was 20px).
   - **`.vk-row--stack`** is the label-above-seg row anywhere (it was only inside `.vk-react`).
   - **A seg on a filled row rests at `--bg-4`**, as a button does.

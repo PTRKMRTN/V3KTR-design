@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.220 (2026-12-04)
+
+A tooltip no longer stays up after focus has moved on (seen in PROCESSOR). `interactions/help.js`; no CSS change.
+- **Focus moving to a control that opens no tip closes the old one:** no tip at all, a tip that only repeats the label, or a focus with no ring. A re-rendered control that takes focus back still keeps its tip without a flicker.
+
 ## 0.41.219 (2026-12-04)
 
 A drawer in a side column wraps its chips (INCEPTOR's Looks). A rule only: no CSS change.

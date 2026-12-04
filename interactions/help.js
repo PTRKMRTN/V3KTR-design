@@ -68,8 +68,9 @@ export function installTips({ root = document, delay = 400, warm = 500, doc = ro
   const win = doc.defaultView || window;
   const cancelBlur = () => { win.clearTimeout(blurTimer); blurTimer = 0; };
   function show(el, byFocus = false) {
-    clearTimeout(timer); cancelBlur();
-    if (!el || !el.dataset.tip || redundant(el)) return;
+    clearTimeout(timer);
+    if (!el || !el.dataset.tip || redundant(el)) return;   // opens nothing, so a pending blur still runs
+    cancelBlur();
     if (target && target !== el) hide();
     target = el; shownByFocus = byFocus; tip.hidden = false; fill(el); tip.classList.add('is-shown'); place(el);
     const d = (el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
@@ -107,13 +108,15 @@ export function installTips({ root = document, delay = 400, warm = 500, doc = ro
     if (pressedRect && !inRect(e, pressedRect)) pressedRect = null;
     if (el === target || !target) hide(); else clearTimeout(timer);
   });
-  listen(root, 'focusin', (e) => { cancelBlur(); const el = find(e.target); if (el && el.matches(':focus-visible')) show(el, true); });
+  // Only focus landing on the shown tip's own control, or a tip actually opening (show), cancels a pending blur. Focus on a
+  // control with no tip used to cancel it too, and the old tip stayed up until a click, Escape or a scroll (QA, 2026-12-04).
+  listen(root, 'focusin', (e) => { const el = find(e.target); if (!el) return; if (el === target) cancelBlur(); if (el.matches(':focus-visible')) show(el, true); });
   // A blur is deferred 150 ms (found by KOMPOSITOR, 2026-10-08, from a probe showing the tip gone with no scroll at
   // all, a gap of up to ~120 ms before a one-frame defer was tried and found too short): a scrolling list that
   // re-renders its rows can detach and re-insert the focused element, firing a real focusout even though the user
   // never moved focus away, and that re-render's own refocus can take a while to land. If a focusin arrives before
   // the deferred check runs (that refocus, or a genuine Tab to the next control, both normally within a frame of
-  // this focusout), cancelBlur() in show()/focusin above cancels it and the tip either stays or moves to the new
+  // this focusout), cancelBlur() in show()/focusin cancels it and the tip either stays or moves to the new
   // target with no flicker (checked by a MutationObserver in the test, not just "is it shown again afterwards").
   // REAL BUG found by KOMPOSITOR (v0.41.5, full trace), not the one guarded against above: `find(e.target)` is
   // null for any control with no data-tip (e.g. a workspace tab). `null !== target` is true whenever a tip is

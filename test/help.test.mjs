@@ -120,6 +120,22 @@ try {
   await p.waitForTimeout(420);
   ok(await shown(), 'a stale focusout on a no-tip control does not kill an unrelated hover tip that starts inside its 150 ms window');
   await p.mouse.move(5, 300); await p.waitForTimeout(20);
+  // PROCESSOR (QA, 2026-12-04): focus moving from a tipped control to one that opens no tip left the old tip up until a
+  // click, Escape or a scroll. Three such targets: no tip at all, a tip that only repeats the label, a focus with no ring.
+  for (const [to, opts, label] of [['notip', {}, 'a control with no tip'], ['same', {}, 'a control whose tip only repeats its label'], ['b', { focusVisible: false }, 'a tipped control focused without a ring']]) {
+    await p.evaluate(() => document.activeElement?.blur()); await p.mouse.click(5, 300); await p.mouse.move(5, 300);
+    await p.keyboard.press('Tab'); await p.waitForTimeout(30); ok((await shown()) && (await text()).startsWith('Randomise'), `before ${label}: the first tip is up`);
+    await p.evaluate(([id, o]) => document.getElementById(id).focus(o), [to, opts]); await p.waitForTimeout(220);
+    ok(!(await shown()), `focus moving to ${label} closes the old tip`);
+    ok(!(await p.evaluate(() => document.getElementById('a').hasAttribute('aria-describedby'))), `and takes its description off (${label})`);
+  }
+  // there and back inside the 150 ms: the tip is up for the control that has focus
+  await p.evaluate(() => document.activeElement?.blur()); await p.mouse.click(5, 300); await p.mouse.move(5, 300); await p.keyboard.press('Tab'); await p.waitForTimeout(30);
+  await p.evaluate(() => { document.getElementById('notip').focus(); document.getElementById('a').focus(); }); await p.waitForTimeout(220);
+  ok((await shown()) && (await text()).startsWith('Randomise'), 'focus back on the control within the grace window keeps its tip');
+  await p.evaluate(() => document.getElementById('notip').focus()); await p.keyboard.press('Tab'); await p.waitForTimeout(220);
+  ok((await shown()) && (await text()).startsWith('Reseed'), 'the next tipped control after one with no tip shows its own');
+  await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(220);
   // mouse click focus (not :focus-visible) does not open it instantly
   await p.mouse.click(5, 300); await p.evaluate(() => document.getElementById('b').focus({ focusVisible: false }));
   // a tip that only repeats the control's printed name never opens; an icon-only control keeps its name tip
