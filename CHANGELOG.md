@@ -2,6 +2,15 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.222 (2026-12-05)
+
+Two gaps PROCESSOR found taking the shared gradient editor, and two tooltip and test follow-ups from QA.
+- **A disabled value scrub:** `.vk-scrub[aria-disabled="true"]` is .38 like every disabled control, with no hover brightening; it keeps the pointer for its why-tip (`app/app.css`). An app can drop its local rule.
+- **An app's own gradient blend:** `mountGradientStops` takes `barCss(stops)` and `colourAt(stops, pos)`; either returning nothing leaves the module's sRGB. A caller that passes neither is unchanged.
+- **Tooltips with `warm: 0`** (no app sets it): the old tip's deferred close no longer cancels a hover tip waiting to open (`interactions/help.js`).
+- `AGENTS.md`: the roll row says what INCEPTOR built, Evolve a button with the die and not a latch.
+- Tests: the two new rules and blend hooks with five planted breaks; a check for the same control focused again without a ring; the toast hover check no longer races a busy machine.
+
 ## 0.41.221 (2026-12-04)
 
 A tile as a drop target (INCEPTOR: an .svg dragged onto a character's tile). `app/thumbs.css`.

@@ -38,6 +38,8 @@ const page = (css) => `<!doctype html><meta charset=utf-8><style>${css}</style><
 <div id="rows" style="position:absolute;left:40px;top:220px;width:270px">
  <div class="vk-grad__nums" id="two"><div class="vk-scrub"><span class="vk-scrub__label">Position</span></div><div class="vk-scrub" id="ang"><span class="vk-scrub__label">Angle</span></div></div>
  <div class="vk-grad__nums" id="one"><div class="vk-scrub"><span class="vk-scrub__label">Position</span></div></div>
+ <div class="vk-scrub" id="live" style="--fill:40%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Angle</span></div>
+ <div class="vk-scrub" id="dis" aria-disabled="true" data-tip="Position" style="--fill:40%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Position</span></div>
  <div class="vk-row vk-row--ctl vk-grad__colour" id="crow"><span class="vk-row__label">Stop colour</span><button type="button" class="vk-swatch"><i style="background:#b46bff"></i></button><span class="vk-grad__hex">#B46BFF</span><button type="button" class="vk-btn">Reverse</button></div></div>
 <button id="away" style="position:absolute;left:40px;top:400px">away</button>`;
 
@@ -193,6 +195,24 @@ async function measure(css, src) {
   { const row = await rect('#crow'), sw = await rect('#crow .vk-swatch'), btn = await rect('#crow .vk-btn');
     need(Math.abs(sw.w - 24) < 0.5 && Math.abs(sw.h - 24) < 0.5 && Math.abs(row.r - btn.r - 9) < 1 && row.h === 26, `the colour row: a 24px swatch, Reverse at the right end, one row high (${sw.w}x${sw.h}, ${(row.r - btn.r).toFixed(1)}, ${row.h})`);
     need((await ev(() => getComputedStyle(document.querySelector('#crow .vk-swatch')).borderStyle)) === 'none', 'the swatch button has no browser border'); }
+
+  // ---- a scrub that cannot be used (v0.41.222) ----
+  { const look = (id) => ev((s) => { const e = document.querySelector(s), c = getComputedStyle(e); return { o: c.opacity, cursor: c.cursor, ev: c.pointerEvents, filter: getComputedStyle(e.querySelector('.vk-scrub__fill')).filter }; }, id);
+    await p.hover('#live'); const on = await look('#live'); await p.hover('#dis'); const off = await look('#dis');
+    need(on.o === '1' && on.filter !== 'none', 'a live scrub brightens under the pointer (' + JSON.stringify(on) + ')');
+    need(off.o === '0.38' && off.cursor === 'default' && off.ev !== 'none', 'a disabled scrub is .38 with a plain pointer that still reaches its tip (' + JSON.stringify(off) + ')');
+    need(off.filter === 'none', 'a disabled scrub does not brighten under the pointer (' + off.filter + ')'); }
+
+  // ---- an app's own blend (v0.41.222) ----
+  { const r = await ev((F) => { let on = true;
+      window.A = make('col', F, { barCss: (st) => (on ? `linear-gradient(90deg,#010203 0%,#040506 ${st.length}%)` : null), colourAt: () => (on ? { color: '#123456' } : null) });
+      const bar = () => document.querySelector('#col .vk-grad__bar').style.getPropertyValue('--vk-grad');
+      const first = bar(), i = A.g.add(0.86), added = A.s.stops[i], after = bar();
+      on = false; A.g.update(); const off = bar(), j = A.g.add(0.2), plain = A.s.stops[j];
+      return { first, added, after, off, plain, a: __m.gstColourAt(F, 0.86).a, own: __m.gstColourAt(F, 0.2).color }; }, FOUR);
+    need(r.first.includes('#010203 0%,#040506 4%') && r.after.includes('#040506 5%'), "the bar shows the app's blend at every repaint (" + r.first + ' | ' + r.after + ')');
+    need(r.added.color === '#123456' && r.added.a === r.a && r.a < 1, "an added stop takes the app's colour and keeps the see-through it has there (" + JSON.stringify([r.added, r.a]) + ')');
+    need(r.off.startsWith('linear-gradient(90deg,rgba(') && r.plain.color === r.own, "an app blend that returns nothing leaves the module's own (" + r.off.slice(0, 50) + ' ' + r.plain.color + ')'); }
   await p.close(); return bad;
 }
 
@@ -221,6 +241,11 @@ const MUTANTS = [
   ['a cancelled drag that removes', (c, j) => [c, sub(j, "if (gone && ev.type === 'pointercancel')", "if (gone && ev.type === 'never')")], /cancelled drag never removes/],
   ['update() acted on while reporting', (c, j) => [c, sub(j, 'if (drag || calling) return;', 'if (drag) return;')], /calls update[(][)] while the editor reports/],
   ['fixed ends that give way', (c, j) => [c, sub(j, 'const lo = () => (fixed ? 0.01 : 0)', 'const lo = () => 0')], /cannot take a fixed end/],
+  ['a disabled scrub that looks live', (c, j) => [sub(c, '.vk-scrub[aria-disabled="true"]{opacity:.38;cursor:default;}', ''), j], /disabled scrub is [.]38/],
+  ['a disabled scrub that brightens', (c, j) => [sub(c, '.vk-scrub[aria-disabled="true"] .vk-scrub__fill{filter:none;}', ''), j], /does not brighten/],
+  ["the app's bar blend ignored", (c, j) => [c, sub(j, '(o.barCss && o.barCss(st)) || gstCss(st, alpha)', 'gstCss(st, alpha)')], /bar shows the app's blend/],
+  ["the app's colour ignored", (c, j) => [c, sub(j, '(o.colourAt && o.colourAt(st, p)) || gstColourAt(st, p)', 'gstColourAt(st, p)')], /takes the app's colour/],
+  ['an added stop turns solid', (c, j) => [c, sub(j, 's.a = at.a == null ? gstColourAt(st, p).a : at.a;', 's.a = at.a == null ? 1 : at.a;')], /keeps the see-through/],
 ];
 for (const [name, mutate, why] of MUTANTS) {
   const [c, j] = mutate(CSS, SRC);

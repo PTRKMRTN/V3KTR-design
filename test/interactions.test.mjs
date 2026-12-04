@@ -79,9 +79,9 @@ try {
   let ts = await t(); ok(ts.length === 1 && ts[0][0] === 'alert' && ts[0][1] === "Couldn't read that file. Try a PNG, JPG or WebP.", 'error toast: template text, role alert');
   await p.evaluate(() => window.toast('Saved', { ms: 300 })); ts = await t(); ok(ts.length === 1 && ts[0][0] === 'status' && ts[0][1] === 'Saved', 'one at a time; news is role status');
   await p.waitForTimeout(450); ok((await t()).length === 0, 'closes on its own');
-  // 1500 ms, not 250: under load the hover could land after a 250 ms toast had already closed (flaky since v0.41.x; seen 2026-11-16)
-  await p.evaluate(() => window.toast('Held', { ms: 1500 })); await p.hover('.vk-toast'); await p.waitForTimeout(1700); ok((await t()).length === 1, 'held while hovered');
-  await p.mouse.move(2, 2); await p.waitForTimeout(1700); ok((await t()).length === 0, 'closes after the pointer leaves');
+  // 5000 ms: on a busy machine the hover could land after a shorter toast had already closed (250 ms, seen 2026-11-16; 1500 ms, seen 2026-12-04)
+  await p.evaluate(() => window.toast('Held', { ms: 5000 })); await p.hover('.vk-toast'); await p.waitForTimeout(5400); ok((await t()).length === 1, 'held while hovered');
+  await p.mouse.move(2, 2); await p.waitForTimeout(5400); ok((await t()).length === 0, 'closes after the pointer leaves');
   await p.evaluate(() => window.toast('Esc me', { ms: 5000 })); await p.keyboard.press('Escape'); ok((await t()).length === 0, 'Esc closes');
   // a pinned progress pill (v0.41.198): stays, ignores Esc and hover, has the dot and the compact action, is replaced by the next toast
   await p.evaluate(() => { window.pstop = 0; window.pill = window.toast('Sending to KOMPOSITOR…', { pinned: true, ms: 200, action: { label: 'Stop', run: () => { window.pstop++; } } }); });

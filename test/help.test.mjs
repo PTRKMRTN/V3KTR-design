@@ -133,6 +133,12 @@ try {
   await p.evaluate(() => document.activeElement?.blur()); await p.mouse.click(5, 300); await p.mouse.move(5, 300); await p.keyboard.press('Tab'); await p.waitForTimeout(30);
   await p.evaluate(() => { document.getElementById('notip').focus(); document.getElementById('a').focus(); }); await p.waitForTimeout(220);
   ok((await shown()) && (await text()).startsWith('Randomise'), 'focus back on the control within the grace window keeps its tip');
+  // the same control focused again WITHOUT a ring inside the grace (a mouse-focused control put back by a re-render): its hover tip stays
+  await p.evaluate(() => document.activeElement?.blur()); await p.mouse.move(5, 300); await p.waitForTimeout(600); await p.click('#a'); await p.mouse.move(5, 300); await p.waitForTimeout(600); await p.hover('#a'); await p.waitForTimeout(600);
+  ok(await shown(), 'a hover tip is up on a mouse-focused control');
+  await p.evaluate(() => { const a = document.getElementById('a'); a.blur(); a.focus({ focusVisible: false }); }); await p.waitForTimeout(220);
+  ok(await shown(), 'the same control focused again without a ring inside the grace window keeps its tip');
+  await p.evaluate(() => document.activeElement?.blur()); await p.mouse.move(5, 300); await p.waitForTimeout(600); await p.keyboard.press('Tab'); await p.waitForTimeout(30);
   await p.evaluate(() => document.getElementById('notip').focus()); await p.keyboard.press('Tab'); await p.waitForTimeout(220);
   ok((await shown()) && (await text()).startsWith('Reseed'), 'the next tipped control after one with no tip shows its own');
   await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(220);
@@ -157,6 +163,12 @@ try {
   await p.evaluate(() => window.help.toggle()); ok(await p.isVisible('#pd'), 'Helper Text on: description shown');
   await p.reload(); await p.waitForFunction(() => window.help); ok(await p.isVisible('#pd'), 'Helper Text remembered');
   await p.evaluate(() => window.help.set(false)); ok(!(await p.isVisible('#pd')), 'Helper Text off again');
+  // warm: 0 (no app uses it): the old tip's deferred close leaves a hover tip that is waiting to open (QA, 2026-12-04)
+  await p.evaluate(async () => { window.uninstall(); const m = await import('/interactions/help.js'); window.uninstall = m.installTips({ warm: 0 }); document.activeElement?.blur(); });
+  await p.mouse.click(5, 300); await p.keyboard.press('Tab'); await p.waitForTimeout(30); ok((await shown()) && (await text()).startsWith('Randomise'), 'warm off: the first tip is up');
+  await p.evaluate(() => document.getElementById('notip').focus()); await p.waitForTimeout(20); await p.hover('#b'); await p.waitForTimeout(900);
+  ok((await shown()) && (await text()).startsWith('Reset'), 'warm off: a hover tip started while the old one was closing still opens');
+  await p.mouse.move(5, 300); await p.waitForTimeout(60);
   // key labels
   ok((await p.evaluate(() => window.keyLabel('Ctrl+Shift+S', true))) === '⌘⇧S', 'Mac key label');
   ok((await p.evaluate(() => window.keyLabel('Mod+Z', false))) === 'Ctrl+Z', 'Windows key label');

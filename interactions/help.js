@@ -76,8 +76,11 @@ export function installTips({ root = document, delay = 400, warm = 500, doc = ro
     const d = (el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
     if (!d.includes(tip.id)) el.setAttribute('aria-describedby', [...d, tip.id].join(' '));
   }
-  function hide() {
-    clearTimeout(timer); cancelBlur(); pending = null;
+  // keepHover: the deferred blur below closes the old tip but leaves a hover tip that is waiting to open (with `warm: 0`
+  // it has a delay to sit out, and the blur's hide used to cancel it; QA, 2026-12-04).
+  function hide(keepHover = false) {
+    if (!keepHover) { clearTimeout(timer); pending = null; }
+    cancelBlur();
     if (target) lastHidden = Date.now();   // warm mode starts counting from here
     if (target) {
       const d = (target.getAttribute('aria-describedby') || '').split(' ').filter((x) => x && x !== tip.id);
@@ -133,7 +136,7 @@ export function installTips({ root = document, delay = 400, warm = 500, doc = ro
     cancelBlur();
     blurTimer = win.setTimeout(() => {
       if (target !== blurEl) return;   // defensive: should be unreachable, since any new show() cancels this timer first
-      if (!doc.activeElement || !doc.activeElement.matches(':focus-visible') || find(doc.activeElement) !== blurEl) hide();
+      if (!doc.activeElement || !doc.activeElement.matches(':focus-visible') || find(doc.activeElement) !== blurEl) hide(true);
     }, 150);
   });
   listen(root, 'pointerdown', (e) => {

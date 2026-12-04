@@ -3,8 +3,13 @@
 // every app uses, in place of INCEPTOR's .in-clr-grad and PROCESSOR's .ramp-bar. CSS: app/gradient.css (.vk-grad*).
 //
 //   const g = mountGradientStops(host, { get: () => stops, onBegin: (label) => …, onInput: (stops, picked) => …, onCommit: () => …,
-//                                        onSelect: (i) => …, onPick: (i, stopEl) => …, alpha: true, fixedEnds: false, selected: 0 });
+//                                        onSelect: (i) => …, onPick: (i, stopEl) => …, alpha: true, fixedEnds: false, selected: 0,
+//                                        barCss: (stops) => css | null, colourAt: (stops, pos) => ({ color, a }) | null });
 //   → { el, update(), select(i, { focus }), selected(), stop(), add(pos?), remove(i?), setPosition(pos), setStop(patch), reverse(), flush(), destroy() }
+//
+// AN APP'S OWN BLEND (v0.41.222; PROCESSOR's OKLCH): the module blends in sRGB. An app whose effect blends another way gives barCss(sorted
+// stops) → the bar's CSS image, and colourAt(sorted stops, pos) → the colour a stop added there takes; either returning nothing = the module's
+// own. Both are read at every repaint and add, so after switching the blend the app calls update().
 //
 // stops = [{ pos: 0..1, color: '#rrggbb', a?: 0..1 }] in any order; other fields are carried along. get() returns the app's current stops; every
 // change goes out through onInput as a NEW sorted array (and the index of the picked stop in it), inside onBegin … onCommit = one undo step.
@@ -115,7 +120,7 @@ export function mountGradientStops(host, o) {
     if (keep) { for (let i = 0; i < keepAt; i++) track.insertBefore(items[i], keep); let after = keep; for (let i = keepAt + 1; i < items.length; i++) { after.after(items[i]); after = items[i]; } }
     else for (const b of items) if (b !== anchor) track.append(b);
     st.forEach((s, i) => paint(items[i], s, i, n));
-    bar.style.setProperty('--vk-grad', gstCss(st, alpha));
+    bar.style.setProperty('--vk-grad', (o.barCss && o.barCss(st)) || gstCss(st, alpha));
   }
   function paint(b, s, i, n) {
     const kept = isEnd(i, n), pc = GST_round(s.pos * 100), c = GST_rgb(s.color);
@@ -132,8 +137,8 @@ export function mountGradientStops(host, o) {
   const focusSel = () => { const b = items[sel]; if (b) b.focus({ preventScroll: true }); };
 
   function addAt(pos, focus = true) {
-    const st = read(), p = GST_round(GST_clamp(pos, lo(), hi())), at = gstColourAt(st, p);
-    const s = { pos: p, color: at.color }; if (alpha) s.a = at.a;
+    const st = read(), p = GST_round(GST_clamp(pos, lo(), hi())), at = (o.colourAt && o.colourAt(st, p)) || gstColourAt(st, p);
+    const s = { pos: p, color: at.color }; if (alpha) s.a = at.a == null ? gstColourAt(st, p).a : at.a;
     const out = gstSort([...st, s]);
     once('Add stop', () => { sel = out.indexOf(s); emit(out); });
     render(); if (focus) focusSel(); tell();
