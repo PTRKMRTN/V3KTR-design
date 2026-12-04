@@ -2,6 +2,12 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.221 (2026-12-04)
+
+A tile as a drop target (INCEPTOR: an .svg dragged onto a character's tile). `app/thumbs.css`.
+- **`.vk-thumb.is-drop`:** a 2px dashed line just inside the tile, over picture and label, in the app colour (light on a selected tile); no tint. The app sets it on the one tile that would take the drop.
+- **File drops, written down:** a page that takes the file anywhere shows the cursor only; a frame drawn on a canvas gets the same dashed line.
+
 ## 0.41.220 (2026-12-04)
 
 A tooltip no longer stays up after focus has moved on (seen in PROCESSOR). `interactions/help.js`; no CSS change.

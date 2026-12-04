@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.220
+/* V3KTR design tokens · v0.41.221
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.220 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.221 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -1600,6 +1600,10 @@ button.vk-lnk:hover{background:color-mix(in srgb,var(--owner) var(--tint-ctrl),v
    inside outline would be painted under the positioned picture. So the tile's own ::after draws it. */
 .vk-tilegrid--char .vk-thumb:focus-visible{outline:none;}
 .vk-tilegrid--char .vk-thumb:focus-visible::after{display:block;opacity:1;mix-blend-mode:normal;background:none;border:var(--stroke) solid var(--accent);z-index:2;}
+/* A TILE THAT WOULD TAKE WHAT IS BEING DRAGGED (v0.41.221, INCEPTOR: an .svg dragged onto a character's tile): .is-drop draws the system's drop line (as a drop into a layer group), 2px dashed in the app colour, just inside the tile and above its picture and label. No tint: what the drop would replace stays visible. */
+.vk-thumb.is-drop::after,.vk-tilegrid--char .vk-thumb.is-drop:focus-visible::after{content:'';display:block;opacity:1;mix-blend-mode:normal;background:none;border:2px dashed var(--accent);z-index:3;}
+/* On a selected tile an app-colour line is lost in the filled label and the recoloured picture, so it turns light. */
+.vk-thumb.is-selected.is-drop::after,.vk-tilegrid--char .vk-thumb.is-selected.is-drop:focus-visible::after{border-color:var(--tx-0);}
 /* picture shape: 1:1 for a Mode or seed, 4:3 for a Library card, 16:9 for a video frame (KOMPOSITOR) */
 .vk-thumb--sq .vk-thumb__pic{aspect-ratio:1;}
 .vk-thumb--wide .vk-thumb__pic{aspect-ratio:4/3;}
