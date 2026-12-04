@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.219 (2026-12-04)
+
+A drawer in a side column wraps its chips (INCEPTOR's Looks). A rule only: no CSS change.
+- **Full names, wrapped under the title**, where they do not fit one row at the baseline: no sideways scroll, no 3 to 4 letters. A bar under the workspace is as before. The older v0.41.157 line ("never gets a scroll") that contradicted the drawer-bar rule is replaced by a pointer.
+
 ## 0.41.218 (2026-12-04)
 
 Icons in a library carry no printed name (Patrick on card `DS-library-names`: "No names on tiles"; design `REQ-DS-library-names-r2`). A rule only: no CSS change.
