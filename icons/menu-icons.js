@@ -175,7 +175,7 @@ export const MENU_ICONS = {
   // (end v0.41.215)
   // (v0.41.223) PROCESSOR's two painting rows and INCEPTOR's Change case rows. Pending Patrick.
   surface: '<path d="M3 11c2-4 4-4 6-1s4 3 6-1 4-3 6 0"/><path d="M3 11v8.500h18V9" opacity="0.6"/>',
-  emitter: '<rect x="3.500" y="12" width="8.500" height="8.500"/><circle cx="14" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="11.5" r="1.4" fill="currentColor" stroke="none" opacity="0.6"/><circle cx="13.5" cy="5" r="1.4" fill="currentColor" stroke="none" opacity="0.6"/><circle cx="19" cy="5.5" r="1.3" fill="currentColor" stroke="none" opacity="0.6"/>',
+  emitter: '<rect x="3.500" y="12" width="8.500" height="8.500"/><circle cx="14.500" cy="9.500" r="2.200" fill="currentColor" stroke="none"/><circle cx="19.500" cy="11.500" r="1.900" fill="currentColor" stroke="none"/><circle cx="13.500" cy="4.500" r="1.800" fill="currentColor" stroke="none" opacity="0.6"/><circle cx="19.500" cy="5" r="1.800" fill="currentColor" stroke="none" opacity="0.6"/>',
   caseUpper: '<path d="M2 18L6.250 6l4.250 12M3.600 13.800h5.300"/><path d="M13.500 18l4.250-12L22 18M15.100 13.800h5.300"/>',
   caseLower: '<circle cx="6.500" cy="14" r="4"/><path d="M10.500 10v8.500"/><circle cx="17" cy="14" r="4"/><path d="M21 10v8.500"/>',
   caseTitle: '<path d="M2.500 6h9.500M7.250 6v12"/><path d="M17 8v7.500c0 2 1.500 3 4 2.300M14.500 11h6"/>',

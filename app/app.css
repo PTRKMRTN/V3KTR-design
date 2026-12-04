@@ -447,6 +447,10 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 /* v0.41.207 (INCEPTOR audit): a disabled item never lights on hover (the generic hover above filled it with the accent while its text stayed grey) and keeps a keyboard cursor, a step lighter than the pop. It still keeps the pointer so its why-tip shows. */
 .vk-menu-item.is-disabled:hover,.vk-menu-item.is-disabled.is-hover{background:none;color:var(--tx-2);}
 .vk-menu-item.is-disabled:focus-visible{background:var(--bg-4);color:var(--tx-1);}
+/* a reference row (menu.js: read, not run; Livelink's this-app and not-open rows) never lights, and keeps a keyboard cursor like a disabled row */
+.vk-menu-item.is-static{cursor:default;}
+.vk-menu-item.is-static:hover,.vk-menu-item.is-static.is-hover{background:none;color:var(--tx-1);}
+.vk-menu-item.is-static:focus-visible{background:var(--bg-4);color:var(--tx-1);}
 .vk-menu-item:has(> .vk-menu-ic, > .vk-menu-check) .vk-menu-kbd{padding-left:18px;}
 
 /* ---------------------------------------------------------------- selects */

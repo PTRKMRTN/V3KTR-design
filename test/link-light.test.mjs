@@ -21,7 +21,7 @@ const PAGE = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
 ${bars.map(([app, state, peers], i) => `<div style="font:11px monospace;color:#8a8a8a;padding:10px 12px 4px">${app.toUpperCase()} · ${state}${peers.length ? ' · linked: ' + peers.join(', ') : ''}</div>
 <div data-app="${app}"><div class="vk-topbar"><div class="vk-menu">File</div><div class="vk-menu">Edit</div><div class="vk-link" id="l${i}"></div></div></div>`).join('')}
 <div data-app="inceptor" style="padding:10px 12px"><div class="vk-menu-pop" style="position:static;display:block;width:240px">
-${[['linked', 'processor', 'is-linked', ''], ['self', 'inceptor', 'is-self', ''], ['off', 'inceptor', 'is-self', ' is-disabled'], ['absent', 'kompositor', '', '']].map(([id, app, kind, row]) => `<div class="vk-menu-item${row}" id="m-${id}" tabindex="0"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark ${kind}" data-app="${app}" aria-hidden="true">${app[0].toUpperCase()}</span></span><span>${app.toUpperCase()}</span></div>`).join('')}
+${[['linked', 'processor', 'is-linked', ''], ['self', 'inceptor', 'is-self', ''], ['off', 'inceptor', 'is-self', ' is-disabled'], ['absent', 'kompositor', '', ''], ['ref', 'inceptor', 'is-self', ' is-static'], ['refoff', 'kompositor', '', ' is-static']].map(([id, app, kind, row]) => `<div class="vk-menu-item${row}" id="m-${id}" tabindex="0"><span class="vk-menu-ic vk-livelink-tile"><span class="vk-link__mark ${kind}" data-app="${app}" aria-hidden="true">${app[0].toUpperCase()}</span></span><span>${app.toUpperCase()}</span></div>`).join('')}
 </div></div>
 <script type="module">
 import { mountLinkLight } from '/interactions/link-light.js';
@@ -75,5 +75,12 @@ try {
   ok(on.self.ink === on.self.rowInk && on.self.ink !== rest.self.ink, "on a highlighted row this app's letter takes the row's ink (" + on.self.ink + ' on ' + on.self.rowBg + ')');
   ok(on.absent.ink === on.absent.rowInk, "so does a grey letter (" + on.absent.ink + ')');
   ok(on.off.ink === rest.off.ink, "a disabled row is not highlighted: the letter keeps its colour (" + on.off.ink + ')');
+  for (const id of ['ref', 'refoff']) {
+    await p.mouse.move(880, 5); await p.waitForTimeout(100); const r0 = await tileOf(id);
+    await p.hover(`#m-${id} .vk-link__mark`); await p.waitForTimeout(200); const r1 = await tileOf(id);
+    ok(r1.rowBg === 'rgba(0, 0, 0, 0)' && r1.ink === r0.ink, id + ': a reference row does not light under the pointer (' + r1.rowBg + ')');
+    await p.mouse.move(880, 5); await p.keyboard.press('Shift'); await p.focus('#m-' + id); await p.waitForTimeout(200); const r2 = await tileOf(id);
+    ok(await p.evaluate((id) => document.getElementById('m-' + id).matches(':focus-visible'), id) && r2.rowBg !== on.linked.rowBg && r2.rowBg !== 'rgba(0, 0, 0, 0)' && r2.ink === r0.ink, id + ': under the keyboard it has a cursor that is not the accent fill (' + r2.rowBg + ')');
+  }
   console.log(`link-light: ${n} checks passed`);
 } finally { await b.close(); srv.close(); }
