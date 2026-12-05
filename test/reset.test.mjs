@@ -50,7 +50,8 @@ try {
   ok(after.recent === '["a.kmp"]', `an unrelated key (not v3ktr-* and not an extra key) survives (${after.recent})`);
   ok(after.otherApp === 'on', `another app's v3ktr-* key survives (${after.otherApp})`);
   // reload:false (just used above) must not have reloaded; prove the default (reload:true) does
-  const navigated = p.waitForEvent('framenavigated', { timeout: 3000 }).then(() => true).catch(() => false);
+  // 20s: a fresh Edge now and then takes over 5s to commit a reload
+  const navigated = p.waitForEvent('framenavigated', { timeout: 20000 }).then(() => true).catch(() => false);
   await p.evaluate(() => { localStorage.setItem('v3ktr-dimensor-helper-text', 'on'); window.resetInterface('dimensor'); });
   ok(await navigated, 'reload:true (the default) reloads the page');
   console.log(`reset: ${n} checks passed`);
