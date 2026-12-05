@@ -4,7 +4,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
 ## 0.41.224 (2026-12-05)
 
-- **A warning on a closed stack row** (`.vk-layer__warn`, `app/app.css`; INCEPTOR): a row whose open settings would show a warning note carries the caution mark while closed, with the note's line as its tip. Clicking it opens the row.
+- **A warning on a closed stack row** (`.vk-layer__warn`, `app/app.css`; INCEPTOR): a row whose open settings would show a warning note carries the caution mark while closed, with the note's line as its tip. Clicking it opens the row. The name gives way to it, the row keeps its height, and under the pointer it behaves like any row control.
 
 ## 0.41.223 (2026-12-05)
 
