@@ -15,7 +15,7 @@ const { chromium } = (() => {
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const css = readFileSync(ROOT + 'tokens.css', 'utf8') + readFileSync(ROOT + 'themes/themes.css', 'utf8') + readFileSync(ROOT + 'dist/app.css', 'utf8');
 const row = (id, name, extra) => `<div class="vk-layer" style="width:240px;gap:6px"><span class="vk-layer__name" id="${id}-n">${name}</span><button type="button" class="vk-layer__warn" id="${id}" data-tip="Warning" data-tip-desc="Moves letters out of their cells." aria-label="Warning: Moves letters out of their cells." ${extra}><svg viewBox="0 0 93 277" fill="currentColor" aria-hidden="true"><path d="M0 162.5V0h92.5v162.5zM92.5 184.4V277H0v-92.6z"/></svg></button><span class="vk-tag">Object</span></div>`;
-const html = (sheet) => `<style>${sheet}</style><body data-app="inceptor" style="margin:0;padding:12px;background:var(--bg-1)">${row('a', 'Depth sheets', '')}${row('b', 'A very long effect name that cannot possibly fit on one line of this row', '')}${row('c', 'Repeat', 'hidden')}${probes}</body>`;
+const html = (sheet) => `<style>${sheet}</style><body data-app="inceptor" style="margin:0;padding:12px;background:var(--bg-1)">${row('a', 'Depth sheets', '')}${row('b', 'A very long effect name that cannot possibly fit on one line of this row', '')}${row('c', 'Repeat', 'hidden')}${row('d', 'Fog<small>A second line far too long to fit beside the mark on this row</small>', '')}${probes}</body>`;
 const probes = '<i id="rest" style="background:var(--bg-2)"></i><i id="tint" style="background:color-mix(in srgb,var(--accent) var(--tint-hover),var(--bg-2))"></i><i id="solid" style="background:var(--accent);color:var(--on-accent)"></i>';
 const b = await chromium.launch({ channel: 'msedge' });
 async function run(sheet, shot) {
@@ -31,6 +31,8 @@ async function run(sheet, shot) {
   const tall = await p.evaluate(() => ['a-n', 'b-n'].map((id) => document.getElementById(id).getBoundingClientRect().height));
   need(tall[0] === tall[1], 'a long name stays on one line (' + tall + ')');
   need(hid.display === 'none', 'hidden (the row is open) hides it');
+  const sub = await p.evaluate(() => { const e = document.querySelector('#d-n small'), c = getComputedStyle(e); return [e.scrollWidth > e.clientWidth, c.overflowX, c.textOverflow]; });
+  need(sub.join() === 'true,hidden,ellipsis', 'a long second line is cut with an ellipsis too (' + sub + ')');
   const rows = await p.evaluate(() => { const w = document.getElementById('a'), r = w.parentElement, on = r.getBoundingClientRect().height; w.hidden = true; const off = r.getBoundingClientRect().height; w.hidden = false; return [on, off]; });
   need(rows[0] === rows[1], 'the row is no taller with the mark (' + rows + ')');
   const probe = await p.evaluate(() => { const c = (id) => getComputedStyle(document.getElementById(id)); return { rest: c('rest').backgroundColor, tint: c('tint').backgroundColor, solid: c('solid').backgroundColor, ink: c('solid').color }; });
@@ -49,6 +51,7 @@ try {
   const real = await run(css, process.argv[2]); assert.deepEqual(real.bad, []);
   const breaks = [['no mark rule', '.vk-layer__warn{margin-block:-4px;flex:none;', '.vk-layer__gone{flex:none;'],
     ['the row grows', '.vk-layer__warn{margin-block:-4px;', '.vk-layer__warn{'],
+    ['the second line cut bare', '.vk-layer:has(.vk-layer__warn) .vk-layer__name small{', '.vk-layer__gone .vk-layer__name small{'],
     ['the name wraps', '.vk-layer:has(.vk-layer__warn) .vk-layer__name{', '.vk-layer__gone .vk-layer__name{'],
     ['the row keeps its tint under the mark', '.vk-layer:has(.vk-layer__warn:hover):not(.is-active){background:var(--bg-2);}', ''],
     ['no solid hover on a selected row', '.vk-layer.is-active .vk-layer__warn:hover{background:var(--accent);color:var(--on-accent);}', ''], ['not yellow', 'color:var(--status-caution);cursor:pointer;}', 'color:var(--tx-1);cursor:pointer;}'],

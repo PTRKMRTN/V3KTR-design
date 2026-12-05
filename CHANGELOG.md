@@ -5,6 +5,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 ## 0.41.225 (2026-12-05)
 
 - **A disabled scrub in a locked row dims once** (`app/app.css`; INCEPTOR): inside `.is-locked` it reads the locked 60%, not 60% of 38%. An app can drop its local override.
+- **A name's second line on a warned row** (`.vk-layer__name small`, `app/app.css`; QA): cut with "…" like the first.
 
 ## 0.41.224 (2026-12-05)
 
