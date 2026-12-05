@@ -4,6 +4,17 @@ export default {
   blurb: 'What sits inside a modal dialog.',
   entries: [
     {
+      name: 'Keyboard shortcuts sheet',
+      since: '0.41.226',
+      rule: 'AGENTS.md "Keyboard shortcuts sheet"; interactions/keys-sheet.js',
+      classes: ['vk-modal--keys', 'vk-keys', 'vk-keys__head', 'vk-keys__search', 'vk-keys__grid', 'vk-keys__group', 'vk-keys__list', 'vk-keys__row', 'vk-keys__or', 'vk-keys__note', 'vk-keys__text', 'vk-keys__none', 'vk-keys__foot'],
+      note: 'Help > Shortcuts in every app: one search, grouped rows with the keys first. keysSheet() builds it from the app\'s own action table. Demo narrowed to the catalogue column.',
+      html: `<div class="vk-modal vk-modal--keys" style="width:600px;max-width:100%;animation:none;margin:0"><div class="vk-modal__title">Shortcuts</div><div class="vk-modal__body" style="max-height:none"><div class="vk-keys" style="--vks-k:150px;--vks-w:250px"><div class="vk-keys__head"><input class="vk-input vk-keys__search" type="search" placeholder="Search shortcuts" aria-label="Search shortcuts"></div><p class="vk-hint vk-keys__none" hidden>No shortcut matches. Try a verb (group, zoom) or a key (Shift, V).</p><div class="vk-keys__grid">
+  <section class="vk-keys__group"><h3 class="vk-sec-head">Edit</h3><dl class="vk-keys__list"><div class="vk-keys__row"><dt><kbd class="vk-kbd">Ctrl+Z</kbd></dt><dd><span class="vk-keys__text">Undo</span></dd></div><div class="vk-keys__row"><dt><kbd class="vk-kbd">Ctrl+Shift+Z</kbd><span class="vk-keys__or">or</span><kbd class="vk-kbd">Ctrl+Y</kbd></dt><dd><span class="vk-keys__text">Redo</span></dd></div><div class="vk-keys__row"><dt><kbd class="vk-kbd">Ctrl+V</kbd></dt><dd><span class="vk-keys__text">Paste</span></dd></div></dl></section>
+  <section class="vk-keys__group"><h3 class="vk-sec-head">View</h3><dl class="vk-keys__list"><div class="vk-keys__row"><dt><kbd class="vk-kbd">F</kbd></dt><dd><span class="vk-keys__text">Fit to window<small class="vk-keys__note">canvas</small></span></dd></div><div class="vk-keys__row"><dt><kbd class="vk-kbd">Ctrl+R</kbd></dt><dd><span class="vk-keys__text">Rulers</span></dd></div></dl></section>
+</div><p class="vk-hint vk-keys__foot">Typing in a field never triggers a shortcut.</p></div></div></div>`,
+    },
+    {
       name: 'Livelink: the Connected rows',
       since: '0.41.223',
       rule: 'AGENTS.md "Livelink"',

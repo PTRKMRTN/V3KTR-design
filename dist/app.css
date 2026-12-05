@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.225
+/* V3KTR design tokens · v0.41.226
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.225 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.226 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -716,6 +716,28 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-modal--wide{width:560px;max-width:min(560px,90vw);}
 /* from .ui-card.danger */
 .vk-modal--danger{border-color:transparent;}
+/* Keyboard shortcuts sheet (v0.41.226; interactions/keys-sheet.js builds it): Help > Shortcuts in every app. One search, groups in
+   as many columns as fit, one key column across the groups, labels on one line. The dialog is 960px, the body scrolls. It hangs
+   from a fixed top edge, not the middle, so the search stays under the pointer while the list shrinks, and the search stays put as the list scrolls. */
+.vk-modal.vk-modal--keys{width:960px;max-width:min(960px,94vw);align-self:flex-start;--vks-top:max(var(--pad),8vh);margin-top:var(--vks-top);
+  max-height:calc(100vh - var(--vks-top) - var(--pad));max-height:calc(100dvh - var(--vks-top) - var(--pad));}
+.vk-modal--keys > .vk-modal__body{padding:0 18px 18px;}
+.vk-keys__head{position:sticky;top:0;z-index:1;background:var(--bg-2);padding:12px 0 18px;}
+.vk-keys__search{display:block;width:100%;box-sizing:border-box;}
+.vk-keys__grid{columns:3 var(--vks-w,260px);column-gap:33px;}
+.vk-keys__group{break-inside:avoid;margin:0 0 var(--pad);}
+.vk-keys__group .vk-sec-head{margin:0 0 8px;}
+.vk-keys__list{margin:0;display:grid;grid-template-columns:var(--vks-k,max-content) minmax(0,1fr);column-gap:12px;align-items:baseline;}
+.vk-keys__row{display:contents;}
+.vk-keys__group[hidden],.vk-keys__row[hidden],.vk-keys__none[hidden]{display:none;}
+.vk-keys__row dt,.vk-keys__row dd{padding:3px 0;}
+.vk-keys__row dt{display:flex;align-items:center;white-space:nowrap;}
+.vk-keys__row dt .vk-kbd{margin:0;}
+.vk-keys__row dd{margin:0;min-width:0;font-size:12px;line-height:1.4;color:var(--tx-1);}
+.vk-keys__or{font-size:10px;color:var(--tx-1);margin:0 5px;}
+.vk-keys__note{font-size:10px;color:var(--tx-2-hi);margin-left:6px;}
+.vk-keys__foot{margin:11px 0 0;}
+.vk-keys.is-measuring .vk-keys__text{display:inline-block;white-space:nowrap;}
 /* from @keyframes uiPop */
 @keyframes vk-ui-pop{from{opacity:0;transform:translateY(6px) scale(0.985);}to{opacity:1;transform:none;}}
 /* from .ui-title */

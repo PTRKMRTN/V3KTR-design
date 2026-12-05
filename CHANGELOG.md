@@ -2,6 +2,10 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.226 (2026-12-05)
+
+- **A shared keyboard shortcuts sheet** (`interactions/keys-sheet.js`, `.vk-keys`, `.vk-modal--keys`; INCEPTOR audit item 20): one search, grouped rows, one key column, in a 960px dialog. Each app had built its own.
+
 ## 0.41.225 (2026-12-05)
 
 - **A disabled scrub in a locked row dims once** (`app/app.css`; INCEPTOR): inside `.is-locked` it reads the locked 60%, not 60% of 38%. An app can drop its local override.
