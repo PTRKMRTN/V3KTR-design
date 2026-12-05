@@ -1,8 +1,8 @@
 <title>V3KTR Design</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* ===== core: tokens.css v0.41.224 ===== */
-/* V3KTR design tokens · v0.41.224
+/* ===== core: tokens.css v0.41.225 ===== */
+/* V3KTR design tokens · v0.41.225
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -99,7 +99,7 @@
 }
 
 /* ===== app layer ===== */
-/* V3KTR app layer · v0.41.224 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.225 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -432,6 +432,8 @@
    brightening; it keeps the pointer for the tip that says why. */
 .vk-scrub[aria-disabled="true"]{opacity:.38;cursor:default;}
 .vk-scrub[aria-disabled="true"] .vk-scrub__fill{filter:none;}
+/* inside a locked row or section it dims once, the locked 60% (v0.41.225, INCEPTOR: .6 x .38 read as 23%), like a disabled seg option */
+.is-locked .vk-scrub[aria-disabled="true"]{opacity:1;}
 
 /* ---------------------------------------------------------------- headings */
 
@@ -3672,7 +3674,7 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
 .sp-demo{padding:16px;background:var(--bg-0)}
 </style>
 <div class="shell">
-  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.224</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
+  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.225</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
   <p class="intro">Every token and component, rendered from the repo's own CSS. Built by <code>scripts/build-specimen.mjs</code>; if an app looks different from this page, the app has drifted.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-core" data-t="core" aria-selected="true">Core</button>

@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.224
+/* V3KTR design tokens · v0.41.225
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.224 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.225 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -489,6 +489,8 @@
    brightening; it keeps the pointer for the tip that says why. */
 .vk-scrub[aria-disabled="true"]{opacity:.38;cursor:default;}
 .vk-scrub[aria-disabled="true"] .vk-scrub__fill{filter:none;}
+/* inside a locked row or section it dims once, the locked 60% (v0.41.225, INCEPTOR: .6 x .38 read as 23%), like a disabled seg option */
+.is-locked .vk-scrub[aria-disabled="true"]{opacity:1;}
 
 /* ---------------------------------------------------------------- headings */
 

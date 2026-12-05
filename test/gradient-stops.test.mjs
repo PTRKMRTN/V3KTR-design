@@ -41,6 +41,7 @@ const page = (css) => `<!doctype html><meta charset=utf-8><style>${css}</style><
  <div class="vk-scrub" id="live" style="--fill:40%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Angle</span></div>
  <div class="vk-scrub" id="dis" aria-disabled="true" data-tip="Position" style="--fill:40%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Position</span></div>
  <div class="vk-row vk-row--ctl vk-grad__colour" id="crow"><span class="vk-row__label">Stop colour</span><button type="button" class="vk-swatch"><i style="background:#b46bff"></i></button><span class="vk-grad__hex">#B46BFF</span><button type="button" class="vk-btn">Reverse</button></div></div>
+<div style="position:absolute;left:400px;top:360px;width:270px"><div class="vk-row is-locked"><div class="vk-scrub" id="ldir" aria-disabled="true"><span class="vk-scrub__label">Position</span></div></div><div class="is-locked"><div style="opacity:.6"><div class="vk-scrub" id="lin" aria-disabled="true"><span class="vk-scrub__label">Position</span></div></div></div></div>
 <button id="away" style="position:absolute;left:40px;top:400px">away</button>`;
 
 async function measure(css, src) {
@@ -201,7 +202,10 @@ async function measure(css, src) {
     await p.hover('#live'); const on = await look('#live'); await p.hover('#dis'); const off = await look('#dis');
     need(on.o === '1' && on.filter !== 'none', 'a live scrub brightens under the pointer (' + JSON.stringify(on) + ')');
     need(off.o === '0.38' && off.cursor === 'default' && off.ev !== 'none', 'a disabled scrub is .38 with a plain pointer that still reaches its tip (' + JSON.stringify(off) + ')');
-    need(off.filter === 'none', 'a disabled scrub does not brighten under the pointer (' + off.filter + ')'); }
+    need(off.filter === 'none', 'a disabled scrub does not brighten under the pointer (' + off.filter + ')');
+    // in a locked row (a direct child) and inside a dimmed wrapper of a locked block: what shows is 60%, once
+    const seen = await ev(() => ['ldir', 'lin'].map((id) => { let v = 1; for (let e = document.getElementById(id); e; e = e.parentElement) v *= Number(getComputedStyle(e).opacity); return Math.round(v * 1000) / 1000; }));
+    need(seen[0] === 0.6 && seen[1] === 0.6, 'a disabled scrub in a locked row or block reads 60% once (' + seen + ')'); }
 
   // ---- an app's own blend (v0.41.222) ----
   { const r = await ev((F) => { let on = true;
@@ -242,6 +246,7 @@ const MUTANTS = [
   ['update() acted on while reporting', (c, j) => [c, sub(j, 'if (drag || calling) return;', 'if (drag) return;')], /calls update[(][)] while the editor reports/],
   ['fixed ends that give way', (c, j) => [c, sub(j, 'const lo = () => (fixed ? 0.01 : 0)', 'const lo = () => 0')], /cannot take a fixed end/],
   ['a disabled scrub that looks live', (c, j) => [sub(c, '.vk-scrub[aria-disabled="true"]{opacity:.38;cursor:default;}', ''), j], /disabled scrub is [.]38/],
+  ['a locked disabled scrub dimmed twice', (c, j) => [sub(c, '.is-locked .vk-scrub[aria-disabled="true"]{opacity:1;}', ''), j], /reads 60% once/],
   ['a disabled scrub that brightens', (c, j) => [sub(c, '.vk-scrub[aria-disabled="true"] .vk-scrub__fill{filter:none;}', ''), j], /does not brighten/],
   ["the app's bar blend ignored", (c, j) => [c, sub(j, '(o.barCss && o.barCss(st)) || gstCss(st, alpha)', 'gstCss(st, alpha)')], /bar shows the app's blend/],
   ["the app's colour ignored", (c, j) => [c, sub(j, '(o.colourAt && o.colourAt(st, p)) || gstColourAt(st, p)', 'gstColourAt(st, p)')], /takes the app's colour/],
