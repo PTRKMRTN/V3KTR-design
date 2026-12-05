@@ -396,6 +396,8 @@
 .vk-pick[aria-checked="true"]{background:color-mix(in srgb,var(--accent) var(--tint-sel),var(--bg-2));}   /* over --bg-2 in a dialog too: white on it is 4.86:1 at worst */
 .vk-pick[aria-checked="true"] .vk-pick__note{color:var(--tx-0);}
 .vk-pick:disabled,.vk-pick[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}
+.vk-pick[aria-disabled="true"]:focus-visible{opacity:1;}   /* the arrows reach it: its ring stays at full strength, only its words stay dimmed */
+.vk-pick[aria-disabled="true"]:focus-visible>*{opacity:.38;}
 .vk-pick:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 
 /* ---------------------------------------------------------------- rows, switch, scrub slider */

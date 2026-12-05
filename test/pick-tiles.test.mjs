@@ -1,6 +1,6 @@
 // node test/pick-tiles.test.mjs [shot.png]: the choice tiles (v0.41.227, `.vk-picks` / `.vk-pick`), measured in a real browser (Edge) from
 // dist/app.css with the repo's own fonts, on the specimen entry's own markup: columns, equal heights, names inside their tiles, the picked,
-// hover, disabled, focus and in-a-dialog looks, and the contrast of the words on each ground. Mutants: each rule removed or weakened in the
+// hover, disabled, focus and in-a-dialog looks (the unavailable tile's focus ring from painted pixels), and the contrast of the words on each ground. Mutants: each rule removed or weakened in the
 // CSS text must make a check fail for its reason ("mutation changed nothing" is thrown, so a stale anchor cannot pass).
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -81,6 +81,24 @@ async function measure(c, shot) {
     await p.keyboard.press('Tab'); await p.waitForTimeout(40);
     const f = await p.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return { picked: e.getAttribute('aria-checked'), style: s.outlineStyle, w: parseFloat(s.outlineWidth), off: parseFloat(s.outlineOffset) }; });
     ok(f.picked === 'true' && f.style === 'solid' && f.w >= 2 && f.off === -2, `${app}: Tab lands on the picked tile with a ring inside it (${JSON.stringify(f)})`);
+    // the arrows also reach the unavailable tile: its ring must be as plain as any other (painted pixels: the ring, the tile just inside it, the ground just outside)
+    for (const where of ['#panel', '#dlg']) {
+      const sel = `${where} .vk-pick:nth-child(9)`;
+      await p.locator(sel).focus(); await p.waitForTimeout(40);
+      const box = await p.locator(sel).boundingBox();
+      const png = await p.screenshot({ clip: { x: box.x - 3, y: box.y - 3, width: box.width + 6, height: box.height + 6 } });
+      const r = await p.evaluate(async ({ src, s }) => {
+        const img = new Image(); img.src = src; await img.decode(); const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+        const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const y = Math.round(img.height / 2);
+        const lum = (x) => { const [a, b, c] = [...g.getImageData(x, y, 1, 1).data].slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * a + 0.7152 * b + 0.0722 * c; };
+        const vs = (a, b) => Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
+        const ring = lum(8), t = document.querySelector(s);
+        return { inside: vs(ring, lum(16)), outside: vs(ring, lum(2)), seen: t.matches(':focus-visible'), words: [...t.children].map((c) => getComputedStyle(c).opacity).join() };
+      }, { src: 'data:image/png;base64,' + png.toString('base64'), s: sel });
+      ok(r.seen && r.inside >= 3 && r.outside >= 3, `${app} ${where}: the ring on an unavailable tile is plain to see (${JSON.stringify(r)})`);
+      ok(r.words === '0.38,0.38', `${app} ${where}: its words stay dimmed under the ring (${r.words})`);
+      await p.evaluate(() => document.activeElement.blur());
+    }
     if (shot && app === 'inceptor') { await p.evaluate(() => document.activeElement.blur()); await p.screenshot({ path: shot }); }
     // 313px is four tiles at exactly 76px, the narrowest a tile can be
     await p.evaluate(() => { document.getElementById('panel').style.width = '313px'; });
@@ -112,6 +130,8 @@ const MUTANTS = [
   ['no hover', mut('.vk-pick:where(:not(:disabled,[aria-disabled="true"],[aria-checked="true"])):hover{', '.vk-pick-none:hover{'), /lights under the pointer/],
   ['a disabled tile that lights', mut('.vk-pick:where(:not(:disabled,[aria-disabled="true"],[aria-checked="true"])):hover', '.vk-pick:where(:not([aria-checked="true"])):hover'), /does not light up/],
   ['disabled not dimmed', mut('.vk-pick:disabled,.vk-pick[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}', ''), /disabled tile is dimmed/],
+  ['an unavailable tile that dims its own ring', mut('.vk-pick[aria-disabled="true"]:focus-visible{opacity:1;}', ''), /ring on an unavailable tile/],
+  ['words at full strength on a focused unavailable tile', mut('.vk-pick[aria-disabled="true"]:focus-visible>*{opacity:.38;}', ''), /words stay dimmed/],
   ['the ring outside the tile', mut('.vk-pick:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}', ''), /ring inside it/],
 ];
 for (const [name, c, why] of MUTANTS) {
