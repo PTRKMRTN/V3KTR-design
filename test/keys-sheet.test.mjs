@@ -1,6 +1,7 @@
 // node test/keys-sheet.test.mjs [shot.png]: the shared keyboard shortcuts sheet (v0.41.226): interactions/keys-sheet.js with dist/app.css in a
 // real browser (Edge) at 1920 x 1080: the dialog's width, the columns, one key column across the groups, nothing wrapping, the search (rows,
-// groups, the empty line), align() after a search, and a narrow window. Mutants: each rule or line broken must make a check fail for its reason.
+// groups, the empty line), align() after a search, Close on a short window, a very long label and key set, and a narrow window. Mutants: each
+// rule or line broken must make a check fail for its reason.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,9 +27,14 @@ const GROUPS = [
   { title: 'View', rows: [{ keys: ['F'], label: 'Fit to window', note: 'canvas' }, ...many('View', 8)] },
 ];
 
+// one label of about 90 characters and one long key set: both wrap, and the sheet keeps two columns (QA r1: PROCESSOR's and KOMPOSITOR's lists)
+const LONG = 'Add a music marker at the playhead, tap it in while the music plays, then drag it into place';
+const LONG_KEYS = '1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9';
+const LONG_GROUPS = GROUPS.map((g) => g.title === 'Edit' ? { ...g, rows: [...g.rows, { keys: ['M'], label: LONG, id: 'long' }, { keys: [LONG_KEYS], label: 'Pick a layer', id: 'longkeys' }] } : g);
+
 const b = await chromium.launch({ channel: 'msedge' });
 const html = (css) => `<!doctype html><meta charset=utf-8><style>${css}</style><body data-app="inceptor" style="margin:0">
-<div class="vk-scrim is-on"><div class="vk-modal vk-modal--keys" style="animation:none"><div class="vk-modal__title">Shortcuts</div><div class="vk-modal__body vk-scrollbar" id="body"></div></div></div>`;
+<div class="vk-scrim is-on"><div class="vk-modal vk-modal--keys" style="animation:none"><div class="vk-modal__title">Shortcuts</div><div class="vk-modal__body vk-scrollbar" id="body"></div><div class="vk-modal__actions"><button class="vk-btn" id="close">Close</button></div></div></div>`;
 
 async function measure(css, src, shot) {
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); const bad = [];
@@ -71,6 +77,9 @@ async function measure(css, src, shot) {
   const hit = await p.evaluate(() => { const s = document.querySelector('.vk-keys__search').getBoundingClientRect(), h = document.querySelector('.vk-keys__head').getBoundingClientRect();
     return [[s.left + 40, s.top + 8], [h.left + 40, h.bottom - 6]].map(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.vk-keys__head')); });
   need(moved > 100 && s1[0] === s0[0] && s0[1] <= 500 && hit.every(Boolean), 'the search stays put and clear as the list scrolls (' + [moved, s0, s1, hit] + ')');
+  const shut = await p.evaluate(() => { const c = document.getElementById('close'), r = c.getBoundingClientRect(), gap = r.top - document.getElementById('body').getBoundingClientRect().bottom;
+    return { bottom: Math.round(r.bottom), takes: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === c, gap: Math.round(gap) }; });
+  need(shut.takes && shut.bottom <= 500 && shut.gap >= 12, 'Close stays in view and clickable, clear of the rows, on a short window (' + JSON.stringify(shut) + ')');
   await p.evaluate(() => { document.getElementById('body').scrollTop = 0; }); await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(60);
   const type = async (t) => { await p.fill('.vk-keys__search', t); return read(); };
   const g = await type('group');
@@ -92,12 +101,31 @@ async function measure(css, src, shot) {
   await p.setViewportSize({ width: 520, height: 700 }); await p.waitForTimeout(80); const narrow = await read();
   need(new Set(narrow.groups.map((x) => x.left)).size === 1 && narrow.overflow <= 0, 'a narrow window: one column, nothing sideways (' + [narrow.groups.map((x) => x.left), narrow.overflow] + ')');
   await p.close();
+  const q = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  await q.setContent(html(css));
+  await q.evaluate(async ([s, groups]) => {
+    const m = await import('data:text/javascript;base64,' + s);
+    const k = m.keysSheet(groups); document.getElementById('body').append(k.el); await document.fonts.ready; k.align();
+  }, [Buffer.from(src).toString('base64'), LONG_GROUPS]);
+  const long = await q.evaluate(() => {
+    const body = document.getElementById('body'), row = (id) => body.querySelector('[data-id="' + id + '"]'), h = (e) => Math.round(e.getBoundingClientRect().height);
+    const dts = [...body.querySelectorAll('.vk-keys__row > dt')];
+    return { cols: new Set([...body.querySelectorAll('.vk-keys__group')].map((g) => Math.round(g.getBoundingClientRect().left))).size,
+      label: h(row('long').lastElementChild), plain: h(row('redo').lastElementChild), keys: h(row('longkeys').firstElementChild),
+      keyCol: Math.max(...dts.map((d) => Math.round(d.getBoundingClientRect().width))), keyOver: dts.some((d) => d.scrollWidth > d.clientWidth + 1),
+      overflow: body.scrollWidth - body.clientWidth };
+  });
+  need(long.cols >= 2, 'one long line keeps two columns (' + JSON.stringify(long) + ')');
+  need(long.label > long.plain, 'the long label takes a second line (' + JSON.stringify(long) + ')');
+  need(long.keyCol <= 171 && !long.keyOver && long.keys > long.plain, 'a long key set wraps inside a key column of 170px at most (' + JSON.stringify(long) + ')');
+  need(long.overflow <= 0, 'a long line runs nothing sideways (' + long.overflow + ')');
+  await q.close();
   return bad;
 }
 
 const bad = await measure(CSS, SRC, process.argv[2]);
 ok(bad.length === 0, bad.join('\n'));
-n += 17;
+n += 22;
 const sub = (s, from, to) => { assert.ok(s.includes(from), 'mutation changed nothing: ' + from); return s.replace(from, to); };
 const MUTANTS = [
   ['the default dialog width', (c, j) => [sub(c, 'width:960px;max-width:min(960px,94vw);', ''), j], /960px wide/],
@@ -111,6 +139,11 @@ const MUTANTS = [
   ['empty groups left standing', (c, j) => [c, sub(j, 's.sec.hidden = n === 0;', '')], /drops the other groups/],
   ['one word is enough', (c, j) => [c, sub(j, 'words.every(', 'words.some(')], /every word is matched/],
   ['find words ignored', (c, j) => [c, sub(j, "r.keys.join(' '), r.find,", "r.keys.join(' '),")], /find words are searched/],
+  ['one long label takes the second column', (c, j) => [c, sub(j, 'Math.min(key + 1 + 12 + label + 1, Math.max(half, 260))', '(key + 1 + 12 + label + 1)')], /one long line keeps two columns/],
+  ['a key column as wide as its longest set', (c, j) => [c, sub(j, 'key = Math.min(key, VKS_KEY_MAX);', '')], /key column of 170px at most/],
+  ['a long key set that cannot wrap', (c, j) => [sub(c, '.vk-keys__row dt .vk-kbd{margin:0;white-space:normal;}', '.vk-keys__row dt .vk-kbd{margin:0;white-space:nowrap;}'), j], /wraps inside a key column/],
+  ['Close scrolled out of the window', (c, j) => [sub(c, '.vk-modal:has(> .vk-modal__body) > *{flex:none;}', '.vk-modal:has(> .vk-modal__body) > *{flex:none;}.vk-modal--keys > .vk-modal__actions{position:relative;top:200px;}'), j], /Close stays in view/],
+  ['rows running into Close', (c, j) => [sub(c, '.vk-modal--keys > .vk-modal__actions{padding-top:12px;}', ''), j], /clear of the rows/],
   ['align that keeps the search hidden', (c, j) => [c, sub(j, "    for (const s of sections) { s.sec.hidden = false; for (const r of s.rows) r.row.hidden = false; }\n", '')], /align[(][)] during a search/],
 ];
 for (const [name, mutate, why] of MUTANTS) {

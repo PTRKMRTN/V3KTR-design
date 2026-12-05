@@ -559,11 +559,12 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 /* from .ui-card.danger */
 .vk-modal--danger{border-color:transparent;}
 /* Keyboard shortcuts sheet (v0.41.226; interactions/keys-sheet.js builds it): Help > Shortcuts in every app. One search, groups in
-   as many columns as fit, one key column across the groups, labels on one line. The dialog is 960px, the body scrolls. It hangs
+   as many columns as fit, one key column across the groups (170px at most), labels on one line unless one long line would cost the second column. The dialog is 960px, the body scrolls. It hangs
    from a fixed top edge, not the middle, so the search stays under the pointer while the list shrinks, and the search stays put as the list scrolls. */
 .vk-modal.vk-modal--keys{width:960px;max-width:min(960px,94vw);align-self:flex-start;--vks-top:max(var(--pad),8vh);margin-top:var(--vks-top);
   max-height:calc(100vh - var(--vks-top) - var(--pad));max-height:calc(100dvh - var(--vks-top) - var(--pad));}
-.vk-modal--keys > .vk-modal__body{padding:0 18px 18px;}
+.vk-modal--keys > .vk-modal__body{padding:0 18px;}
+.vk-modal--keys > .vk-modal__actions{padding-top:12px;}   /* the rows scroll away above Close, not into it */
 .vk-keys__head{position:sticky;top:0;z-index:1;background:var(--bg-2);padding:12px 0 18px;}
 .vk-keys__search{display:block;width:100%;box-sizing:border-box;}
 .vk-keys__grid{columns:3 var(--vks-w,260px);column-gap:33px;}
@@ -573,8 +574,8 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-keys__row{display:contents;}
 .vk-keys__group[hidden],.vk-keys__row[hidden],.vk-keys__none[hidden]{display:none;}
 .vk-keys__row dt,.vk-keys__row dd{padding:3px 0;}
-.vk-keys__row dt{display:flex;align-items:center;white-space:nowrap;}
-.vk-keys__row dt .vk-kbd{margin:0;}
+.vk-keys__row dt{display:flex;flex-wrap:wrap;row-gap:3px;align-items:center;}
+.vk-keys__row dt .vk-kbd{margin:0;white-space:normal;}
 .vk-keys__row dd{margin:0;min-width:0;font-size:12px;line-height:1.4;color:var(--tx-1);}
 .vk-keys__or{font-size:10px;color:var(--tx-1);margin:0 5px;}
 .vk-keys__note{font-size:10px;color:var(--tx-2-hi);margin-left:6px;}
