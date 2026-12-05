@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.227 (2026-12-05)
+
+- **Choice tiles** (`.vk-picks`, `.vk-pick`, `app/app.css`; INCEPTOR audit item 18): a radio group of tiles, a name over a few words, for choices like export formats.
+- **Tests:** `reset.test` waits 20s for the reload (a fresh Edge now and then takes over 5s).
+
 ## 0.41.226 (2026-12-05)
 
 - **A shared keyboard shortcuts sheet** (`interactions/keys-sheet.js`, `.vk-keys`, `.vk-modal--keys`; INCEPTOR audit item 20): one search, grouped rows, one key column, in a 960px dialog with a Close button under the list. One long line never costs the second column. Each app had built its own.

@@ -39,6 +39,14 @@ export default {
   <div class="vk-layer" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 6px"><span class="vk-layer__name" style="flex:1">Repeat</span><span class="vk-tag">Object</span></div></div>`,
     },
     {
+      name: 'Choice tiles',
+      since: '0.41.227',
+      rule: 'AGENTS.md "Choice tiles"',
+      classes: ['vk-picks', 'vk-pick', 'vk-pick__name', 'vk-pick__note'],
+      note: 'One of several choices, each told apart by a few words: a radio group of tiles, as many a line as fit. The picked one wears the selected look; one that cannot be picked is dimmed and says why.',
+      html: `<div style="width:236px"><div class="vk-picks" role="radiogroup" aria-label="Format"><button type="button" class="vk-pick" role="radio" aria-checked="true" tabindex="0"><b class="vk-pick__name">SVG</b><small class="vk-pick__note">Static, clean or plotter</small></button><button type="button" class="vk-pick" role="radio" aria-checked="false" tabindex="-1"><b class="vk-pick__name">PNG</b><small class="vk-pick__note">1–8×, transparent</small></button><button type="button" class="vk-pick" role="radio" aria-checked="false" tabindex="-1"><b class="vk-pick__name">Lottie</b><small class="vk-pick__note">JSON, native where it can</small></button><button type="button" class="vk-pick" role="radio" aria-checked="false" tabindex="-1"><b class="vk-pick__name">dotLottie</b><small class="vk-pick__note">Zipped Lottie</small></button><button type="button" class="vk-pick" role="radio" aria-checked="false" tabindex="-1"><b class="vk-pick__name">Anim SVG</b><small class="vk-pick__note">CSS and SMIL; not in email</small></button><button type="button" class="vk-pick" role="radio" aria-checked="false" tabindex="-1"><b class="vk-pick__name">MP4</b><small class="vk-pick__note">H.264, audio track</small></button><button type="button" class="vk-pick" role="radio" aria-checked="false" tabindex="-1"><b class="vk-pick__name">WebM</b><small class="vk-pick__note">VP9, alpha</small></button><button type="button" class="vk-pick" role="radio" aria-checked="false" tabindex="-1"><b class="vk-pick__name">PNG seq</b><small class="vk-pick__note">Zip, straight alpha</small></button><button type="button" class="vk-pick" role="radio" aria-checked="false" tabindex="-1" aria-disabled="true" data-tip="PDF" data-tip-desc="Not in this version."><b class="vk-pick__name">PDF</b><small class="vk-pick__note">Not in this version</small></button></div></div>`,
+    },
+    {
       name: 'Locked row: only the lock stays whole',
       since: '0.41.157',
       rule: 'AGENTS.md "Locked row" (v0.41.157)',

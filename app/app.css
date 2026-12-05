@@ -1,4 +1,4 @@
-/* V3KTR app layer · v0.41.226 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.227 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -282,6 +282,20 @@
 /* A chip that cannot act (v0.41.212, INCEPTOR's motion presets; KOMPOSITOR had drawn its own): .38 like every disabled control, and no hover look, whatever
    the chip is (plain, selected, group). With aria-disabled it keeps the pointer, so its why-tip opens; the app guards the click. */
 .vk-chip:disabled,.vk-chip[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}
+/* Choice tiles (v0.41.227; INCEPTOR audit item 18, its OUTPUT formats): a radio group where each choice needs a name and a few words.
+   As many columns as fit, tiles in a line the same height. The picked tile is the system selected look; --pick-min sets the narrowest tile. */
+.vk-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pick-min,76px),1fr));gap:3px;}
+.vk-pick{--pick-bg:var(--bg-2);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-width:0;
+  padding:9px 6px 8px 9px;border:0;border-radius:0;background:var(--pick-bg);color:var(--tx-1);font:inherit;text-align:left;cursor:pointer;}
+.vk-modal .vk-pick{--pick-bg:var(--bg-3);}   /* a dialog is --bg-2: the tiles rest one step up, as its sliders do */
+.vk-pick__name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 var(--fs-ctrl) var(--mono);letter-spacing:0;text-transform:uppercase;color:var(--tx-0);}
+.vk-pick__note{font-size:10px;line-height:1.35;color:var(--tx-2-hi);}
+.vk-pick:where(:not(:disabled,[aria-disabled="true"],[aria-checked="true"])):hover{background:color-mix(in srgb,var(--accent) var(--tint-hover),var(--pick-bg));}
+.vk-pick:where(:not(:disabled,[aria-disabled="true"],[aria-checked="true"])):hover .vk-pick__note{color:var(--tx-1);}
+.vk-pick[aria-checked="true"]{background:color-mix(in srgb,var(--accent) var(--tint-sel),var(--bg-2));}   /* over --bg-2 in a dialog too: white on it is 4.86:1 at worst */
+.vk-pick[aria-checked="true"] .vk-pick__note{color:var(--tx-0);}
+.vk-pick:disabled,.vk-pick[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}
+.vk-pick:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 
 /* ---------------------------------------------------------------- rows, switch, scrub slider */
 
