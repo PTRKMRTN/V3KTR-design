@@ -4,7 +4,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
 ## 0.41.230 (2026-12-09)
 
-- **An add rail in a column of its own** (INCEPTOR's Canvas tab; Patrick 2026-12-09, cards `DS-add-rail-permanent` and `DS-add-rail-narrow`: a permanent third column, "A: Layers 232, Properties 280"; the fly-out of the 0.41.228 draft is dropped and never shipped). No new class: the existing rail (`.vk-rail-head`, `.vk-rail-item`, `rail-view.js`) sits in a 176px column with the shared window inset on both sides. `AGENTS.md` records the widths and why, the specimen's rail entry shows the 176px column, and `test/rail-column.test.mjs` measures that INCEPTOR's longest rail names show whole at 176px in all four app colours and that a row is cut at 160px.
+- **An add rail in a column of its own** (INCEPTOR's Canvas tab; Patrick 2026-12-09, cards `DS-add-rail-permanent` and `DS-add-rail-narrow`: a permanent third column, "A: Layers 232, Properties 280"; the fly-out of the 0.41.228 draft is dropped and never shipped). No new class: the existing rail (`.vk-rail-head`, `.vk-rail-item`, `rail-view.js`) sits in a 176px column with the shared window inset on both sides. `AGENTS.md` records the widths and why, the specimen's rail entry shows the 176px column, and `test/rail-column.test.mjs` draws the shared row (icon, name, star, tag) with INCEPTOR's real widest names: the live ones show whole at 176px in all four app colours, "Reference image" is cut at 156px, and four tagged placeholder rows are cut at 176px with their full name in the tip (a wider column fails the test and the wording moves with it).
 
 ## 0.41.229 (2026-12-09)
 

@@ -41,14 +41,14 @@ export default {
       since: '0.41.230',
       rule: 'AGENTS.md "An add rail in a column of its own"; interactions/rail-view.js',
       classes: ['vk-rail-head', 'vk-rail-chips', 'vk-rail-item', 'vk-icon-tog', 'vk-tag', 'vk-group-label'],
-      note: "INCEPTOR's Canvas tab: a permanent 176px column (the window inset on both sides, so the rows have 132px) with the rail as it is anywhere else. Every name shows whole; at 160px a row with its tag is cut. Widths are the app's.",
+      note: "INCEPTOR's Canvas tab: a permanent 176px column (the window inset on both sides, so the rows have 132px) with the rail as it is anywhere else. Every name of a live row shows whole; a row tagged V1.1, V1.X or LATER (dimmed) may be cut to an ellipsis, its full name in the tip. Widths are the app's.",
       html: `<div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
   <div style="width:176px;box-sizing:border-box;background:var(--bg-1);padding:22px">
     <div class="vk-rail-head"><div class="vk-rail-chips"><button class="vk-chip vk-chip--group is-on">ALL</button><button class="vk-chip vk-chip--group" style="--gcol:var(--type-violet)">FIELDS</button></div><button class="vk-icon-tog" aria-label="Show icons">{{ic:railicons:15}}</button></div>
     <div class="vk-group-label" style="--gcol:var(--tx-1);padding:6px 0 4px">BRING IN</div>
     <button class="vk-rail-item" style="--gcol:var(--tx-1)">{{ic:image:14}}<span class="vk-rail-item__nm">Reference image</span></button>
     <button class="vk-rail-item" style="--gcol:var(--tx-1)">{{ic:depth:14}}<span class="vk-rail-item__nm">Differential growth</span></button>
-    <button class="vk-rail-item is-later" style="--gcol:var(--tx-1)">{{ic:doc:14}}<span class="vk-rail-item__nm">PDF / AI</span><span class="vk-tag">V1.X</span></button>
+    <button class="vk-rail-item is-later" style="--gcol:var(--tx-1)" data-tip="Luminance mask" aria-label="Luminance mask">{{ic:doc:14}}<span class="vk-rail-item__nm">Luminance mask</span><span class="vk-tag">V1.X</span></button>
   </div>
   <p class="th-note" style="max-width:36ch">One column, 176px, in both views. The Canvas tab: rail 176, Layers 232, Properties 280, canvas 1232 at 1920.</p></div>`,
     },
