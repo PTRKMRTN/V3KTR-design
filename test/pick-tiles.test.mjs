@@ -24,9 +24,12 @@ assert.ok(entry, 'the specimen has the Choice tiles entry');
 const grid = entry.html.slice(entry.html.indexOf('<div class="vk-picks"'), -'</div>'.length);
 const plainGrid = grid.replace(/<span class="vk-pick__ic"[\s\S]*?<\/span>/g, '');
 assert.ok(plainGrid !== grid && !plainGrid.includes('vk-pick__ic'), 'the entry carries an icon on each tile');
+const attr14 = grid.replace(/(<svg[^>]*?) width="16" height="16"/g, '$1 width="14" height="14"'); // menuIconSvg's own default size
+assert.ok(attr14 !== grid && !attr14.includes('width="16"'), 'the attr-14 case has 14px svg attributes');
 const page = (c, app) => `<!doctype html><meta charset=utf-8><link rel=stylesheet href="${FONTS}"><style>${c}</style><body data-app="${app}" style="margin:0;padding:20px;background:var(--bg-1);font-family:var(--sans)">
 <div id="panel" style="width:236px">${grid}</div>
 <div id="plain" style="width:236px;margin-top:12px">${plainGrid}</div>
+<div id="attr14" style="width:236px;margin-top:12px">${attr14}</div>
 <div class="vk-modal" style="animation:none;margin-top:20px;width:340px"><div id="dlg" style="padding:12px 18px">${grid}</div></div>`;
 const file = join(tmpdir(), 'v3ktr-pick-tiles-' + process.pid + '.html');
 const b = await chromium.launch({ channel: 'msedge' });
@@ -67,6 +70,9 @@ async function measure(c, shot) {
     ok(s.uneven === 0, `${app}: tiles in a line are the same height`);
     ok(s.ic.join(';') === '9,9,16,16', `${app}: every icon is 16px, 9px in from the top and left of its tile (got ${s.ic})`);
     ok(s.top.length === 1 && s.top[0] === 31, `${app}: every name starts 6px under its icon (got ${s.top})`);
+    const svgs = (root) => p.evaluate((r) => [...new Set([...document.querySelectorAll(r + ' .vk-pick__ic svg')].map((e) => { const b = e.getBoundingClientRect(); return Math.round(b.width) + 'x' + Math.round(b.height); }))].join(), root);
+    ok(await svgs('#panel') === '16x16' && await svgs('#dlg') === '16x16', `${app}: the drawing inside the icon is 16 x 16 (${await svgs('#panel')}, ${await svgs('#dlg')})`);
+    ok(await svgs('#attr14') === '16x16', `${app}: a drawing whose own width and height say 14 is still drawn 16 x 16 (${await svgs('#attr14')})`);
     const sp = await shape('#plain');
     ok(sp.ic.join() === 'none' && sp.top.join() === '9' && sp.uneven === 0 && s.h - sp.h === 22 && sp.per.join() === '3,3,3', `${app}: a group with no icons is as it was: names at the top, equal heights, an icon costs 22px (${JSON.stringify({ ic: sp.ic, top: sp.top, uneven: sp.uneven, per: sp.per, h: [s.h, sp.h] })})`);
     ok(s.cut === 0 && s.room >= 6 && s.left.join() === '9', `${app}: every name is whole, 9px in at the left and 6px or more clear at the right (least room ${s.room.toFixed(1)}px, left ${s.left}, cut ${s.cut})`);
@@ -141,6 +147,8 @@ const MUTANTS = [
   ['disabled not dimmed', mut('.vk-pick:disabled,.vk-pick[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}', ''), /disabled tile is dimmed/],
   ['an unavailable tile that dims its own ring', mut('.vk-pick[aria-disabled="true"]:focus-visible{opacity:1;}', ''), /ring on an unavailable tile/],
   ['words at full strength on a focused unavailable tile', mut('.vk-pick[aria-disabled="true"]:focus-visible>*{opacity:.38;}', ''), /words stay dimmed/],
+  ['a drawing of 20px inside the icon', mut('.vk-pick__ic svg{display:block;width:16px;height:16px;}', '.vk-pick__ic svg{display:block;width:20px;height:20px;}'), /drawing inside the icon is 16 x 16/],
+  ['no size on the drawing inside the icon', mut('.vk-pick__ic svg{display:block;width:16px;height:16px;}', '.vk-pick__ic svg{display:block;}'), /own width and height say 14/],
   ['an icon of 18px', mut('.vk-pick__ic{display:block;flex:none;width:16px;height:16px;', '.vk-pick__ic{display:block;flex:none;width:18px;height:18px;'), /icon is 16px/],
   ['no room under the icon', mut('margin-bottom:3px;color:var(--tx-1);}', 'color:var(--tx-1);}'), /6px under its icon/],
   ['a dim icon', mut('margin-bottom:3px;color:var(--tx-1);}', 'margin-bottom:3px;color:var(--bg-4);}'), /icon reads at rest/],
