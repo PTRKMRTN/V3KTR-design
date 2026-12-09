@@ -42,7 +42,7 @@ test('the real rig.js passes both guards', async () => { assert.deepEqual(checks
 const MUTANTS = [
   ['the profile hash left out of the take identity', sub('profileHash: hashStr(JSON.stringify(P)), ', ''), /edited profile object/],
   ['import keeps views of the take (subarray for slice)', sub("const det = {}, sto = {}; CH.forEach((c, j) => { det[c] = d.slice(j * n, (j + 1) * n); sto[c] = d.slice((7 + j) * n, (8 + j) * n); });",
-    "const det = {}, sto = {}; CH.forEach((c, j) => { det[c] = d.subarray(j * n, (j + 1) * n); sto[c] = d.subarray((7 + j) * n, (8 + j) * n); });").replace('Bp: d.slice(14 * n)', 'Bp: d.subarray(14 * n)'), /keeps a view|transferring/],
+    "const det = {}, sto = {}; CH.forEach((c, j) => { det[c] = d.subarray(j * n, (j + 1) * n); sto[c] = d.subarray((7 + j) * n, (8 + j) * n); });").replace('const Bp = d.slice(14 * n)', 'const Bp = d.subarray(14 * n)'), /keeps a view|transferring/],
 ];
 for (const [name, src, expect] of MUTANTS) test('negative control: ' + name + ' fails a guard', async () => {
   const bad = checks(await load(src));

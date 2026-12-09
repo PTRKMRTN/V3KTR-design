@@ -1,4 +1,4 @@
-// V3KTR rig — shared real-camera motion engine (v0.2.0)
+// V3KTR rig — shared real-camera motion engine (v0.3.0)
 // One pure ES module, no dependencies, CPU only. Same inputs + seed => same take, at any fps.
 // Design: V3KTR-COWORK/reports/motion-engine/MOTION-ENGINE-2026-11-26.md
 //
@@ -10,8 +10,8 @@
 //
 // Units: positions in app units (unitsPerMetre converts to metres inside), angles in degrees, time in seconds.
 
-export const VERSION = '0.2.0';
-const TAKE_V = 1; // take format version for export()/import()
+export const VERSION = '0.3.0';
+const TAKE_V = 2; // take format version for export()/import() (2: warm, n and periodic are derived and checked on import; ends added)
 const DEG = Math.PI / 180;
 export const AXES = ['x', 'y', 'z', 'pan', 'tilt', 'roll', 'lens'];
 
@@ -141,14 +141,18 @@ export function createRig(opts = {}) {
   const test = opts._test || {};
   let T = null;
 
+  // What a take's size depends on (loop and dur only) and bake's own seam test: bake() and import() both call these, so they cannot drift apart.
+  const shape = () => { const warm = loop ? 12 : 3, span = loop ? warm + 2 * loop : warm + dur; return { warm, n: Math.ceil(span * R) + 2, m: Math.round(dur * R) }; };
+  // e = [start x, y, z, pitch, end x, y, z, pitch] of the clean move (metres, degrees); the yaws come from the base track.
+  const seamClosed = (e, yaw0, yawm) => !!loop && Math.hypot(e[0] - e[4], e[1] - e[5], e[2] - e[6]) < 1e-4 && Math.abs(wrapDeg(yaw0 - yawm)) < 1e-3 && Math.abs(e[3] - e[7]) < 1e-3;
+
   function bake(clean) {
-    const warm = loop ? 12 : 3, span = loop ? warm + 2 * loop : warm + dur;
-    const n = Math.ceil(span * R) + 2, m = Math.round(dur * R);
+    const { warm, n, m } = shape();
     const rng = k => mulberry32(hashStr(pid + '|' + key + '|' + k + '|' + seed));
     const det = {}, sto = {}; CH.forEach(c => { det[c] = new Float64Array(n); sto[c] = new Float64Array(n); });
     const B = new Array(m + 1); for (let k = 0; k <= m; k++) B[k] = baseOf(clean(Math.min(dur, k / R)), upm);
     const b0 = B[0], bm = B[m];
-    const periodic = !!loop && Math.hypot(b0.p[0] - bm.p[0], b0.p[1] - bm.p[1], b0.p[2] - bm.p[2]) < 1e-4 && Math.abs(wrapDeg(b0.yaw - bm.yaw)) < 1e-3 && Math.abs(b0.pitch - bm.pitch) < 1e-3;
+    const ends = Float64Array.of(b0.p[0], b0.p[1], b0.p[2], b0.pitch, bm.p[0], bm.p[1], bm.p[2], bm.pitch), periodic = seamClosed(ends, b0.yaw, bm.yaw);
     const wi = Math.round(warm * R);
     const at = loop ? (i => (((i - wi) % m) + m) % m) : (i => Math.min(m, Math.max(0, i - wi)));
     const kin = k => {
@@ -204,30 +208,38 @@ export function createRig(opts = {}) {
       }
     }
     const Bp = new Float64Array((m + 1) * 3); for (let k = 0; k <= m; k++) { Bp[3 * k] = B[k].yaw; Bp[3 * k + 1] = B[k].focus; Bp[3 * k + 2] = B[k].fov; }
-    T = { det, sto, warm, n, m, Bp, periodic };
+    T = { det, sto, warm, n, m, Bp, periodic, ends };
     return api;
   }
 
   // identity of the inputs a take depends on (everything except the clean move, which the take already holds)
   const ident = () => ({ profile: pid, profileHash: hashStr(JSON.stringify(P)), seed, key, loop, duration: dur, rate: R, unitsPerMetre: upm });
-  /** export() -> a take as plain data: { v, engine, ...identity, warm, n, m, periodic, data: Float64Array }.
+  /** export() -> a take as plain data: { v: 2, engine, ...identity, warm, n, m, periodic, ends: Float64Array(8), data: Float64Array }.
+   *  ends is the clean move's start and end (x y z pitch, x y z pitch) that import() uses to re-run bake's own seam test.
    *  data holds det (7 x n), sto (7 x n) and the base track (3 x (m+1)); pass data.buffer as a transferable. A fresh copy each call. */
   function exportTake() {
     if (!T) throw new Error('rig: call bake(clean) first');
     const { n, m } = T, data = new Float64Array(14 * n + 3 * (m + 1));
     CH.forEach((c, j) => { data.set(T.det[c], j * n); data.set(T.sto[c], (7 + j) * n); });
     data.set(T.Bp, 14 * n);
-    return { v: TAKE_V, engine: VERSION, ...ident(), warm: T.warm, n, m, periodic: T.periodic, data };
+    return { v: TAKE_V, engine: VERSION, ...ident(), warm: T.warm, n, m, periodic: T.periodic, ends: T.ends.slice(), data };
   }
-  /** import(take) -> the rig, reading the take exactly as if bake() had made it. Throws if the take was made with other inputs. */
+  /** import(take) -> the rig, reading the take exactly as if bake() had made it. Throws if the take was made with other inputs, or if any field it
+   *  uses (warm, n, m, ends, periodic, data) differs from what this rig would have baked: warm, n and m come from loop and duration, periodic from ends and the base track. */
   function importTake(k) {
     if (!k || k.v !== TAKE_V) throw new Error(`rig: take format ${k && k.v} is not ${TAKE_V}`);
     const me = ident();
     for (const f in me) if (k[f] !== me[f]) throw new Error(`rig: take was made with ${f} = ${k[f]}, this rig has ${me[f]}`);
-    const { n, m } = k, d = k.data;
-    if (!(d instanceof Float64Array) || d.length !== 14 * n + 3 * (m + 1) || m !== Math.round(dur * R)) throw new Error('rig: take data has the wrong size');
+    const sh = shape(), { n, m } = sh, d = k.data;
+    if (k.warm !== sh.warm) throw new Error(`rig: take has warm = ${k.warm}, this rig needs ${sh.warm}`);
+    if (k.n !== n) throw new Error(`rig: take has n = ${k.n}, this rig needs ${n}`);
+    if (k.m !== m || !(d instanceof Float64Array) || d.length !== 14 * n + 3 * (m + 1)) throw new Error('rig: take data has the wrong size');
+    const e = k.ends;
+    if (!(e instanceof Float64Array) || e.length !== 8) throw new Error('rig: take ends has the wrong size');
     const det = {}, sto = {}; CH.forEach((c, j) => { det[c] = d.slice(j * n, (j + 1) * n); sto[c] = d.slice((7 + j) * n, (8 + j) * n); });
-    T = { det, sto, warm: k.warm, n, m, Bp: d.slice(14 * n), periodic: !!k.periodic };
+    const Bp = d.slice(14 * n), periodic = seamClosed(e, Bp[0], Bp[3 * m]);
+    if (k.periodic !== periodic) throw new Error(`rig: take says periodic = ${k.periodic}, its own data says ${periodic}`);
+    T = { det, sto, warm: sh.warm, n, m, Bp, periodic, ends: e.slice() };
     return api;
   }
 

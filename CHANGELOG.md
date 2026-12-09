@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.229 (2026-12-09)
+
+- **`rig.import()` checks every field of a take it uses** (`motion/rig.js` 0.3.0, take format 2; DIMENSOR backlog 4.143, brief from the motion-engine session): `warm` and `n` come from the rig's loop and duration (one helper shared with `bake()`), and `periodic` is re-derived from the take's own `ends` (the clean move's start and end position and pitch, new) and its base track yaws by bake's own seam test (one shared helper); a take that disagrees is refused. Format 1 takes are refused. No app saves a take.
+- **Tests:** `test/rig-import.test.mjs`: the round trip is bit for bit on all 8 rigs, looped and one-shot, at 24 probe times; six planted faults each throw; each guard taken out of a copy of `rig.js` lets its faults through.
+
 ## 0.41.228 (2026-12-09)
 
 - **An icon on a choice tile** (`.vk-pick__ic`, `app/app.css`; INCEPTOR's OUTPUT formats, Patrick 2026-12-09): a 16px icon above the tile's name, optional, every tile of a group has one or none. A tile with one is 22px taller.
