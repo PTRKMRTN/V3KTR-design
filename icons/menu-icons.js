@@ -181,6 +181,18 @@ export const MENU_ICONS = {
   caseTitle: '<path d="M2.500 6h9.500M7.250 6v12"/><path d="M17 8v7.500c0 2 1.500 3 4 2.300M14.500 11h6"/>',
   caseSentence: '<path d="M2.500 18L7 6l4.500 12M4.200 13.800h5.600"/><circle cx="17.5" cy="16.8" r="1.8" fill="currentColor" stroke="none"/>',
   // (end v0.41.223)
+  // File formats on a choice tile (v0.41.228, INCEPTOR OUTPUT): one drawing each, told apart by what is special about the file:
+  // vector nodes, pixels in a frame, braces (JSON), a package, a moving ball on a path, film, transparency, a stack of frames, a page.
+  fmtSvg: '<path d="M6 18.500C6 9 18 15 18 5.500"/><rect x="3.500" y="17" width="3" height="3"/><rect x="17.500" y="3.500" width="3" height="3"/><path d="M6.500 12.500H4M20 12h-3" opacity="0.3"/>',
+  fmtPng: '<rect x="3.500" y="4.500" width="17" height="15"/><path d="M3.500 17l5-5 4 4 3-3 5 5" opacity="0.6"/><circle cx="16" cy="9.500" r="1.800" fill="currentColor" stroke="none"/>',
+  fmtLottie: '<path d="M9 4.500c-2.500 0-3 1-3 3v2c0 1.200-.800 2.500-2 2.500 1.200 0 2 1.300 2 2.500v2c0 2 .500 3 3 3"/><path d="M15 4.500c2.500 0 3 1 3 3v2c0 1.200.800 2.500 2 2.500-1.200 0-2 1.300-2 2.500v2c0 2-.500 3-3 3"/><circle cx="13" cy="12" r="1.600" fill="currentColor" stroke="none"/><circle cx="10.500" cy="12" r="1.100" fill="currentColor" stroke="none" opacity="0.3"/>',
+  fmtDotLottie: '<path d="M4 9.500h16V20H4zM3 6.500h18v3H3z"/><path d="M10 13.500h4" opacity="0.6"/><circle cx="12" cy="3" r="1.600" fill="currentColor" stroke="none"/>',
+  fmtAnimSvg: '<path d="M3.500 18C9 18 9 7 14.500 7c2.500 0 4 .500 6-1.500" opacity="0.6"/><circle cx="14.500" cy="7" r="2.200" fill="currentColor" stroke="none"/><circle cx="10" cy="13" r="1.500" fill="currentColor" stroke="none" opacity="0.3"/><circle cx="6" cy="17" r="1" fill="currentColor" stroke="none" opacity="0.3"/>',
+  fmtMp4: '<rect x="3" y="5" width="18" height="14"/><path d="M10 9v6l5-3z"/><path d="M5.500 8h.01M5.500 12h.01M5.500 16h.01M18.500 8h.01M18.500 12h.01M18.500 16h.01" opacity="0.6"/>',
+  fmtWebm: '<rect x="3" y="5" width="18" height="14"/><path d="M9.500 9v6l5-3z"/><path d="M15 14.500h2v2h-2zM17 12.500h2v2h-2z" opacity="0.6"/>',
+  fmtPngSeq: '<path d="M7 7.500V4.500h13.500v11H17.500" opacity="0.6"/><rect x="3.500" y="7.500" width="14" height="12"/><path d="M3.500 17l4-4 3 3 2-2 5 4" opacity="0.6"/><circle cx="14" cy="11" r="1.300" fill="currentColor" stroke="none"/>',
+  fmtPdf: '<path d="M6 3.500h8l4 4v13H6z"/><path d="M14 3.500v4h4" opacity="0.6"/><path d="M9 12h6M9 15h6M9 18h3" opacity="0.6"/>',
+  // (end v0.41.228)
 };
 export function menuIconSvg(name, size = 14) {
   const p = MENU_ICONS[name];

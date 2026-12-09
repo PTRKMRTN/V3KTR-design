@@ -2,6 +2,12 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.228 (2026-12-09)
+
+- **An icon on a choice tile** (`.vk-pick__ic`, `app/app.css`; INCEPTOR's OUTPUT formats, Patrick 2026-12-09): a 16px icon above the tile's name, optional, every tile of a group has one or none. A tile with one is 22px taller.
+- **Nine file-format icons** in `icons/menu-icons.js`: `fmtSvg`, `fmtPng`, `fmtLottie`, `fmtDotLottie`, `fmtAnimSvg`, `fmtMp4`, `fmtWebm`, `fmtPngSeq`, `fmtPdf` (menu icons JSON and sheet rebuilt).
+- **Tests:** `pick-tiles.test` checks the icon (size, place, colour at rest, picked and hovered, dimmed on an unavailable tile) and a group with none; 21 planted breaks.
+
 ## 0.41.227 (2026-12-05)
 
 - **Choice tiles** (`.vk-picks`, `.vk-pick`, `app/app.css`; INCEPTOR audit item 18): a radio group of tiles, a name over a few words, for choices like export formats.

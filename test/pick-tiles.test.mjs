@@ -1,6 +1,6 @@
 // node test/pick-tiles.test.mjs [shot.png]: the choice tiles (v0.41.227, `.vk-picks` / `.vk-pick`), measured in a real browser (Edge) from
 // dist/app.css with the repo's own fonts, on the specimen entry's own markup: columns, equal heights, names inside their tiles, the picked,
-// hover, disabled, focus and in-a-dialog looks (the unavailable tile's focus ring from painted pixels), and the contrast of the words on each ground. Mutants: each rule removed or weakened in the
+// hover, disabled, focus and in-a-dialog looks, the 16px icon above each name (v0.41.228) and a group with none (the unavailable tile's focus ring from painted pixels), and the contrast of the words on each ground. Mutants: each rule removed or weakened in the
 // CSS text must make a check fail for its reason ("mutation changed nothing" is thrown, so a stale anchor cannot pass).
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -22,8 +22,11 @@ const css = ['tokens.css', 'themes/themes.css', 'dist/app.css'].map((f) => readF
 const entry = panels.entries.find((e) => e.name === 'Choice tiles');
 assert.ok(entry, 'the specimen has the Choice tiles entry');
 const grid = entry.html.slice(entry.html.indexOf('<div class="vk-picks"'), -'</div>'.length);
+const plainGrid = grid.replace(/<span class="vk-pick__ic"[\s\S]*?<\/span>/g, '');
+assert.ok(plainGrid !== grid && !plainGrid.includes('vk-pick__ic'), 'the entry carries an icon on each tile');
 const page = (c, app) => `<!doctype html><meta charset=utf-8><link rel=stylesheet href="${FONTS}"><style>${c}</style><body data-app="${app}" style="margin:0;padding:20px;background:var(--bg-1);font-family:var(--sans)">
 <div id="panel" style="width:236px">${grid}</div>
+<div id="plain" style="width:236px;margin-top:12px">${plainGrid}</div>
 <div class="vk-modal" style="animation:none;margin-top:20px;width:340px"><div id="dlg" style="padding:12px 18px">${grid}</div></div>`;
 const file = join(tmpdir(), 'v3ktr-pick-tiles-' + process.pid + '.html');
 const b = await chromium.launch({ channel: 'msedge' });
@@ -44,24 +47,28 @@ async function measure(c, shot) {
       const bg = rgb(getComputedStyle(t).backgroundColor);
       const on = (e) => { const a = lum(rgb(getComputedStyle(e).color)), z = lum(bg); return Math.round(((Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05)) * 100) / 100; };
       const tok = (v) => { const d = document.createElement('div'); d.style.color = `var(${v})`; document.body.append(d); const o = rgb(getComputedStyle(d).color).join(); d.remove(); return o; };
-      return { bg: bg.join(), name: on(t.querySelector('.vk-pick__name')), note: on(t.querySelector('.vk-pick__note')), noteIsWhite: rgb(getComputedStyle(t.querySelector('.vk-pick__note')).color).join() === tok('--tx-0'),
+      return { bg: bg.join(), name: on(t.querySelector('.vk-pick__name')), note: on(t.querySelector('.vk-pick__note')), noteIsWhite: rgb(getComputedStyle(t.querySelector('.vk-pick__note')).color).join() === tok('--tx-0'), ic: on(t.querySelector('.vk-pick__ic')), icIsWhite: rgb(getComputedStyle(t.querySelector('.vk-pick__ic')).color).join() === tok('--tx-0'),
         bg2: tok('--bg-2'), bg3: tok('--bg-3'), opacity: getComputedStyle(t).opacity, cursor: getComputedStyle(t).cursor };
     }, sel);
-    const shape = () => p.evaluate(() => {
-      const tiles = [...document.querySelectorAll('#panel .vk-pick')], R = (e) => e.getBoundingClientRect(), g = document.querySelector('#panel .vk-picks');
+    const shape = (root = '#panel') => p.evaluate((root) => {
+      const tiles = [...document.querySelectorAll(root + ' .vk-pick')], R = (e) => e.getBoundingClientRect(), g = document.querySelector(root + ' .vk-picks');
       const lines = {}; for (const t of tiles) (lines[Math.round(R(t).top)] ||= []).push(t);
       return { per: Object.values(lines).map((l) => l.length), uneven: Object.values(lines).filter((l) => new Set(l.map((t) => Math.round(R(t).height))).size > 1).length,
         widths: [...new Set(tiles.map((t) => Math.round(R(t).width)))], gap: Math.round((R(tiles[1]).left - R(tiles[0]).right) * 10) / 10, overflow: g.scrollWidth - g.clientWidth,
         room: Math.min(...tiles.map((t) => { const r = document.createRange(); r.selectNodeContents(t.querySelector('.vk-pick__name')); return R(t).right - r.getBoundingClientRect().right; })),
         cut: tiles.filter((t) => { const n = t.querySelector('.vk-pick__name'); return n.scrollWidth > n.clientWidth; }).length,
-        top: [...new Set(tiles.map((t) => Math.round(R(t.querySelector('.vk-pick__name')).top - R(t).top)))],
+        top: [...new Set(tiles.map((t) => Math.round(R(t.querySelector('.vk-pick__name')).top - R(t).top)))], h: Math.round(R(tiles[0]).height),
+        ic: [...new Set(tiles.map((t) => { const i = t.querySelector('.vk-pick__ic'); if (!i) return 'none'; const a = R(i), r = R(t); return [Math.round(a.top - r.top), Math.round(a.left - r.left), Math.round(a.width), Math.round(a.height)].join(); }))],
         left: [...new Set(tiles.map((t) => Math.round(R(t.querySelector('.vk-pick__name')).left - R(t).left)))], noteLines: Math.max(...tiles.map((t) => Math.round(R(t.querySelector('.vk-pick__note')).height / 13.5))) };
-    });
+    }, root);
     const s = await shape();
     ok(s.per.join() === '3,3,3', `${app}: three tiles a line in a 236px column (got ${s.per})`);
     ok(s.widths.length === 1 && s.gap === 3 && s.overflow <= 0, `${app}: equal widths, 3px apart, nothing sideways (${JSON.stringify(s)})`);
     ok(s.uneven === 0, `${app}: tiles in a line are the same height`);
-    ok(s.top.length === 1 && s.top[0] === 9, `${app}: every name starts at the top of its tile (got ${s.top})`);
+    ok(s.ic.join(';') === '9,9,16,16', `${app}: every icon is 16px, 9px in from the top and left of its tile (got ${s.ic})`);
+    ok(s.top.length === 1 && s.top[0] === 31, `${app}: every name starts 6px under its icon (got ${s.top})`);
+    const sp = await shape('#plain');
+    ok(sp.ic.join() === 'none' && sp.top.join() === '9' && sp.uneven === 0 && s.h - sp.h === 22 && sp.per.join() === '3,3,3', `${app}: a group with no icons is as it was: names at the top, equal heights, an icon costs 22px (${JSON.stringify({ ic: sp.ic, top: sp.top, uneven: sp.uneven, per: sp.per, h: [s.h, sp.h] })})`);
     ok(s.cut === 0 && s.room >= 6 && s.left.join() === '9', `${app}: every name is whole, 9px in at the left and 6px or more clear at the right (least room ${s.room.toFixed(1)}px, left ${s.left}, cut ${s.cut})`);
     ok(s.noteLines <= 3, `${app}: no note takes more than three lines (${s.noteLines})`);
     for (const [where, rest] of [['#panel', 'bg2'], ['#dlg', 'bg3']]) {
@@ -70,9 +77,11 @@ async function measure(c, shot) {
       ok(plain.bg === plain[rest], `${app} ${where}: a tile rests on --bg-${rest.slice(2)} (got ${plain.bg})`);
       ok(picked.bg !== plain.bg && picked.noteIsWhite, `${app} ${where}: the picked tile wears the selected look, its note white (${JSON.stringify(picked)})`);
       ok(plain.name >= 4.5 && plain.note >= 4.5 && picked.name >= 4.5 && picked.note >= 4.5, `${app} ${where}: the words read at rest and picked (${[plain.name, plain.note, picked.name, picked.note]})`);
+      ok(plain.ic >= 3 && picked.ic >= 3 && picked.icIsWhite && !plain.icIsWhite, `${app} ${where}: the icon reads at rest (3:1 or more) and goes white when picked (${[plain.ic, picked.ic, picked.icIsWhite, plain.icIsWhite]})`);
       ok(off.opacity === '0.38' && off.cursor === 'not-allowed', `${app} ${where}: a disabled tile is dimmed with the not-allowed pointer (${off.opacity}, ${off.cursor})`);
       const over = async (i) => { await p.hover(q(i), { force: true }); const l = await look(q(i)); await p.mouse.move(415, 715); return l; };
       const h = await over(2), hp = await over(1), ho = await over(9);
+      ok(h.ic >= 3, `${app} ${where}: the icon reads under the pointer (${h.ic})`);
       ok(h.bg !== plain.bg && h.bg !== picked.bg, `${app} ${where}: a plain tile lights under the pointer (${h.bg})`);
       ok(h.name >= 4.5 && h.note >= 4.5, `${app} ${where}: the words read under the pointer (${[h.name, h.note]})`);
       ok(hp.bg === picked.bg, `${app} ${where}: the picked tile keeps its look under the pointer (${hp.bg} / ${picked.bg})`);
@@ -96,7 +105,7 @@ async function measure(c, shot) {
         return { inside: vs(ring, lum(16)), outside: vs(ring, lum(2)), seen: t.matches(':focus-visible'), words: [...t.children].map((c) => getComputedStyle(c).opacity).join() };
       }, { src: 'data:image/png;base64,' + png.toString('base64'), s: sel });
       ok(r.seen && r.inside >= 3 && r.outside >= 3, `${app} ${where}: the ring on an unavailable tile is plain to see (${JSON.stringify(r)})`);
-      ok(r.words === '0.38,0.38', `${app} ${where}: its words stay dimmed under the ring (${r.words})`);
+      ok(r.words === '0.38,0.38,0.38', `${app} ${where}: its words stay dimmed under the ring (${r.words})`);
       await p.evaluate(() => document.activeElement.blur());
     }
     if (shot && app === 'inceptor') { await p.evaluate(() => document.activeElement.blur()); await p.screenshot({ path: shot }); }
@@ -118,7 +127,7 @@ const mut = (from, to) => { assert.ok(css.includes(from), 'mutation changed noth
 const MUTANTS = [
   ['no grid', mut('.vk-picks{display:grid;', '.vk-picks{'), /three tiles a line/],
   ['tiles too wide for three', mut('minmax(var(--pick-min,76px),1fr)', 'minmax(var(--pick-min,96px),1fr)'), /three tiles a line/],
-  ['content centred in the tile', mut('flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-width:0;', 'flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;'), /starts at the top/],
+  ['content centred in the tile', mut('flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-width:0;', 'flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;'), /every icon is 16px/],
   ['names tracked too wide', mut('letter-spacing:0;text-transform:uppercase;color:var(--tx-0);', 'letter-spacing:0.06em;text-transform:uppercase;color:var(--tx-0);'), /every name is whole/],
   ['9px of padding at both sides', mut('padding:9px 6px 8px 9px;border:0;border-radius:0;background:var(--pick-bg);', 'padding:9px 9px 8px;border:0;border-radius:0;background:var(--pick-bg);'), /narrowest tile/],
   ['a hover that leaves the note grey', mut('.vk-pick:where(:not(:disabled,[aria-disabled="true"],[aria-checked="true"])):hover .vk-pick__note{color:var(--tx-1);}', ''), /words read under the pointer/],
@@ -132,6 +141,10 @@ const MUTANTS = [
   ['disabled not dimmed', mut('.vk-pick:disabled,.vk-pick[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}', ''), /disabled tile is dimmed/],
   ['an unavailable tile that dims its own ring', mut('.vk-pick[aria-disabled="true"]:focus-visible{opacity:1;}', ''), /ring on an unavailable tile/],
   ['words at full strength on a focused unavailable tile', mut('.vk-pick[aria-disabled="true"]:focus-visible>*{opacity:.38;}', ''), /words stay dimmed/],
+  ['an icon of 18px', mut('.vk-pick__ic{display:block;flex:none;width:16px;height:16px;', '.vk-pick__ic{display:block;flex:none;width:18px;height:18px;'), /icon is 16px/],
+  ['no room under the icon', mut('margin-bottom:3px;color:var(--tx-1);}', 'color:var(--tx-1);}'), /6px under its icon/],
+  ['a dim icon', mut('margin-bottom:3px;color:var(--tx-1);}', 'margin-bottom:3px;color:var(--bg-4);}'), /icon reads at rest/],
+  ['an icon that stays grey when picked', mut('.vk-pick[aria-checked="true"] .vk-pick__ic{color:var(--tx-0);}', ''), /goes white when picked/],
   ['the ring outside the tile', mut('.vk-pick:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}', ''), /ring inside it/],
 ];
 for (const [name, c, why] of MUTANTS) {

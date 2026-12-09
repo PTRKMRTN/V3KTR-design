@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.227
+/* V3KTR design tokens · v0.41.228
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.227 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.228 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -446,6 +446,10 @@
 .vk-pick{--pick-bg:var(--bg-2);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-width:0;
   padding:9px 6px 8px 9px;border:0;border-radius:0;background:var(--pick-bg);color:var(--tx-1);font:inherit;text-align:left;cursor:pointer;}
 .vk-modal .vk-pick{--pick-bg:var(--bg-3);}   /* a dialog is --bg-2: the tiles rest one step up, as its sliders do */
+/* An icon on the tile (v0.41.228; Patrick 2026-12-09, INCEPTOR's OUTPUT formats): 16px, above the name, at the tile's top-left padding, 6px clear of the name. A group gives every tile one or none. */
+.vk-pick__ic{display:block;flex:none;width:16px;height:16px;margin-bottom:3px;color:var(--tx-1);}
+.vk-pick__ic svg{display:block;width:16px;height:16px;}
+.vk-pick[aria-checked="true"] .vk-pick__ic{color:var(--tx-0);}
 .vk-pick__name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 var(--fs-ctrl) var(--mono);letter-spacing:0;text-transform:uppercase;color:var(--tx-0);}
 .vk-pick__note{font-size:10px;line-height:1.35;color:var(--tx-2-hi);}
 .vk-pick:where(:not(:disabled,[aria-disabled="true"],[aria-checked="true"])):hover{background:color-mix(in srgb,var(--accent) var(--tint-hover),var(--pick-bg));}
