@@ -2,6 +2,10 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.231 (2026-12-09)
+
+- **A tick box for the apps** (`.vk-check`, PROCESSOR's "Don't ask again" on the Look-replace confirmation; Patrick asked for the design system's checkbox and dialog pattern): a label around a real checkbox, a flat 16px well that fills with the app colour and a dark tick when on, hover tint, keyboard focus ring on the box, disabled .38; in a dialog it sits between the message and the actions with the dialog's 18px inset. PROCESSOR drops `.ui-check` and `uiConfirmCheck`'s own box at its next re-pin. The web form's `.vs-check` is unchanged.
+
 ## 0.41.230 (2026-12-09)
 
 - **An add rail in a column of its own** (INCEPTOR's Canvas tab; Patrick 2026-12-09, cards `DS-add-rail-permanent` and `DS-add-rail-narrow`: a permanent third column, "A: Layers 232, Properties 280"; the fly-out of the 0.41.228 draft is dropped and never shipped). No new class: the existing rail (`.vk-rail-head`, `.vk-rail-item`, `rail-view.js`) sits in a 176px column with the shared window inset on both sides. `AGENTS.md` records the widths and why, the specimen's rail entry shows the 176px column, and `test/rail-column.test.mjs` draws the shared row (icon, name, star) with INCEPTOR's real widest names: every one shows whole at 176px in all four app colours, and "Reference image" is cut at 156px.

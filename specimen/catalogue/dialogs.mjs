@@ -48,6 +48,17 @@ export default {
   <div class="vk-modal__actions"><button class="vk-btn">Back</button></div></div>`,
     },
     {
+      name: 'Tick box in a dialog',
+      since: '0.41.231',
+      rule: 'AGENTS.md "Tick box (apps)"',
+      classes: ['vk-check', 'vk-check__in', 'vk-check__box', 'vk-check__t'],
+      note: 'A real checkbox in a label: off, on, hover, focus and disabled. In a dialog it sits between the message and the actions with the dialog\'s own 18px inset; never pre-ticked when the choice gives something up.',
+      html: `<div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+  <div class="vk-modal" style="width:440px"><div class="vk-modal__title">Image from DIMENSOR</div><div class="vk-modal__msg">DIMENSOR sent an image. Replace the current image with it?</div><label class="vk-check"><input type="checkbox" class="vk-check__in"><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Don't ask again (always replace)</span></label><div class="vk-modal__actions"><button class="vk-btn">Keep mine</button><button class="vk-btn vk-btn--primary">Replace</button></div></div>
+  <div style="display:flex;flex-direction:column;gap:4px;background:var(--bg-2);padding:14px 18px"><label class="vk-check"><input type="checkbox" class="vk-check__in" checked><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">On</span></label><label class="vk-check"><input type="checkbox" class="vk-check__in"><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Off</span></label><label class="vk-check" aria-disabled="true"><input type="checkbox" class="vk-check__in" disabled><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Disabled</span></label></div>
+</div>`,
+    },
+    {
       name: 'Three actions in a dialog',
       since: '0.41.180',
       rule: 'AGENTS.md "Dialog pick list, row note, three actions"',

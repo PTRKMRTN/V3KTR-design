@@ -1,4 +1,4 @@
-/* V3KTR app layer · v0.41.230 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.231 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -615,6 +615,21 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 /* A pick list inside a dialog (v0.41.180, PROCESSOR's "Use in an FX" dialog; REQ-DS-dialog-lists). The shared .vk-row is --bg-2, the dialog's own ground, so it would
    be invisible until hovered: inside .vk-modal__list a row rests one step up (--bg-3), hover is a tint over that, and the selected row is the shared selected look. The list brings its
    own 18px side padding (the dialog body has none), the same as .vk-modal__msg. */
+/* A tick box (v0.41.231; Patrick asked for the design system's checkbox on PROCESSOR's Look-replace confirmation, 2026-12-09; PROCESSOR's .ui-check was a bare native box). A label wrapping a real checkbox, so the keys, the label click and the screen reader are the browser's: <label class="vk-check"><input type="checkbox" class="vk-check__in"><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Don't ask again</span></label>. The box is a flat 16px well (--bg-3, one step up from a dialog or panel; --bg-4 inside a row) that fills with the app colour and a --on-accent tick when on, the same as a latched .tog; hover tints it toward the app colour (--tint-ctrl), checked hover is --hover; keyboard focus rings the box. The label sits 9px right of the box, 12px --tx-1, left-aligned; the row is --row-h tall. In a dialog it goes between the message and the actions with the dialog's own 18px side inset. A disabled one is .38 (aria-disabled or the input's disabled) and takes no hover. */
+.vk-check{display:flex;align-items:center;gap:9px;min-height:var(--row-h);position:relative;font-size:12px;color:var(--tx-1);cursor:pointer;}
+.vk-check__in{position:absolute;opacity:0;width:16px;height:16px;margin:0;left:0;top:50%;transform:translateY(-50%);cursor:inherit;}
+.vk-check__box{box-sizing:border-box;width:16px;height:16px;flex:none;background:var(--bg-3);}
+.vk-check__t{min-width:0;text-align:left;}
+.vk-check:hover .vk-check__box{background:color-mix(in srgb,var(--accent) var(--tint-ctrl),var(--bg-3));}
+.vk-check__in:checked + .vk-check__box{background:var(--accent);position:relative;}
+.vk-check__in:checked + .vk-check__box::after{content:'';position:absolute;inset:0;background:var(--on-accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") center/16px 16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") center/16px 16px no-repeat;}
+.vk-check:hover .vk-check__in:checked + .vk-check__box{background:var(--hover);}
+.vk-check__in:focus-visible + .vk-check__box{outline:var(--focus-ring);outline-offset:var(--focus-offset);}
+.vk-row .vk-check__box{background:var(--bg-4);}
+.vk-row .vk-check:hover .vk-check__box{background:color-mix(in srgb,var(--accent) var(--tint-ctrl),var(--bg-4));}
+.vk-check[aria-disabled="true"],.vk-check:has(> .vk-check__in:disabled){opacity:.38;cursor:not-allowed;}
+.vk-check[aria-disabled="true"]:hover .vk-check__box,.vk-check:has(> .vk-check__in:disabled):hover .vk-check__box{background:var(--bg-3);}
+.vk-modal > .vk-check{padding:0 18px 14px;}
 .vk-modal__list{padding:0 18px 14px;}
 .vk-modal__list .vk-row{background:var(--bg-3);}
 .vk-modal__list .vk-row:hover,.vk-modal__list .vk-row.is-hover{background:color-mix(in srgb,var(--accent) var(--tint-hover),var(--bg-3));}

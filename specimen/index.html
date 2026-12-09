@@ -1,8 +1,8 @@
 <title>V3KTR Design</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* ===== core: tokens.css v0.41.230 ===== */
-/* V3KTR design tokens · v0.41.230
+/* ===== core: tokens.css v0.41.231 ===== */
+/* V3KTR design tokens · v0.41.231
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -99,7 +99,7 @@
 }
 
 /* ===== app layer ===== */
-/* V3KTR app layer · v0.41.230 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.231 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -716,6 +716,21 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 /* A pick list inside a dialog (v0.41.180, PROCESSOR's "Use in an FX" dialog; REQ-DS-dialog-lists). The shared .vk-row is --bg-2, the dialog's own ground, so it would
    be invisible until hovered: inside .vk-modal__list a row rests one step up (--bg-3), hover is a tint over that, and the selected row is the shared selected look. The list brings its
    own 18px side padding (the dialog body has none), the same as .vk-modal__msg. */
+/* A tick box (v0.41.231; Patrick asked for the design system's checkbox on PROCESSOR's Look-replace confirmation, 2026-12-09; PROCESSOR's .ui-check was a bare native box). A label wrapping a real checkbox, so the keys, the label click and the screen reader are the browser's: <label class="vk-check"><input type="checkbox" class="vk-check__in"><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Don't ask again</span></label>. The box is a flat 16px well (--bg-3, one step up from a dialog or panel; --bg-4 inside a row) that fills with the app colour and a --on-accent tick when on, the same as a latched .tog; hover tints it toward the app colour (--tint-ctrl), checked hover is --hover; keyboard focus rings the box. The label sits 9px right of the box, 12px --tx-1, left-aligned; the row is --row-h tall. In a dialog it goes between the message and the actions with the dialog's own 18px side inset. A disabled one is .38 (aria-disabled or the input's disabled) and takes no hover. */
+.vk-check{display:flex;align-items:center;gap:9px;min-height:var(--row-h);position:relative;font-size:12px;color:var(--tx-1);cursor:pointer;}
+.vk-check__in{position:absolute;opacity:0;width:16px;height:16px;margin:0;left:0;top:50%;transform:translateY(-50%);cursor:inherit;}
+.vk-check__box{box-sizing:border-box;width:16px;height:16px;flex:none;background:var(--bg-3);}
+.vk-check__t{min-width:0;text-align:left;}
+.vk-check:hover .vk-check__box{background:color-mix(in srgb,var(--accent) var(--tint-ctrl),var(--bg-3));}
+.vk-check__in:checked + .vk-check__box{background:var(--accent);position:relative;}
+.vk-check__in:checked + .vk-check__box::after{content:'';position:absolute;inset:0;background:var(--on-accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") center/16px 16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") center/16px 16px no-repeat;}
+.vk-check:hover .vk-check__in:checked + .vk-check__box{background:var(--hover);}
+.vk-check__in:focus-visible + .vk-check__box{outline:var(--focus-ring);outline-offset:var(--focus-offset);}
+.vk-row .vk-check__box{background:var(--bg-4);}
+.vk-row .vk-check:hover .vk-check__box{background:color-mix(in srgb,var(--accent) var(--tint-ctrl),var(--bg-4));}
+.vk-check[aria-disabled="true"],.vk-check:has(> .vk-check__in:disabled){opacity:.38;cursor:not-allowed;}
+.vk-check[aria-disabled="true"]:hover .vk-check__box,.vk-check:has(> .vk-check__in:disabled):hover .vk-check__box{background:var(--bg-3);}
+.vk-modal > .vk-check{padding:0 18px 14px;}
 .vk-modal__list{padding:0 18px 14px;}
 .vk-modal__list .vk-row{background:var(--bg-3);}
 .vk-modal__list .vk-row:hover,.vk-modal__list .vk-row.is-hover{background:color-mix(in srgb,var(--accent) var(--tint-hover),var(--bg-3));}
@@ -3718,7 +3733,7 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
 .sp-demo{padding:16px;background:var(--bg-0)}
 </style>
 <div class="shell">
-  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.230</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
+  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.231</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
   <p class="intro">Every token and component, rendered from the repo's own CSS. Built by <code>scripts/build-specimen.mjs</code>; if an app looks different from this page, the app has drifted.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-core" data-t="core" aria-selected="true">Core</button>
@@ -4153,7 +4168,10 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
   <div class="vk-row vk-row--ctl" style="margin-top:3px"><span class="vk-row__label">Material</span><span class="vk-scrub__val" style="margin-left:auto">Brushed</span></div></div>
   <div class="vk-modal__actions" style="padding-top:12px"><button class="vk-btn">Cancel</button><button class="vk-btn vk-btn--primary">Import</button></div></div></div><p class="th-note">A dialog is never taller than the window less 22px top and bottom. Everything between the title and the actions sits in .vk-modal__body, which scrolls; the title and the action row stay put. (Demo capped at 300px.)</p></div><div class="spec-group"><div class="spec-caption">A pick list in a dialog, with a note on each row · v0.41.180 · AGENTS.md "Dialog pick list, row note, three actions"</div><div class="sp-demo"><div class="vk-modal" style="width:360px"><div class="vk-modal__title">Use in an FX</div><div class="vk-modal__msg">Pick the image slot to fill with it. Your open image stays as it is.</div>
   <div class="vk-modal__list" role="listbox" aria-label="Image slots"><div class="vk-row is-selected" role="option" aria-selected="true" tabindex="0"><span class="vk-row__label">Image · Image</span><span class="vk-row__note">has an image</span></div><div class="vk-row" role="option" aria-selected="false" tabindex="-1"><span class="vk-row__label">Pattern · Stamp Image</span><span class="vk-row__note">no image</span></div><div class="vk-row" role="option" aria-selected="false" tabindex="-1"><span class="vk-row__label">Depth DOF · Aperture Image</span><span class="vk-row__note">no image</span></div></div>
-  <div class="vk-modal__actions"><button class="vk-btn">Back</button></div></div></div><p class="th-note">Rows inside a dialog sit one step up from its ground (--bg-3); hover and the selected row tint over that. A short note at the right end of a row is .vk-row__note (11px, --tx-2-hi, --tx-1 on a hovered row, white on the selected row). The list brings its own 18px side padding.</p></div><div class="spec-group"><div class="spec-caption">Three actions in a dialog · v0.41.180 · AGENTS.md "Dialog pick list, row note, three actions"</div><div class="sp-demo"><div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+  <div class="vk-modal__actions"><button class="vk-btn">Back</button></div></div></div><p class="th-note">Rows inside a dialog sit one step up from its ground (--bg-3); hover and the selected row tint over that. A short note at the right end of a row is .vk-row__note (11px, --tx-2-hi, --tx-1 on a hovered row, white on the selected row). The list brings its own 18px side padding.</p></div><div class="spec-group"><div class="spec-caption">Tick box in a dialog · v0.41.231 · AGENTS.md "Tick box (apps)"</div><div class="sp-demo"><div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+  <div class="vk-modal" style="width:440px"><div class="vk-modal__title">Image from DIMENSOR</div><div class="vk-modal__msg">DIMENSOR sent an image. Replace the current image with it?</div><label class="vk-check"><input type="checkbox" class="vk-check__in"><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Don't ask again (always replace)</span></label><div class="vk-modal__actions"><button class="vk-btn">Keep mine</button><button class="vk-btn vk-btn--primary">Replace</button></div></div>
+  <div style="display:flex;flex-direction:column;gap:4px;background:var(--bg-2);padding:14px 18px"><label class="vk-check"><input type="checkbox" class="vk-check__in" checked><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">On</span></label><label class="vk-check"><input type="checkbox" class="vk-check__in"><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Off</span></label><label class="vk-check" aria-disabled="true"><input type="checkbox" class="vk-check__in" disabled><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Disabled</span></label></div>
+</div></div><p class="th-note">A real checkbox in a label: off, on, hover, focus and disabled. In a dialog it sits between the message and the actions with the dialog's own 18px inset; never pre-ticked when the choice gives something up.</p></div><div class="spec-group"><div class="spec-caption">Three actions in a dialog · v0.41.180 · AGENTS.md "Dialog pick list, row note, three actions"</div><div class="sp-demo"><div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
   <div class="vk-modal" style="width:440px"><div class="vk-modal__title">Image from DIMENSOR</div><div class="vk-modal__msg">DIMENSOR sent an image (400 × 300, with its exact depth). Replace the current image with it?</div><div class="vk-modal__actions"><button class="vk-btn">Keep mine</button><button class="vk-btn">Use in an FX…</button><button class="vk-btn vk-btn--primary">Replace</button></div></div>
   <div class="vk-modal" style="width:300px"><div class="vk-modal__title">Image from DIMENSOR</div><div class="vk-modal__msg">Replace the current image with it?</div><div class="vk-modal__actions"><button class="vk-btn">Keep mine</button><button class="vk-btn">Use in an FX…</button><button class="vk-btn vk-btn--primary">Replace</button></div></div>
 </div></div><p class="th-note">Order left to right: the way out, the alternative, the main action last and --primary. All three are normal-size .vk-btn. In a wide dialog they sit on one line at the right; at the narrowest dialog (300px) they wrap, still right-aligned, 8px apart both ways.</p></div><div class="spec-group"><div class="spec-caption">Dialog preview: a live view you can turn · v0.41.142 · AGENTS.md "Dialog preview"</div><div class="sp-demo"><div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
