@@ -2,6 +2,10 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.230 (2026-12-09)
+
+- **An add rail in a column of its own** (INCEPTOR's Canvas tab; Patrick 2026-12-09, cards `DS-add-rail-permanent` and `DS-add-rail-narrow`: a permanent third column, "A: Layers 232, Properties 280"; the fly-out of the 0.41.228 draft is dropped and never shipped). No new class: the existing rail (`.vk-rail-head`, `.vk-rail-item`, `rail-view.js`) sits in a 176px column with the shared window inset on both sides. `AGENTS.md` records the widths and why, the specimen's rail entry shows the 176px column, and `test/rail-column.test.mjs` measures that INCEPTOR's longest rail names show whole at 176px in all four app colours and that a row is cut at 160px.
+
 ## 0.41.229 (2026-12-09)
 
 - **`rig.import()` checks every field of a take it uses** (`motion/rig.js` 0.3.0, take format 2; DIMENSOR backlog 4.143, brief from the motion-engine session): `warm` and `n` come from the rig's loop and duration (one helper shared with `bake()`), and `periodic` is re-derived from the take's own `ends` (the clean move's start and end position and pitch, new) and its base track yaws by bake's own seam test (one shared helper); a take that disagrees is refused. Format 1 takes are refused. No app saves a take.
