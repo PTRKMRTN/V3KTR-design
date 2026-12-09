@@ -36,12 +36,13 @@ async function measure(c, shot) {
     writeFileSync(file, page(c, app)); await p.goto(pathToFileURL(file).href);
     await p.evaluate(() => document.fonts.load('12px Manrope')); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(60);
     const q = (sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { x: r.x, y: r.y, w: r.width, h: r.height, bg: cs.backgroundColor, color: cs.color, op: cs.opacity }; }, sel);
-    const tok = await p.evaluate(() => { const s = getComputedStyle(document.body); return { acc: s.getPropertyValue('--accent').trim(), bg3: s.getPropertyValue('--bg-3').trim(), bg4: s.getPropertyValue('--bg-4').trim(), hov: s.getPropertyValue('--hover').trim(), on: s.getPropertyValue('--on-accent').trim() }; });
+    const tok = await p.evaluate(() => { const s = getComputedStyle(document.body); return { tx1: s.getPropertyValue('--tx-1').trim(), acc: s.getPropertyValue('--accent').trim(), bg3: s.getPropertyValue('--bg-3').trim(), bg4: s.getPropertyValue('--bg-4').trim(), hov: s.getPropertyValue('--hover').trim(), on: s.getPropertyValue('--on-accent').trim() }; });
     const toRgb = (hex) => { const n = parseInt(hex.replace('#', ''), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
     const dlg = '.vk-modal .vk-check';
     const box = await q(dlg + ' .vk-check__box'), lab = await q(dlg), msg = await q('.vk-modal__msg'), t = await q(dlg + ' .vk-check__t');
     ok(box && box.w === 16 && box.h === 16, `${app}: the box is 16 x 16 (${box && box.w}x${box && box.h})`);
     ok(near(rgb(box.bg), toRgb(tok.bg3)), `${app}: an unticked box rests on --bg-3 (${box.bg})`);
+    ok(near(rgb(t.color), toRgb(tok.tx1)), `${app}: the label is --tx-1 (${t.color})`);
     ok(lab.h >= 26 - 0.5, `${app}: the row is at least --row-h tall (${lab.h})`);
     ok(Math.abs(box.x - (msg.x + 18)) <= 1 && Math.abs(t.x - (box.x + 16 + 9)) <= 1, `${app}: in a dialog the box starts on the 18px inset, the label 9px after it (${box.x - msg.x}, ${t.x - box.x - 16})`);
     // click on the words toggles the real checkbox; the box fills with the accent
@@ -89,6 +90,7 @@ const MUTANTS = [
   ['disabled not dimmed', mut('.vk-check:has(> .vk-check__in:disabled){opacity:.38;cursor:not-allowed;}', '.vk-check:has(> .vk-check__in:disabled){cursor:not-allowed;}'), /disabled tick box is dimmed/],
   ['disabled still hovers', mut('.vk-check[aria-disabled="true"]:hover .vk-check__box,.vk-check:has(> .vk-check__in:disabled):hover .vk-check__box{background:var(--bg-3);}', ''), /disabled box takes no hover/],
   ['the dialog inset taken out', mut('.vk-modal > .vk-check{padding:0 18px 14px;}', ''), /on the 18px inset/],
+  ['the label dimmed to --tx-3', mut('min-height:var(--row-h);position:relative;font-size:12px;color:var(--tx-1);', 'min-height:var(--row-h);position:relative;font-size:12px;color:var(--tx-3);'), /label is --tx-1/],
   ['no lighter box in a row', mut('.vk-row .vk-check__box{background:var(--bg-4);}', ''), /inside a row the box rests on --bg-4/],
 ];
 for (const [name, c, expect] of MUTANTS) {
