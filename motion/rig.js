@@ -231,14 +231,14 @@ export function createRig(opts = {}) {
     const me = ident();
     for (const f in me) if (k[f] !== me[f]) throw new Error(`rig: take was made with ${f} = ${k[f]}, this rig has ${me[f]}`);
     const sh = shape(), { n, m } = sh, d = k.data;
-    if (k.warm !== sh.warm) throw new Error(`rig: take has warm = ${k.warm}, this rig needs ${sh.warm}`);
-    if (k.n !== n) throw new Error(`rig: take has n = ${k.n}, this rig needs ${n}`);
+    if (k.warm !== sh.warm) throw new Error(`rig: take has warm = ${JSON.stringify(k.warm)}, this rig needs ${sh.warm}`);
+    if (k.n !== n) throw new Error(`rig: take has n = ${JSON.stringify(k.n)}, this rig needs ${n}`);
     if (k.m !== m || !(d instanceof Float64Array) || d.length !== 14 * n + 3 * (m + 1)) throw new Error('rig: take data has the wrong size');
     const e = k.ends;
     if (!(e instanceof Float64Array) || e.length !== 8) throw new Error('rig: take ends has the wrong size');
     const det = {}, sto = {}; CH.forEach((c, j) => { det[c] = d.slice(j * n, (j + 1) * n); sto[c] = d.slice((7 + j) * n, (8 + j) * n); });
     const Bp = d.slice(14 * n), periodic = seamClosed(e, Bp[0], Bp[3 * m]);
-    if (k.periodic !== periodic) throw new Error(`rig: take says periodic = ${k.periodic}, its own data says ${periodic}`);
+    if (k.periodic !== periodic) throw new Error(`rig: take says periodic = ${JSON.stringify(k.periodic)}, its own data says ${periodic}`);
     T = { det, sto, warm: sh.warm, n, m, Bp, periodic, ends: e.slice() };
     return api;
   }

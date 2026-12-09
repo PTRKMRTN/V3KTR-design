@@ -2,7 +2,7 @@
 // rig.import() uses no field of a take it has not checked (v0.41.229, rig.js 0.3.0, take format 2). Warm, n and m come from loop and duration
 // (one shared helper with bake()); periodic is re-derived from the take's own ends and base track (bake's own seam test, shared) and must match the claim.
 //  1. a take from export() round-trips bit for bit on all 8 rigs, looped and one-shot, at 24 probe times;
-//  2. six planted faults in a take each make import() throw;
+//  2. six planted faults in a take (and a warm written as a string) each make import() throw;
 //  3. each guard, taken out of a copy of rig.js, lets its faults through (a guard that cannot fail proves nothing).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,6 +42,7 @@ function checks({ createRig, RIG_IDS }) {
     ['periodic: true on a one-shot take', sOpts, { ...shotTake, periodic: true }, /periodic/],
     ['one ends value moved by 1 mm on a periodic take', gOpts, { ...loopTake, ends }, /periodic/],
     ['v: 1', gOpts, { ...loopTake, v: 1 }, /take format/],
+    ['warm as the string "12" (the message must show it is a string)', gOpts, { ...loopTake, warm: String(loopTake.warm) }, /warm = "12"/],
   ];
   for (const [name, o, take, why] of FAULTS) {
     try { createRig({ ...o, take }); bad.push(`planted fault accepted: ${name}`); }
