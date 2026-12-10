@@ -40,15 +40,15 @@ export default {
       name: 'Add rail in a column of its own',
       since: '0.41.230',
       rule: 'AGENTS.md "An add rail in a column of its own"; interactions/rail-view.js',
-      classes: ['vk-rail-head', 'vk-rail-chips', 'vk-rail-item', 'vk-icon-tog', 'vk-tag', 'vk-group-label'],
-      note: "INCEPTOR's Canvas tab: a permanent 176px column (the window inset on both sides, so the rows have 132px) with the rail as it is anywhere else. Every name of a live row shows whole; a row tagged V1.1, V1.X or LATER (dimmed) may be cut to an ellipsis, its full name in the tip. Widths are the app's.",
+      classes: ['vk-rail-head', 'vk-rail-chips', 'vk-rail-item', 'vk-icon-tog', 'vk-group-label'],
+      note: "INCEPTOR's Canvas tab: a permanent 176px column (the window inset on both sides, so the rows have 132px) with the rail as it is anywhere else. Every name shows whole. A row for something not built yet is a plain disabled row, no version tag; its tip says why. Widths are the app's.",
       html: `<div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
   <div style="width:176px;box-sizing:border-box;background:var(--bg-1);padding:22px">
     <div class="vk-rail-head"><div class="vk-rail-chips"><button class="vk-chip vk-chip--group is-on">ALL</button><button class="vk-chip vk-chip--group" style="--gcol:var(--type-violet)">FIELDS</button></div><button class="vk-icon-tog" aria-label="Show icons">{{ic:railicons:15}}</button></div>
     <div class="vk-group-label" style="--gcol:var(--tx-1);padding:6px 0 4px">BRING IN</div>
     <button class="vk-rail-item" style="--gcol:var(--tx-1)">{{ic:image:14}}<span class="vk-rail-item__nm">Reference image</span></button>
     <button class="vk-rail-item" style="--gcol:var(--tx-1)">{{ic:depth:14}}<span class="vk-rail-item__nm">Differential growth</span></button>
-    <button class="vk-rail-item is-later" style="--gcol:var(--tx-1)" data-tip="Luminance mask" aria-label="Luminance mask">{{ic:doc:14}}<span class="vk-rail-item__nm">Luminance mask</span><span class="vk-tag">V1.X</span></button>
+    <button class="vk-rail-item" style="--gcol:var(--tx-1)" aria-disabled="true" data-tip="Luminance mask" data-tip-desc="Coming in a later version.">{{ic:doc:14}}<span class="vk-rail-item__nm">Luminance mask</span></button>
   </div>
   <p class="th-note" style="max-width:36ch">One column, 176px, in both views. The Canvas tab: rail 176, Layers 232, Properties 280, canvas 1232 at 1920.</p></div>`,
     },
@@ -56,18 +56,18 @@ export default {
       name: 'Rail view switch + filter chips',
       since: '0.41.124',
       rule: 'AGENTS.md "Rail view switch + filter chips"; interactions/rail-view.js',
-      classes: ['vk-rail-head', 'vk-rail-chips', 'vk-rail-item', 'vk-icon-tog', 'vk-tag', 'vk-group-title', 'vk-group-label'],
-      note: 'A head row: the group chips, then one toggle that flips icons-only and icon + label. Icons view = the app\'s tile grid (144px); labels view = rows (192px, or the icons rail if that is wider). Later rows dim; the depth star follows the name.',
+      classes: ['vk-rail-head', 'vk-rail-chips', 'vk-rail-item', 'vk-icon-tog', 'vk-group-title', 'vk-group-label'],
+      note: 'A head row: the group chips, then one toggle that flips icons-only and icon + label. Icons view = the app\'s tile grid (144px); labels view = rows (192px, or the icons rail if that is wider). A row not built yet is a disabled row with no tag; the depth star follows the name.',
       html: `<div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
   <div style="width:192px;background:var(--bg-1);padding:14px 11px">
     <div class="vk-rail-head"><div class="vk-rail-chips"><button class="vk-chip vk-chip--group is-on">ALL</button><button class="vk-chip vk-chip--group" style="--gcol:var(--type-rose)">REP</button><button class="vk-chip vk-chip--group" style="--gcol:var(--type-amber)">DEF</button><button class="vk-chip vk-chip--group" style="--gcol:var(--type-teal)">STY</button></div><button class="vk-icon-tog" aria-label="Show icons">{{ic:railicons:15}}</button></div>
     <div class="vk-group-label" style="--gcol:var(--type-rose);padding:6px 0 4px">REPLICATE</div>
     <button class="vk-rail-item" style="--gcol:var(--type-rose)">{{ic:dup:14}}<span class="vk-rail-item__nm">Repeat<i class="vk-rail-item__star">★</i></span></button>
     <button class="vk-rail-item" style="--gcol:var(--type-rose)">{{ic:flip:14}}<span class="vk-rail-item__nm">Mirror</span></button>
-    <button class="vk-rail-item is-later" style="--gcol:var(--type-rose)">{{ic:link:14}}<span class="vk-rail-item__nm">Connect</span><span class="vk-tag">V1.1</span></button>
+    <button class="vk-rail-item" style="--gcol:var(--type-rose)" aria-disabled="true" data-tip="Connect" data-tip-desc="Coming in a later version.">{{ic:link:14}}<span class="vk-rail-item__nm">Connect</span></button>
     <button class="vk-rail-item is-disabled" style="--gcol:var(--type-rose)">{{ic:grid3d:14}}<span class="vk-rail-item__nm">At maximum</span></button>
   </div>
-  <p class="th-note" style="max-width:36ch">Rest, star, later (V1.1) and disabled rows. The toggle's icon is the view it switches to.</p></div>`,
+  <p class="th-note" style="max-width:36ch">Rest, star, not-built-yet and at-maximum rows. The toggle's icon is the view it switches to.</p></div>`,
     },
     {
       name: 'Rail scroll hint',
