@@ -4,7 +4,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
 ## 0.41.232 (2026-12-10)
 
-- **Submenu, context menu and a dimmed tool tile** (INCEPTOR; they lived as local `in-` rules): `.vk-menu-sub`, `.vk-menu-more`, `.vk-menu-pop--ctx`, and `aria-disabled="true"` on `.vk-vtools__t` / `__bm` / `__o`. Same look as INCEPTOR draws today, with two differences: the tile dims by colour instead of opacity, so its focus ring stays bright; and `.is-left` now also works for a submenu inside a menu bar menu (INCEPTOR's local rule lost to the open-menu rule there). Adopting: drop `.in-sub*`, `.in-menu-sub`, `.in-ctx`'s box rules and the `.vk-vtools__*[aria-disabled]` opacity rule.
+- **Submenu, context menu and a dimmed tool tile** (INCEPTOR; they lived as local `in-` rules): `.vk-menu-sub`, `.vk-menu-more`, `.vk-menu-pop--ctx`, and `aria-disabled="true"` on `.vk-vtools__t` / `__bm` / `__o`. Same look as INCEPTOR draws today, with two differences: the tile dims by colour instead of opacity, so its focus ring stays bright (a tool that is on and unusable still shows it is on); and `.is-left` now also works for a submenu inside a menu bar menu (INCEPTOR's local rule lost to the open-menu rule there). Adopting: drop `.in-sub*`, `.in-menu-sub`, `.in-ctx`'s box rules and the `.vk-vtools__*[aria-disabled]` opacity rule.
 
 ## 0.41.231 (2026-12-09)
 

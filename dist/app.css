@@ -1124,6 +1124,11 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-vtools__t[aria-disabled="true"],.vk-vtools__bm[aria-disabled="true"],.vk-vtools__o[aria-disabled="true"]{color:color-mix(in srgb,var(--tx-1) 40%,transparent);cursor:default;}
 .vk-vtools__t[aria-disabled="true"]:hover,.vk-vtools__o[aria-disabled="true"]:hover{background:var(--bg-3);color:color-mix(in srgb,var(--tx-1) 40%,transparent);}
 .vk-vtools__bm[aria-disabled="true"]:hover{background:none;color:color-mix(in srgb,var(--tx-1) 40%,transparent);}
+/* On AND unusable: which one is on still shows (a checked option keeps its fill, a pressed tool the accent, a text tile its bar). */
+.vk-vtools__o[aria-checked="true"][aria-disabled="true"],.vk-vtools__o[aria-checked="true"][aria-disabled="true"]:hover{background:var(--accent);color:color-mix(in srgb,var(--on-accent) 55%,var(--accent));}
+.vk-vtools__t[aria-pressed="true"][aria-disabled="true"],.vk-vtools__t[aria-pressed="true"][aria-disabled="true"]:hover{color:color-mix(in srgb,var(--accent) 45%,transparent);}
+.vk-vtools__t--val[aria-pressed="true"][aria-disabled="true"],.vk-vtools__t--val[aria-pressed="true"][aria-disabled="true"]:hover{color:color-mix(in srgb,var(--tx-1) 40%,transparent);}
+.vk-vtools__bm[aria-checked="true"][aria-disabled="true"]:hover{background:var(--vk-push-on);}
 .vk-vtools__sep{align-self:stretch;height:1px;background:var(--line);margin:4px 2px;}
 
 /* Brush cursor ring (v0.41.110; was PROCESSOR .paint-ring, DIMENSOR .fab-ring): a circle that follows the pointer over the viewport while a brush tool is active.
