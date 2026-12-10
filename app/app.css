@@ -1273,14 +1273,16 @@ button.vk-tag--sx:focus-visible{outline:var(--focus-ring);outline-offset:var(--f
 
 /* A SLIDER ROW WITH A DRIVE SLOT (v0.41.236; INCEPTOR's .in-pchip, lifted). The slot says what moves a setting: a link icon alone when nothing does,
    the icon and the source's name when something does. .vk-drive-row > .vk-scrub + button.vk-drive (the link icon, .vk-drive__name; .is-driven, .is-on).
-   The setting's own name stays whole: the source's name takes the room left over, up to half the row, and gives way first (flex-shrink 1000). */
+   The setting's own name stays whole: the source's name takes the room left over, up to half the row, and is the only part that gives way until the slot is at its floor. */
 .vk-drive-row{display:flex;align-items:stretch;gap:2px;height:var(--row-h);margin:3px 0;}
 .vk-drive-row[hidden],.vk-drive[hidden]{display:none;}
-.vk-drive-row > .vk-scrub{flex:1 1 auto;min-width:0;margin:0;}
+.vk-drive-row > .vk-scrub{flex:1 0 auto;min-width:0;max-width:100%;margin:0;}   /* never shrinks by a share of the squeeze (0.1px was enough to cut the name); capped only for the slot's floor */
+.vk-drive-row:has(> .vk-drive:not([hidden])) > .vk-scrub{max-width:calc(100% - var(--row-h) - 2px);}
+.vk-drive-row:has(> .vk-drive.is-driven:not([hidden])) > .vk-scrub{max-width:calc(100% - 66px);}
 .vk-drive-row .vk-scrub__label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .vk-drive-row .vk-scrub__val{flex:none;padding-left:8px;white-space:nowrap;}
 .vk-drive-row--none .vk-scrub__val{padding-right:calc(11px + var(--row-h));}   /* no slot, in a list that has them: the value lines up with the others */
-.vk-drive{flex:0 1000 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;min-width:var(--row-h);max-width:50%;
+.vk-drive{flex:0 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;min-width:var(--row-h);max-width:50%;
   padding:0;border:0;background:var(--bg-2);color:var(--tx-1);font:var(--fs-ctrl) var(--mono);cursor:pointer;}
 .vk-drive > svg{display:block;flex:none;}
 .vk-drive__name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.01em;}

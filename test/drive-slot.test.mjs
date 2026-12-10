@@ -24,8 +24,12 @@ const tags = ROWS.match(/<button[^>]*class="vk-drive[^"]*"[^>]*>/g);
 assert.ok(tags.length === 4 && tags.every((t) => / data-tip="[^"]+" data-tip-desc="[^"]+"/.test(t) && / aria-label="[^"]+"/.test(t)), 'every slot has a tip, a description and a name');
 
 const layer = (id, cls) => `<div class="vk-layer${cls}" id="${id}"><span class="vk-layer__name">Dither<small>Mono · Bayer 4x4</small></span></div>`;
+// rows for the width sweep: [setting, value, source ('' = nothing drives it)]
+const LONG = 'Audio level from the second track +1';
+const SWEPT = [['Pulse amount', '0.20', LONG], ['Spacing', '3.5 %', LONG], ['Smoothing', '0.00', LONG], ['Stroke width', '12.0 px', 'Audio level'], ['Rotation speed', '45 °', 'Wave loop'], ['Spacing', '3.5 %', 'LFO'], ['A setting with a very long name indeed', '100 %', 'LFO'], ['A setting with a very long name indeed', '100 %', LONG], ['A setting with a very long name indeed', '100 %', '']];
+const SWEEP = `<div id="sweep" style="width:424px">${SWEPT.map(([n, v, src]) => `<div class="vk-drive-row"><div class="vk-scrub"><span class="vk-scrub__label">${n}</span><span class="vk-scrub__val">${v}</span></div><button type="button" class="vk-drive${src ? ' is-driven is-on' : ''}">${menuIconSvg('link', 14)}<span class="vk-drive__name">${src}</span></button></div>`).join('')}<div class="vk-drive-row vk-drive-row--none"><div class="vk-scrub"><span class="vk-scrub__label">A setting with a very long name indeed</span><span class="vk-scrub__val">100 %</span></div></div></div>`;
 const page = (css) => `<!doctype html><meta charset=utf-8><style>${css}</style><body data-app="inceptor" style="margin:0;padding:20px;background:var(--bg-1);color:var(--tx-0);font:12px var(--sans)">
-${ROWS}<div style="width:300px;margin-top:20px">${layer('l1', '')}${layer('l2', ' is-active')}</div><div id="probe"></div><div id="away" style="height:30px">away</div>`;
+${ROWS}${SWEEP}<div style="width:300px;margin-top:20px">${layer('l1', '')}${layer('l2', ' is-active')}</div><div id="probe"></div><div id="away" style="height:30px">away</div>`;
 
 const rgb = (s) => { const m = s.match(/-?[\d.]+(e-?\d+)?/g).map(Number); return s.startsWith('color(') ? m.slice(0, 3).map((v) => v * 255) : m.slice(0, 3); };
 const lum = (c) => c.map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
@@ -73,6 +77,31 @@ async function measure(css, sheet) {
   await p.focus('#rows > .vk-drive-row:nth-child(1) .vk-scrub');
   await p.keyboard.press('Tab');
   need(await p.evaluate(() => { const c = document.activeElement, s = getComputedStyle(c); return c.classList.contains('vk-drive') && s.outlineStyle !== 'none' && parseFloat(s.outlineOffset) === -2; }), 'the keyboard ring sits inside the slot');
+
+  // every width from 150 to 424px: the setting's name is cut only once the slot is at its floor, and the slot always ends the row.
+  // The text is measured with a Range: scrollWidth rounds to whole pixels and misses the 0.1px that is enough to draw an ellipsis.
+  const swept = await p.evaluate(() => {
+    const box = document.getElementById('sweep'), out = { cut: [], end: [], floor: [] };
+    for (let w = 150; w <= 424; w++) {
+      box.style.width = w + 'px';
+      for (const [i, row] of [...box.children].entries()) {
+        const label = row.querySelector('.vk-scrub__label'), chip = row.querySelector('.vk-drive');
+        if (!chip) { if (row.querySelector('.vk-scrub').getBoundingClientRect().right - row.getBoundingClientRect().right > 0.6) out.end.push(`${w}px row ${i} (no slot)`); continue; }
+        const range = document.createRange(); range.selectNodeContents(label);
+        const ls = getComputedStyle(label);   // the room for the text is the box less its padding
+        const over = range.getBoundingClientRect().width - (label.getBoundingClientRect().width - parseFloat(ls.paddingLeft) - parseFloat(ls.paddingRight));
+        const cw = chip.getBoundingClientRect().width, floor = chip.classList.contains('is-driven') ? 64 : 26;
+        if (over > 0.005 && cw > floor + 0.5) out.cut.push(`${w}px row ${i}`);
+        if (Math.abs(chip.getBoundingClientRect().right - row.getBoundingClientRect().right) > 0.6) out.end.push(`${w}px row ${i}`);
+        if (cw < floor - 0.5) out.floor.push(`${w}px row ${i}`);
+      }
+    }
+    box.style.width = '424px';
+    return out;
+  });
+  need(!swept.cut.length, `the setting name is cut while the slot has room: ${swept.cut.length} cases, first ${swept.cut[0]}`);
+  need(!swept.end.length, `the slot does not end its row: ${swept.end[0]}`);
+  need(!swept.floor.length, `the slot is under its floor: ${swept.floor[0]}`);
 
   // narrow rows: the setting's name wins, then the source gives way down to a readable stub
   await p.evaluate(() => { document.getElementById('rows').style.width = '236px'; });
@@ -128,7 +157,11 @@ say(!real.length, 'the real CSS' + (real.length ? ': ' + real.join(' | ') : ''))
 const MUTANTS = [
   ['source name capped at 35% again', 'max-width:50%;', 'max-width:35%;'],
   ['no cap on the source name', 'max-width:50%;', ''],
-  ['the source does not give way first', '.vk-drive{flex:0 1000 auto;', '.vk-drive{flex:none;'],
+  ['the source does not give way', '.vk-drive{flex:0 1 auto;', '.vk-drive{flex:none;'],
+  ['the slider shrinks by a share again', '.vk-drive-row > .vk-scrub{flex:1 0 auto;', '.vk-drive-row > .vk-scrub{flex:1 1 auto;'],
+  ['a long setting name pushes the row out', 'min-width:0;max-width:100%;margin:0;}', 'min-width:0;margin:0;}'],
+  ['no room kept for an empty slot', '.vk-drive-row:has(> .vk-drive:not([hidden])) > .vk-scrub{max-width:calc(100% - var(--row-h) - 2px);}', ''],
+  ['no room kept for a driven slot', '.vk-drive-row:has(> .vk-drive.is-driven:not([hidden])) > .vk-scrub{max-width:calc(100% - 66px);}', ''],
   ['no stub for a driven slot', '.vk-drive.is-driven{min-width:64px;', '.vk-drive.is-driven{'],
   ['empty name takes room', '.vk-drive__name:empty{display:none;}', ''],
   ['setting name wraps', 'min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}\n.vk-drive-row .vk-scrub__val', 'min-width:0;}\n.vk-drive-row .vk-scrub__val'],
