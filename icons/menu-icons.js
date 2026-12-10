@@ -193,7 +193,23 @@ export const MENU_ICONS = {
   fmtPngSeq: '<path d="M7 7.500V4.500h13.500v11H17.500" opacity="0.6"/><rect x="3.500" y="7.500" width="14" height="12"/><path d="M3.500 17l4-4 3 3 2-2 5 4" opacity="0.6"/><circle cx="14" cy="11" r="1.300" fill="currentColor" stroke="none"/>',
   fmtPdf: '<path d="M6 3.500h8l4 4v13H6z"/><path d="M14 3.500v4h4" opacity="0.6"/><path d="M9 12h6M9 15h6M9 18h3" opacity="0.6"/>',
   // (end v0.41.228)
+  // A folder on the person's computer (v0.41.233, Patrick 2026-12-10, card DS-folder-icon: "Plain folder"); the folder panel and its menu rows.
+  folder: '<path d="M3.500 6H9.500L11.500 8.500H20.500V18.500H3.500Z"/>',
+  // (end v0.41.233)
 };
+// File format badge (v0.41.233; Patrick 2026-12-10, card DS-format-badge-set: "Use the badge set", from his own idea): one page for every format, the file extension in a
+// badge over its top left edge, the format's own drawing (fmtSvg … fmtPdf) in the page. 40 × 44, for a choice tile (.vk-pick__ic--badge), not for menus or rows.
+// `ext` is the file the person gets (json for Lottie, zip for a PNG sequence): letters and digits only, six at most. An unknown name or no extension gives ''.
+export function formatBadgeSvg(name, ext) {
+  const p = MENU_ICONS[name], t = String(ext || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (!p || !t) return '';
+  const w = Math.max(18, t.length * 5.4 + 5);
+  return `<svg viewBox="0 0 40 44" width="40" height="44" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
+    + '<path d="M8 11V2.500H29L37.500 11V41.500H8V24"/><path d="M29 2.500V11H37.500" opacity="0.6"/>'
+    + `<rect x="0.500" y="11" width="${w.toFixed(1)}" height="12" fill="currentColor" stroke="none"/>`
+    + `<text x="${(0.5 + w / 2).toFixed(1)}" y="20" text-anchor="middle" stroke="none" style="font-family:var(--mono,monospace);font-size:8.5px;font-weight:700;letter-spacing:0;fill:var(--bg-1,#212121)">${t}</text>`
+    + `<g transform="translate(14 23) scale(0.72)" stroke-width="1.8">${p}</g></svg>`;
+}
 export function menuIconSvg(name, size = 14) {
   const p = MENU_ICONS[name];
   return p ? `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>` : '';
