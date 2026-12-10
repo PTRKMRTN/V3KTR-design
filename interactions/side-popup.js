@@ -8,6 +8,7 @@
 // null is returned when this anchor's popup was already open: the press closed it.
 // It stays beside its row: it follows a scroll and a resize, keeps inside the window as its content grows, and closes when the row goes
 // or scrolls out of its own scroller. Esc, an outside press and Tab past either end close it. keep(target) = true: a press there is not outside.
+// A field inside gets Esc first; while a drag is held inside, Esc, Tab, a scroll or a redraw never close it (it catches up on release).
 // One popup at a time (with the colour picker), so a popup holds no control that opens another.
 // NO IMPORTS (it vendors flat); top-level names are prefixed sdp / SDP_.
 
@@ -32,15 +33,21 @@ export function openSidePopup(anchor, opts = {}) {
   const body = doc.createElement('div'); body.className = 'vk-sidepop__body'; el.appendChild(body);
   doc.body.appendChild(el);
 
-  let shut = false, marked = null, side = null;
+  let shut = false, marked = null, side = null, held = false, scroller = null;   // held: a pointer is down inside, so a drag may be open and nothing closes the popup
   const mark = (a) => { if (marked && marked !== a) marked.setAttribute('aria-expanded', 'false'); marked = a; if (a) { a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-expanded', 'true'); } };
+
+  const outOfSight = (row, r) => {                            // of the scroller it last moved in
+    if (!scroller || !scroller.contains(row)) return false;
+    const s = scroller.getBoundingClientRect();
+    return r.bottom <= s.top || r.top >= s.bottom;
+  };
 
   function place() {
     if (shut) return;
     const row = rowNow();
-    if (!row || !row.isConnected) { close(); return; }
-    const r = row.getBoundingClientRect();
-    if (!r.width && !r.height) { close(); return; }          // its panel or tab is hidden
+    const r = row && row.isConnected ? row.getBoundingClientRect() : null;
+    const lost = !r || (!r.width && !r.height) || outOfSight(row, r);   // removed, its panel or tab hidden, or scrolled away
+    if (lost) { if (!held) close(); return; }
     mark(anchorNow());
     const w = el.offsetWidth, h = el.offsetHeight, vw = win.innerWidth, vh = win.innerHeight;
     if (!side) {                                              // chosen once, so growing content never makes it jump across
@@ -58,14 +65,21 @@ export function openSidePopup(anchor, opts = {}) {
     if (el.contains(e.target) || (a && a.contains(e.target)) || (opts.keep && opts.keep(e.target))) return;
     close();
   };
-  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); back(); } };
+  const esc = (e) => { e.preventDefault(); e.stopPropagation(); close(); back(); };
+  const onKey = (e) => {
+    if (e.key !== 'Escape') return;
+    if (held) { e.preventDefault(); e.stopPropagation(); return; }                              // never close under a drag
+    if (el.contains(e.target) && e.target.matches('input, textarea, select')) return;   // a field cancels itself first
+    esc(e);
+  };
+  const release = () => { if (!held) return; held = false; win.setTimeout(place, 0); };   // after the control has had its release
+  const onMove = (e) => { if (!e.buttons) release(); };
+  el.addEventListener('pointerdown', (e) => { if (!e.target.closest('select')) held = true; }, true);   // a select's own list swallows the release
+  el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) esc(e); });   // a field that did not take it
   const onScroll = (e) => {
     const t = e.target, row = rowNow();
     if (el.contains(t)) return;
-    if (row && t !== doc && t.contains(row)) {                // the row's own scroller: out of sight means closed
-      const r = row.getBoundingClientRect(), s = t.getBoundingClientRect();
-      if (r.bottom <= s.top || r.top >= s.bottom) { close(); return; }
-    }
+    if (row && t !== doc && t.contains(row)) scroller = t;   // the row's own scroller
     place();
   };
   el.addEventListener('keydown', (e) => {
@@ -73,7 +87,7 @@ export function openSidePopup(anchor, opts = {}) {
       const list = [...el.querySelectorAll(SDP_FOCUSABLE)].filter((n) => !n.disabled && n.tabIndex >= 0 && n.getClientRects().length);
       const at = doc.activeElement;
       const leaving = e.shiftKey ? (at === el || at === list[0]) : (!list.length || at === list[list.length - 1]);
-      if (leaving) { e.preventDefault(); close(); back(); }
+      if (leaving) { e.preventDefault(); if (!held) { close(); back(); } }
     } else if (SDP_HELD.includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation();
   });
 
@@ -82,6 +96,7 @@ export function openSidePopup(anchor, opts = {}) {
     const inside = el.contains(doc.activeElement);
     doc.removeEventListener('pointerdown', onDown, true); doc.removeEventListener('keydown', onKey, true);
     doc.removeEventListener('scroll', onScroll, true); win.removeEventListener('resize', place);
+    doc.removeEventListener('pointerup', release, true); doc.removeEventListener('pointercancel', release, true); doc.removeEventListener('pointermove', onMove, true);
     grown.disconnect(); el.remove();
     const a = anchorNow(); if (a) a.setAttribute('aria-expanded', 'false'); if (marked && marked !== a) marked.setAttribute('aria-expanded', 'false');
     if (inside) back();
@@ -89,6 +104,7 @@ export function openSidePopup(anchor, opts = {}) {
     if (opts.onClose) opts.onClose();
   }
 
+  doc.addEventListener('pointerup', release, true); doc.addEventListener('pointercancel', release, true); doc.addEventListener('pointermove', onMove, true);
   const grown = new win.ResizeObserver(() => place());
   doc.addEventListener('pointerdown', onDown, true); doc.addEventListener('keydown', onKey, true);
   doc.addEventListener('scroll', onScroll, true); win.addEventListener('resize', place);

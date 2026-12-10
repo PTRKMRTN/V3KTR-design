@@ -44,6 +44,7 @@ async function measure(css, src, cpk, sheet) {
   }, [Buffer.from(src).toString('base64'), Buffer.from(cpk).toString('base64')]);
   const ev = (f, a) => p.evaluate(f, a);
   const wait = (ms = 60) => p.waitForTimeout(ms);
+  const until = (f) => p.waitForFunction(f, null, { timeout: 2000 }).catch(() => {});   // layout work on a cold page can take most of a second
   const open = () => ev(() => document.querySelectorAll('.vk-sidepop').length);
   const rect = (sel) => ev((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, b: r.bottom }; }, sel);
   const css1 = (sel, prop) => ev(([s, k]) => getComputedStyle(document.querySelector(s))[k], [sel, prop]);
@@ -87,7 +88,7 @@ async function measure(css, src, cpk, sheet) {
   await ev(() => { nclosed = 0; h.close(); h.close(); }); need(await ev(() => nclosed === 1 && h.isOpen === false), 'close() runs onClose once');
   // growth stays on screen and on the same side
   await ev(() => { openAt(5); }); await wait(); const before = await rect('.vk-sidepop');
-  await ev(() => { for (let i = 0; i < 6; i++) h.body.insertAdjacentHTML('afterbegin', signal()); }); await wait(120);
+  await ev(() => { for (let i = 0; i < 6; i++) h.body.insertAdjacentHTML('afterbegin', signal()); }); await until(() => document.querySelector('.vk-sidepop').getBoundingClientRect().bottom <= 694.5);
   const grown = await rect('.vk-sidepop');
   need(grown.h > before.h + 100 && grown.b <= 700 - 6 + .5 && grown.y >= 5.5 && Math.abs(grown.x - before.x) < 1, `grows up the window and stays inside it (${Math.round(grown.y)} to ${Math.round(grown.b)})`);
   await ev(() => { for (let i = 0; i < 12; i++) h.body.insertAdjacentHTML('afterbegin', signal()); }); await wait(120);
@@ -95,9 +96,9 @@ async function measure(css, src, cpk, sheet) {
   await ev(() => { h.el.scrollTop = 60; }); await wait(); need(await open() === 1 && await ev(() => h.el.scrollTop === 60), 'scrolling inside it keeps it open');
   await ev(() => h.close());
   // follows the panel
-  await ev(() => openAt(5)); await wait(); await ev(() => { panel.scrollTop = 40; }); await wait(100);
+  await ev(() => openAt(5)); await wait(); await ev(() => { panel.scrollTop = 40; }); await until(() => Math.abs(document.querySelector('.vk-sidepop').getBoundingClientRect().y - document.getElementById('row5').getBoundingClientRect().y) < 1);
   need(Math.abs((await rect('.vk-sidepop')).y - (await rect('#row5')).y) < 1, 'follows its row when the panel scrolls');
-  await ev(() => { panel.scrollTop = 600; }); await wait(100); need(await open() === 0, 'closes when the row scrolls out of the panel');
+  await ev(() => { panel.scrollTop = 600; }); await until(() => !document.querySelector('.vk-sidepop')); need(await open() === 0, 'closes when the row scrolls out of the panel');
   await ev(() => { panel.scrollTop = 0; }); await wait();
   // an app that redraws
   await ev(() => openAt(4, { fn: true })); await wait();
@@ -111,6 +112,33 @@ async function measure(css, src, cpk, sheet) {
   const e = await rect('.vk-sidepop'), er = await rect('#edge'); need(e.x >= er.r && Math.abs(e.x - er.r - 6) < 1, `no room on the left: it opens on the right (${Math.round(e.x)} / ${Math.round(er.r)})`);
   await p.setViewportSize({ width: 1000, height: 520 }); await wait(120); need((await rect('.vk-sidepop')).b <= 514.5, 'a shorter window moves it back inside');
   await p.setViewportSize({ width: 1000, height: 700 }); await ev(() => h.close());
+  // a field cancels itself first
+  await ev(() => {
+    openAt(2); window.applied = 0; let cancelled = false; const i = document.createElement('input'); i.id = 'field'; i.value = '0';
+    i.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); cancelled = true; i.blur(); } });
+    i.addEventListener('blur', () => { if (!cancelled && i.value !== '0') applied++; });
+    h.body.prepend(i); i.focus();
+  });
+  await p.keyboard.type('55'); await p.keyboard.press('Escape'); await wait();
+  need(await open() === 1 && await ev(() => applied === 0), 'Esc cancels what was typed and the popup stays');
+  await p.keyboard.press('Escape'); await wait(); need(await open() === 0, 'the next Esc closes it');
+  await ev(() => openAt(2)); await wait(); await p.focus('.vk-sidepop .vk-select'); await p.keyboard.press('Escape'); await wait();
+  need(await open() === 0, 'a field that does not take Esc lets the popup close');
+  // while a drag is held inside, nothing closes it
+  const drag = async () => { const s = await rect('.vk-sidepop .vk-scrub'); await p.mouse.move(s.x + 10, s.y + 12); await p.mouse.down(); await p.mouse.move(s.x + 40, s.y + 12); };
+  await ev(() => openAt(2)); await wait(); await drag(); await p.keyboard.press('Escape'); await wait();
+  need(await open() === 1, 'Esc mid-drag does nothing');
+  await p.focus('.vk-sidepop__body > .vk-btn'); await p.keyboard.press('Tab'); await wait(); need(await open() === 1, 'Tab mid-drag does not close it');
+  await p.mouse.up(); await wait(); await p.keyboard.press('Escape'); await wait(); need(await open() === 0, 'after the release Esc closes it again');
+  await ev(() => openAt(5)); await wait(); await drag(); await ev(() => { panel.scrollTop = 600; }); await wait(250);
+  need(await open() === 1, 'a scroll mid-drag does not close it');
+  await p.mouse.up(); await until(() => !document.querySelector('.vk-sidepop')); need(await open() === 0, 'on release a row scrolled away closes it');
+  await ev(() => { panel.scrollTop = 0; }); await wait();
+  await ev(() => openAt(8)); await wait(); await drag(); await ev(() => { row8.remove(); h.place(); }); await wait();
+  need(await open() === 1, 'a redraw mid-drag does not close it');
+  await p.mouse.up(); await until(() => !document.querySelector('.vk-sidepop')); need(await open() === 0, 'on release a removed row closes it');
+  await ev(() => openAt(2)); await wait(); await ev(() => h.body.querySelector('select').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await p.keyboard.press('Escape'); await wait();
+  need(await open() === 0, 'a press on a picker does not count as a drag');
   // one popup at a time, with the colour picker
   await ev(() => openAt(2)); await wait(); await ev(() => { window.c = __c.openColourPopup(a3, { row: row3, value: '#336699' }); }); await wait();
   need(await open() === 0 && await ev(() => document.querySelectorAll('.vk-cpick-pop').length === 1), 'the colour popup closes the side popup');
@@ -134,15 +162,23 @@ try {
     ['a side with no room does not flip', subS("el.style.left = sdpClamp(side === 'left'", "side = 'left'; el.style.left = sdpClamp(side === 'left'")],
     ['growth is not followed', subS('grown.observe(el);', '')],
     ['a panel scroll is not followed', subS("doc.addEventListener('scroll', onScroll, true); win", 'win')],
-    ['a row out of sight stays open', subS('if (r.bottom <= s.top || r.top >= s.bottom) { close(); return; }', '')],
-    ['a hidden row stays open', subS('if (!r.width && !r.height) { close(); return; }', '')],
+    ['a row out of sight stays open', subS(' || outOfSight(row, r);', ';')],
+    ['a hidden row stays open', subS('(!r.width && !r.height) || ', '')],
     ['a resize is not followed', subS("win.addEventListener('resize', place);\n  doc.vkPopup", 'doc.vkPopup')],
     ['a redrawn anchor is not marked', subS('mark(anchorNow());', '')],
     ['a second press reopens it', subS('if (same) return null;', '')],
     ['an outside press does not close', subS("doc.addEventListener('pointerdown', onDown, true); doc.addEventListener('keydown'", "doc.addEventListener('keydown'")],
     ['keep() is ignored', subS(' || (opts.keep && opts.keep(e.target))', '')],
     ['focus does not return to the anchor', subS('if (a && a.isConnected) a.focus({ preventScroll: true });', '')],
-    ['Tab walks out and leaves it open', subS("if (leaving) { e.preventDefault(); close(); back(); }", '')],
+    ['Tab walks out and leaves it open', subS("if (leaving) { e.preventDefault(); if (!held) { close(); back(); } }", '')],
+    ['a field never gets Esc first', subS("if (el.contains(e.target) && e.target.matches('input, textarea, select')) return;", '')],
+    ['Esc in a field never closes', subS("if (e.key === 'Escape' && !e.defaultPrevented) esc(e);", '')],
+    ['Esc closes under a drag', subS('if (held) { e.preventDefault(); e.stopPropagation(); return; }', '')],
+    ['Tab closes under a drag', subS('if (!held) { close(); back(); }', 'close(); back();')],
+    ['a scroll or redraw closes under a drag', subS('if (!held) close(); return; }', 'close(); return; }')],
+    ['a release is not noticed', subS("doc.addEventListener('pointerup', release, true); doc.addEventListener('pointercancel', release, true); doc.addEventListener('pointermove', onMove, true);\n  const grown", 'const grown')],
+    ['nothing catches up after a release', subS('win.setTimeout(place, 0);', '')],
+    ['a picker press counts as a drag', subS("if (!e.target.closest('select')) held = true;", 'held = true;')],
     ['Delete reaches the app', subS("!e.altKey) e.stopPropagation();", '!e.altKey) { /* let it go */ }')],
     ['Ctrl+Z is swallowed', subS('SDP_HELD.includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey', 'true')],
     ['focus does not move to the popup', subS('el.focus({ preventScroll: true });\n  return', 'return')],
