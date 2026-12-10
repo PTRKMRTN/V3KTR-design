@@ -175,7 +175,6 @@
     "fmtMp4": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\"/><path d=\"M10 9v6l5-3z\"/><path d=\"M5.500 8h.01M5.500 12h.01M5.500 16h.01M18.500 8h.01M18.500 12h.01M18.500 16h.01\" opacity=\"0.6\"/>",
     "fmtWebm": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\"/><path d=\"M9.500 9v6l5-3z\"/><path d=\"M15 14.500h2v2h-2zM17 12.500h2v2h-2z\" opacity=\"0.6\"/>",
     "fmtPngSeq": "<path d=\"M7 7.500V4.500h13.500v11H17.500\" opacity=\"0.6\"/><rect x=\"3.500\" y=\"7.500\" width=\"14\" height=\"12\"/><path d=\"M3.500 17l4-4 3 3 2-2 5 4\" opacity=\"0.6\"/><circle cx=\"14\" cy=\"11\" r=\"1.300\" fill=\"currentColor\" stroke=\"none\"/>",
-    "fmtPdf": "<path d=\"M6 3.500h8l4 4v13H6z\"/><path d=\"M14 3.500v4h4\" opacity=\"0.6\"/><path d=\"M9 12h6M9 15h6M9 18h3\" opacity=\"0.6\"/>",
-    "folder": "<path d=\"M3.500 6H9.500L11.500 8.500H20.500V18.500H3.500Z\"/>"
+    "fmtPdf": "<path d=\"M6 3.500h8l4 4v13H6z\"/><path d=\"M14 3.500v4h4\" opacity=\"0.6\"/><path d=\"M9 12h6M9 15h6M9 18h3\" opacity=\"0.6\"/>"
   }
 }

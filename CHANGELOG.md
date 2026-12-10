@@ -5,7 +5,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 ## 0.41.233 (2026-12-10)
 
 - **File format badges** (Patrick, card DS-format-badge-set): `formatBadgeSvg(name, ext)` in `icons/menu-icons.js` and `.vk-pick__ic--badge`. One page shape per format with the file's extension in a badge and the existing drawing inside. INCEPTOR: swap the 16px icon span on the OUTPUT tiles for the badge span, passing each format's `ext`.
-- **`folder` icon** (Patrick, card DS-folder-icon: plain folder), for the folder panel.
+- **A folder is `open`** (Patrick, card DS-folder-icon: plain folder). The set already had it, so no new icon: the folder panel and its menu rows use `open`.
 
 ## 0.41.232 (2026-12-10)
 

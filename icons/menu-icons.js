@@ -193,9 +193,6 @@ export const MENU_ICONS = {
   fmtPngSeq: '<path d="M7 7.500V4.500h13.500v11H17.500" opacity="0.6"/><rect x="3.500" y="7.500" width="14" height="12"/><path d="M3.500 17l4-4 3 3 2-2 5 4" opacity="0.6"/><circle cx="14" cy="11" r="1.300" fill="currentColor" stroke="none"/>',
   fmtPdf: '<path d="M6 3.500h8l4 4v13H6z"/><path d="M14 3.500v4h4" opacity="0.6"/><path d="M9 12h6M9 15h6M9 18h3" opacity="0.6"/>',
   // (end v0.41.228)
-  // A folder on the person's computer (v0.41.233, Patrick 2026-12-10, card DS-folder-icon: "Plain folder"); the folder panel and its menu rows.
-  folder: '<path d="M3.500 6H9.500L11.500 8.500H20.500V18.500H3.500Z"/>',
-  // (end v0.41.233)
 };
 // File format badge (v0.41.233; Patrick 2026-12-10, card DS-format-badge-set: "Use the badge set", from his own idea): one page for every format, the file extension in a
 // badge over its top left edge, the format's own drawing (fmtSvg … fmtPdf) in the page. 40 × 44, for a choice tile (.vk-pick__ic--badge), not for menus or rows.
