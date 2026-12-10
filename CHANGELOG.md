@@ -2,6 +2,10 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.235 (2026-12-11)
+
+- **Folder panel** (Patrick 2026-12-10, card `DS-folder-panel-layout`: "List on the left"): the styles and rules for a panel of the person's own folders: `.vk-ab--compact` under the picture, a folder row with its state and remove control (`.vk-ab__folder`), the head with search, size slider, Expand and Hide, and a grid of the files with their names, never tinted. Specimen group Asset browser; rules AGENTS.md "Folder panel"; `node test/folder-panel.test.mjs`. The behaviour (`interactions/folder-library.js`) follows in its own release.
+
 ## 0.41.234 (2026-12-10)
 
 - **A popup beside a row** (Patrick, card DS-drive-editor: "Beside the row"; INCEPTOR's drive editor): new `interactions/side-popup.js` (`openSidePopup`) and `.vk-sidepop*`. The colour picker's surface and placement, for the settings of one row; it follows the row and stays on screen. INCEPTOR: add the file to `scripts/sync-design.mjs`.

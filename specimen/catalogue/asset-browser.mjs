@@ -7,6 +7,20 @@ const FONT_ROWS = [
 ];
 const fontRow = ([n, meta, pv, ff, cat, lic, nc, cur], i) => `<div class="vk-ab__row vk-ab__row--specimen${i === 1 ? ' is-selected' : ''}${cur ? ' is-current' : ''}" role="option" aria-selected="${i === 1}"><span class="vk-ab__lead${i === 0 ? ' is-on' : ''}" aria-hidden="true">★</span><span class="vk-ab__name"><b>${n}</b><small>${meta}</small></span><span class="vk-ab__prev" style="font-family:${ff}">${pv}</span><span class="vk-ab__cell">${cat}</span><span><span class="vk-tag vk-tag--lic${nc ? ' vk-tag--nc' : ''}">${lic}</span></span><button type="button" class="vk-btn vk-btn--compact vk-ab__act">Use</button></div>`;
 const chip = (t, on) => `<button type="button" class="vk-chip${on ? ' is-active' : ''}">${t}</button>`;
+import { menuIconSvg } from '../../icons/menu-icons.js';
+// the folder panel: stand-in paper textures drawn as SVG, a folder row and a file tile
+const PAPER = [['#ece3cc', 'cream-fine', 600, 600], ['#e6dabd', 'cream-fibre', 600, 900], ['#c6a572', 'kraft-rough', 900, 600], ['#d6d3cc', 'grey-coldpress', 600, 600], ['#dcc8a0', 'aged-blotch', 600, 600], ['#efe8d6', 'ivory-laid', 600, 600], ['#d8c493', 'parchment', 600, 600], ['#d3cdbe', 'warm-linen', 600, 600]];
+const paper = (i) => { const [c, , w, h] = PAPER[i % PAPER.length]; return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><rect width="100%" height="100%" fill="' + c + '"/><filter id="g"><feTurbulence baseFrequency="' + (0.5 + (i % 4) / 10) + '" seed="' + i + '"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .35 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>'); };
+const fileName = (i) => PAPER[i % PAPER.length][1] + '-' + String(i + 1).padStart(2, '0') + '.jpg';
+const fileTile = (i, sel) => `<button type="button" class="vk-thumb vk-thumb--card vk-thumb--sq vk-thumb--true-colour${sel ? ' is-selected' : ''}" role="option" aria-selected="${!!sel}" aria-label="${fileName(i)}" data-tip="${fileName(i)}" data-tip-desc="1.8 MB" draggable="true"><span class="vk-thumb__pic"><img src="${paper(i)}" alt=""></span><span class="vk-thumb__label">${fileName(i)}</span><span class="vk-thumb__chk" aria-hidden="true">✓</span></button>`;
+const waitingTile = (i) => `<button type="button" class="vk-thumb vk-thumb--card vk-thumb--sq vk-thumb--true-colour" role="option" aria-selected="false" aria-label="${fileName(i)}" data-tip="${fileName(i)}" data-tip-desc="1.8 MB"><span class="vk-thumb__pic is-empty"></span><span class="vk-thumb__label">${fileName(i)}</span></button>`;
+const folderWhy = (note) => ({ 'needs OK': 'Click, then Allow, to read it again.', 'not found': 'Moved or renamed? Remove it and add it again.', 'reading…': 'Still reading its files.' }[note] || note + ' images');
+const folder = (name, note, sel) => `<div class="vk-row${sel ? ' is-selected' : ''}"><button type="button" class="vk-ab__folder" aria-pressed="${!!sel}" data-tip="${name}" data-tip-desc="${folderWhy(note)}"><span class="vk-row__label">${name}</span><span class="vk-row__note">${note}</span></button><button type="button" class="vk-row__ctl" aria-label="Remove ${name} from the list" data-tip="Remove from the list" data-tip-desc="The files stay where they are.">${menuIconSvg('x', 14)}</button></div>`;
+const folders = (rows) => `<div class="vk-ab__filters vk-frame"><div class="vk-scroll"><h3 class="vk-sec-head">My folders</h3>${rows}<button type="button" class="vk-btn vk-ab__add">Add folder…</button><p class="vk-hint">Files stay where they are. Nothing is copied or uploaded.</p></div><div class="vk-fsep vk-fsep--r"></div></div>`;
+const filesHead = (title, sum, stop) => `<div class="vk-frame-head"><div class="vk-ab__search"><h3 class="vk-sec-head">${title}</h3><span class="vk-ab__sum">${sum}</span>${stop ? '<button type="button" class="vk-btn">Stop</button>' : ''}<input class="vk-input vk-ab__q" placeholder="Search names" aria-label="Search names"><div class="vk-scrub vk-ab__size" style="--fill:40%" role="slider" tabindex="0" aria-label="Size" aria-valuemin="80" aria-valuemax="160" aria-valuenow="112"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Size</span><span class="vk-scrub__val">112 px</span></div><button type="button" class="vk-btn">Expand</button><button type="button" class="vk-btn vk-btn--sm vk-btn--ic" aria-expanded="true"><span class="vk-menu-ic" aria-hidden="true">${menuIconSvg('down', 14)}</span>Hide folders</button></div></div>`;
+const folderPanel = (left, main, label) => `<div style="overflow:auto;background:var(--bg-1)"><div class="vk-ab vk-ab--compact" style="min-width:880px" role="region" aria-label="${label}">${left}<div class="vk-ab__main vk-frame">${main}</div></div></div>`;
+const folderMsg = (title, body, action) => `<div class="vk-scroll vk-ab__grid"><div class="vk-ab__msg"><div class="vk-empty"><div class="vk-empty__title">${title}</div><div class="vk-empty__body">${body}</div><button type="button" class="vk-btn">${action}</button></div></div></div>`;
+const range = (a, b) => Array.from({ length: b - a }, (_, k) => a + k);
 export default {
   name: 'Asset browser',
   blurb: 'The shape a browsable-asset panel (fonts, sounds, icons, media) expands into, and the licence parts that go with it. Each app keeps its own logic inside it.',
@@ -52,6 +66,24 @@ export default {
       classes: ['vk-ab__msg', 'vk-empty__body'],
       note: 'The words of an empty view standing where the rows would, at the list\'s left: a normal line length, not a narrow panel\'s.',
       html: `<div style="width:700px;padding:0 14px 14px"><div class="vk-ab__msg"><div class="vk-empty"><div class="vk-empty__title">No favourites yet</div><div class="vk-empty__body">Press the star beside a sound to keep it here. Favourites stay on this computer, in this browser.</div></div></div></div>`,
+    },
+    {
+      name: 'Folder panel: folders on the left, their files on the right',
+      use: 'A panel that shows pictures (or video and sound) straight from folders on the person\'s computer: add a folder, pick a file, drag it into the app.',
+      rule: 'AGENTS.md "Folder panel"',
+      classes: ['vk-ab--compact', 'vk-ab__folder', 'vk-ab__add', 'vk-ab__size', 'vk-ab__grid'],
+      note: 'A picked file is never tinted: its name turns solid and a tick shows. The × shows on the picked folder, under the pointer or on the keyboard.',
+      html: folderPanel(folders(folder('Paper textures', '84', true) + folder('Brand photos 2026', 'needs OK') + folder('Film scans', '212')),
+        filesHead('Paper textures', '84 images') + `<div class="vk-scroll vk-ab__grid" role="listbox" aria-label="Files in Paper textures"><div class="vk-ab__group">Fine</div><div class="vk-tilegrid" style="--tile-min:112px">${range(0, 8).map((i) => fileTile(i, i === 2)).join('')}</div><div class="vk-ab__group">Rough</div><div class="vk-tilegrid" style="--tile-min:112px">${range(8, 12).map((i) => fileTile(i)).join('') + range(12, 16).map(waitingTile).join('')}</div></div>`, 'Folders'),
+    },
+    {
+      name: 'Folder panel: no folders yet, a folder that needs OK, and reading a folder',
+      use: 'The folder panel before anything is added, and after a return visit when the browser asks again.',
+      rule: 'AGENTS.md "Folder panel"',
+      classes: ['vk-ab--compact', 'vk-ab__msg', 'vk-ab__folder'],
+      html: folderPanel(folders(''), folderMsg('No folders yet', 'Add a folder from your computer. Its files stay where they are.', 'Add folder…'), 'Folders, empty')
+        + folderPanel(folders(folder('Brand photos 2026', 'needs OK', true) + folder('Film scans', 'not found')), folderMsg('Brand photos 2026 needs your OK', 'Your browser asks again before it reads this folder.', 'Allow…'), 'Folders, one needs OK')
+        + folderPanel(folders(folder('Film scans', 'reading…', true)), filesHead('Film scans', 'Reading… 212 files', true) + `<div class="vk-scroll vk-ab__grid" role="listbox" aria-label="Files in Film scans"><div class="vk-tilegrid" style="--tile-min:112px">${range(0, 7).map(waitingTile).join('')}</div></div>`, 'Folders, reading'),
     },
     {
       name: 'Licence tags: open and limiting',

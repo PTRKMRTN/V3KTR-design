@@ -97,3 +97,34 @@ button.vk-ab__lead:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-lic a{color:var(--tx-1);font-size:var(--fs-row);text-decoration:underline;cursor:pointer;}   /* v0.41.201: the Source link, same as .vk-store-detail a; the browser blue failed axe on --bg-3 (INCEPTOR) */
 .vk-lic a:hover{color:var(--tx-0);}
 .vk-lic__text{margin:8px 0 0;padding:8px 10px;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-word;background:var(--bg-1);color:var(--tx-1);font:10px/1.5 var(--mono);user-select:text;}
+
+/* THE FOLDER PANEL (v0.41.235; Patrick 2026-12-10, card `DS-folder-panel-layout`: "List on the left"; spec V3KTR-COWORK notes/SUITE-FOLDER-LIBRARY-SPEC-2026-12-09.md; rules AGENTS.md "Folder panel").
+   The shell again: the filters column lists the person's folders, the results are a grid of their files with the names under them. Compact (`.vk-ab--compact`) it sits under the picture, 348px high
+   (`--ab-h`); Expand opens the same markup full size. A folder row is a `.vk-row` holding the folder's own button (`.vk-ab__folder`: name, then the count or its state as `.vk-row__note`) and the
+   remove control (`button.vk-row__ctl`). A tile is `button.vk-thumb.vk-thumb--card.vk-thumb--sq.vk-thumb--true-colour`: the person's picture is never tinted; the label and the tick say it is picked. */
+.vk-ab--compact{--ab-fw:272px;height:var(--ab-h,348px);}
+.vk-ab__filters .vk-scroll > .vk-sec-head{margin:0 0 var(--sec-head-gap);}
+/* every row rule below is for a folder row only (one holding .vk-ab__folder): a filters column's other rows are left as they are */
+.vk-row:has(> .vk-ab__folder){padding-right:2px;}
+.vk-ab__folder{flex:1 1 auto;align-self:stretch;min-width:0;display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.vk-ab__folder:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
+.vk-ab__folder .vk-row__label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit;}
+.vk-row:has(> .vk-ab__folder):hover .vk-row__note,.vk-row.is-hover:has(> .vk-ab__folder) .vk-row__note{color:var(--tx-1);}
+:where(.vk-row:has(> .vk-ab__folder)) > button.vk-row__ctl{flex:none;display:grid;place-items:center;width:22px;height:22px;margin:0;padding:0;border:0;background:transparent;color:var(--tx-2);font:inherit;cursor:pointer;}
+/* the x waits for the pointer, the keyboard or the picked folder; its slot is always there, so nothing moves */
+.vk-row:has(> .vk-ab__folder):not(:hover):not(.is-hover):not(.is-selected):not(:focus-within) > button.vk-row__ctl{opacity:0;}
+.vk-ab__add{margin-top:8px;}
+.vk-ab__add ~ .vk-hint{margin:var(--sub-head-gap) 0 0;}
+
+/* the head of a folder's files: its name and count, then search, the size slider, Expand and Hide; it wraps in a narrow window */
+.vk-ab__search .vk-sec-head{margin:0;min-width:0;max-width:240px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vk-ab--compact .vk-ab__search{flex-wrap:wrap;min-height:var(--row-h);}
+.vk-ab--compact .vk-ab__q{flex:0 1 190px;margin-left:auto;}   /* the title, the count (and Stop while a folder is read) stay left; the tools go right */
+.vk-ab__size{flex:0 1 200px;min-width:140px;margin:0;}
+
+/* the files: a group label per sub folder, each followed by its own .vk-tilegrid (--tile-min is the size slider) */
+.vk-ab__grid > .vk-ab__group{padding:0 0 6px;}
+.vk-ab__grid .vk-thumb__pic{background:var(--bg-2);overflow:hidden;}   /* overflow: a portrait or landscape file never stretches its square tile */
+/* the keyboard ring sits inside the tile (a scrolling grid would cut an outer one), on a dark line so it reads on any picture */
+.vk-ab__grid .vk-thumb:focus-visible{outline:none;}
+.vk-ab__grid .vk-thumb:focus-visible::after{content:'';display:block;position:absolute;inset:0;opacity:1;mix-blend-mode:normal;background:none;border:var(--stroke) solid var(--bg-0);outline:var(--focus-ring);outline-offset:-2px;z-index:3;}
