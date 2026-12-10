@@ -235,4 +235,43 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
 
 mkdirSync(new URL('specimen/', root), { recursive: true });
 writeFileSync(new URL('specimen/index.html', root), html);
+// ---- The folder panel, working: specimen/folder-library.html. The real app CSS and the real module over stand-in folders, laid out as an app would
+// at 1920 x 1080. One file with the code inside it: the published specimen carries no interactions/ folder, and a page opened from disk cannot import.
+const inline = (file, names = []) => `<script type="module">\n${read(file)}\n${names.map((n) => `window.${n} = ${n};`).join(' ')}\n</script>`;
+const demo = `<!doctype html>
+<meta charset="utf-8">
+<title>V3KTR Design: folder panel</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+${core}
+${appCss}
+${themesCss}
+/* the demo's own layout (an app places the panel itself; not part of the system) */
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg-0);color:var(--tx-1);font:var(--fs-body)/1.5 var(--sans)}
+.demo{position:relative;display:flex;flex-direction:column;height:100%}
+.demo-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.demo-view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:var(--pad)}
+.demo-view img{max-width:100%;max-height:100%;object-fit:contain}
+.demo-over{position:absolute;inset:0}
+.demo-over:empty{display:none}
+</style>
+<body data-app="processor">
+<div class="demo">
+  <div class="vk-topbar"><div class="vk-brand">${logo('logo-v3ktr-processor.svg').replace('class="lg"', 'class="vk-brand-logo"')}</div><button type="button" class="vk-menu" id="demo-open" aria-pressed="true">Folders</button></div>
+  <div class="demo-body">
+    <div class="demo-view"><img id="demo-picture" alt="" hidden></div>
+    <div class="vk-status"><span>Folder panel demo, made-up folders</span><span id="demo-line"></span></div>
+    <div id="demo-folders"></div>
+    <div class="demo-over" id="demo-over"></div>
+  </div>
+</div>
+${inline('interactions/help.js', ['installTips'])}
+${inline('interactions/scroll-fade.js', ['scrollFade'])}
+${inline('interactions/folder-library.js', ['createFolderLibrary'])}
+${inline('specimen/folder-library.demo.js')}
+</body>
+`;
+writeFileSync(new URL('specimen/folder-library.html', root), demo);
+
 console.log(`specimen/index.html v${version}: ${groups.length} core groups, app ${appCss ? 'yes' : 'missing'}, site ${siteCss ? 'yes' : 'missing'}`);

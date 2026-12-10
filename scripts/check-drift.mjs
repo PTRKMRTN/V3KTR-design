@@ -24,15 +24,17 @@ const shown = read('specimen/index.html');
 for (const f of appFiles) check(shown.includes(read(f).trim()), `${f} is not whole in specimen/index.html (add it to the list in scripts/build-specimen.mjs and rebuild)`);
 
 // rebuilt comparisons: run the builder, see whether the output moved, and restore the committed copy either way
-for (const [built, script] of [['dist/app.css', 'build-dist.mjs'], ['specimen/index.html', 'build-specimen.mjs']]) {
-  const committed = read(built);
+for (const [outputs, script] of [[['dist/app.css'], 'build-dist.mjs'], [['specimen/index.html', 'specimen/folder-library.html'], 'build-specimen.mjs']]) {
+  const committed = outputs.map(read);
   execFileSync(process.execPath, [fileURLToPath(new URL('scripts/' + script, root))], { stdio: 'ignore' });
-  const rebuilt = read(built);
-  writeFileSync(new URL(built, root), committed);
-  check(rebuilt === committed, `${built} is stale: rebuild with scripts/${script} and commit it`);
+  outputs.forEach((built, i) => {
+    const rebuilt = read(built);
+    writeFileSync(new URL(built, root), committed[i]);
+    check(rebuilt === committed[i], `${built} is stale: rebuild with scripts/${script} and commit it`);
+  });
 }
 
-const SURFACES = ['dist/app.css', 'dist/site.css', 'specimen/index.html', 'fonts/fonts.css'];
+const SURFACES = ['dist/app.css', 'dist/site.css', 'specimen/index.html', 'specimen/folder-library.html', 'fonts/fonts.css'];
 for (const f of SURFACES) check(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(read(f)), `${f} loads Google Fonts (use fonts/fonts.css)`);
 
 const css = appFiles.map(read).join('\n');

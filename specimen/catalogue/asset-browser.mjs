@@ -72,7 +72,7 @@ export default {
       use: 'A panel that shows pictures (or video and sound) straight from folders on the person\'s computer: add a folder, pick a file, drag it into the app.',
       rule: 'AGENTS.md "Folder panel"',
       classes: ['vk-ab--compact', 'vk-ab__folder', 'vk-ab__add', 'vk-ab__size', 'vk-ab__grid'],
-      note: 'A picked file is never tinted: its name turns solid and a tick shows. The × shows on the picked folder, under the pointer or on the keyboard.',
+      note: 'A picked file is never tinted: its name turns solid and a tick shows. The × shows on the picked folder, under the pointer or on the keyboard. Working, with the real module and made-up folders: <a href="folder-library.html" style="color:var(--tx-1)">folder-library.html</a>.',
       html: folderPanel(folders(folder('Paper textures', '84', true) + folder('Brand photos 2026', 'needs OK') + folder('Film scans', '212')),
         filesHead('Paper textures', '84 images') + `<div class="vk-scroll vk-ab__grid" role="listbox" aria-label="Files in Paper textures"><div class="vk-ab__group">Fine</div><div class="vk-tilegrid" style="--tile-min:112px">${range(0, 8).map((i) => fileTile(i, i === 2)).join('')}</div><div class="vk-ab__group">Rough</div><div class="vk-tilegrid" style="--tile-min:112px">${range(8, 12).map((i) => fileTile(i)).join('') + range(12, 16).map(waitingTile).join('')}</div></div>`, 'Folders'),
     },
