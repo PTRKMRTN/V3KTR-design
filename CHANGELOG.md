@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.236 (2026-12-11)
+
+- **A slider row with a drive slot** (INCEPTOR pod 2): new `.vk-drive-row`, `.vk-drive`, `.vk-drive__name`: the link button that names what moves a setting, lifted from INCEPTOR's `.in-pchip`. Two changes from it: the source's name may take up to half the row (was 35%), and the setting's own name is kept whole first.
+- **Layer card subtitles** (PROCESSOR): `.vk-layer__name small` was `--tx-2`, 4.1:1 on the card. (3.2:1 under the pointer). Now `--tx-2-hi` (at least 4.6:1 at rest and under the pointer, all four apps), white when selected.
+
 ## 0.41.235 (2026-12-11)
 
 - **Folder panel** (Patrick 2026-12-10, card `DS-folder-panel-layout`: "List on the left"): the styles and rules for a panel of the person's own folders: `.vk-ab--compact` under the picture, a folder row with its state and remove control (`.vk-ab__folder`), the head with search, size slider, Expand and Hide, and a grid of the files with their names, never tinted. Specimen group Asset browser; rules AGENTS.md "Folder panel"; `node test/folder-panel.test.mjs`. The behaviour (`interactions/folder-library.js`) follows in its own release.

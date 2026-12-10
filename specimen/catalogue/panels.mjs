@@ -93,5 +93,18 @@ export default {
     <div class="vk-sidepop__line"><div class="vk-scrub" style="--fill:4%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Low</span><span class="vk-scrub__val">0.4 %</span></div><div class="vk-scrub" style="--fill:60%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">High</span><span class="vk-scrub__val">6.0 %</span></div></div></div>
   <button type="button" class="vk-btn">Add signal</button></div></div>`,
     },
+    {
+      name: 'A slider row with a drive slot',
+      since: '0.41.236',
+      rule: 'AGENTS.md "A drive slot on a slider row"',
+      classes: ['vk-drive-row', 'vk-drive-row--none', 'vk-drive', 'vk-drive__name'],
+      note: 'The link button beside a slider says what moves it. Top to bottom: driven by a live source; two sources; nothing yet (the icon alone); cannot be used (dimmed, its tip says why); a slider that can never be driven, in the same list. The setting\u2019s name stays whole and the source\u2019s name is cut first.',
+      html: `<div style="width:424px">
+  <div class="vk-drive-row"><div class="vk-scrub" style="--fill:24%" role="slider" tabindex="0" aria-label="Spacing"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Spacing</span><span class="vk-scrub__val">3.5 %</span><div class="vk-progress vk-progress--overlay" style="--p:62%" role="progressbar" aria-label="Spacing, driven value" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"></div></div><button type="button" class="vk-drive is-driven is-on" aria-haspopup="dialog" aria-label="Spacing, driven by Wave loop" data-tip="Driven by Wave loop" data-tip-desc="Click to change or remove">{{ic:link:14}}<span class="vk-drive__name">Wave loop</span></button></div>
+  <div class="vk-drive-row"><div class="vk-scrub" style="--fill:55%" role="slider" tabindex="0" aria-label="Pulse amount"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Pulse amount</span><span class="vk-scrub__val">0.20</span></div><button type="button" class="vk-drive is-driven is-on" aria-haspopup="dialog" aria-label="Pulse amount, driven by Audio level from the second track +1" data-tip="Driven by Audio level from the second track +1" data-tip-desc="Click to change or remove">{{ic:link:14}}<span class="vk-drive__name">Audio level from the second track +1</span></button></div>
+  <div class="vk-drive-row"><div class="vk-scrub" style="--fill:40%" role="slider" tabindex="0" aria-label="Rings"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Rings</span><span class="vk-scrub__val">19</span></div><button type="button" class="vk-drive" aria-haspopup="dialog" aria-label="Drive Rings" data-tip="Drive" data-tip-desc="Wire this setting to a signal">{{ic:link:14}}<span class="vk-drive__name"></span></button></div>
+  <div class="vk-drive-row"><div class="vk-scrub" style="--fill:8%" role="slider" tabindex="0" aria-label="Smooth"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Smooth</span><span class="vk-scrub__val">0.00</span></div><button type="button" class="vk-drive" aria-disabled="true" aria-label="Drive Smooth" data-tip="Drive" data-tip-desc="This setting is baked. Revert it first.">{{ic:link:14}}<span class="vk-drive__name"></span></button></div>
+  <div class="vk-drive-row vk-drive-row--none"><div class="vk-scrub" style="--fill:100%" role="slider" tabindex="0" aria-label="Mix"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Mix</span><span class="vk-scrub__val">100 %</span></div></div></div>`,
+    },
   ],
 };

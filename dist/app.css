@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.235
+/* V3KTR design tokens · v0.41.236
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.235 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.236 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -969,7 +969,8 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 /* from .layer .lname */
 .vk-layer__name{flex:1;font-size:12px;}
 /* from .layer .lname small */
-.vk-layer__name small{display:block;color:var(--tx-2);font-size:10px;margin-top:1px;}
+.vk-layer__name small{display:block;color:var(--tx-2-hi);font-size:10px;margin-top:1px;}   /* v0.41.236 (PROCESSOR): --tx-2 was 4.1:1 on the card's --bg-2, 3.2:1 hovered */
+.vk-layer.is-active .vk-layer__name small{color:var(--tx-0);}
 
 /* from .kbd */
 .vk-kbd{font-family:var(--mono);font-size:10.5px;background:var(--bg-3);color:var(--tx-1);padding:2px 6px;margin:0 2px;}
@@ -1427,6 +1428,31 @@ button.vk-tag--sx:focus-visible{outline:var(--focus-ring);outline-offset:var(--f
 .vk-sidepop__line > :where(.vk-select,.vk-scrub){flex:1;min-width:0;}
 :where(.vk-sidepop) .vk-scrub{margin:0;background:var(--bg-3);}
 :where(.vk-sidepop) .vk-select{height:var(--row-h);background-color:var(--bg-3);min-width:0;}
+
+/* A SLIDER ROW WITH A DRIVE SLOT (v0.41.236; INCEPTOR's .in-pchip, lifted). The slot says what moves a setting: a link icon alone when nothing does,
+   the icon and the source's name when something does. .vk-drive-row > .vk-scrub + button.vk-drive (the link icon, .vk-drive__name; .is-driven, .is-on).
+   The setting's own name stays whole: the source's name takes the room left over, up to half the row, and gives way first (flex-shrink 1000). */
+.vk-drive-row{display:flex;align-items:stretch;gap:2px;height:var(--row-h);margin:3px 0;}
+.vk-drive-row[hidden],.vk-drive[hidden]{display:none;}
+.vk-drive-row > .vk-scrub{flex:1 1 auto;min-width:0;margin:0;}
+.vk-drive-row .vk-scrub__label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vk-drive-row .vk-scrub__val{flex:none;padding-left:8px;white-space:nowrap;}
+.vk-drive-row--none .vk-scrub__val{padding-right:calc(11px + var(--row-h));}   /* no slot, in a list that has them: the value lines up with the others */
+.vk-drive{flex:0 1000 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;min-width:var(--row-h);max-width:50%;
+  padding:0;border:0;background:var(--bg-2);color:var(--tx-1);font:var(--fs-ctrl) var(--mono);cursor:pointer;}
+.vk-drive > svg{display:block;flex:none;}
+.vk-drive__name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.01em;}
+.vk-drive__name:empty{display:none;}
+.vk-drive.is-driven{min-width:64px;padding:0 8px 0 6px;}
+.vk-drive:hover,.vk-drive.is-hover{background:var(--bg-3);color:var(--tx-0);}
+.vk-drive.is-on{color:var(--accent);}   /* a live link: the latched-icon look, never the secondary on a button */
+.vk-drive.is-on:hover,.vk-drive.is-on.is-hover{color:var(--tx-0);}
+.vk-drive:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
+.vk-drive[aria-disabled="true"]{opacity:.38;cursor:not-allowed;}
+.vk-drive[aria-disabled="true"]:hover,.vk-drive[aria-disabled="true"].is-hover{background:var(--bg-2);color:var(--tx-1);}
+.vk-drive.is-on[aria-disabled="true"]:hover,.vk-drive.is-on[aria-disabled="true"].is-hover{color:var(--accent);}
+.vk-drive-row.is-locked > .vk-drive,.vk-drive-row.is-locked .vk-scrub > :not(.vk-lock){opacity:.6;}   /* locked: 60%, like a locked row */
+.vk-drive-row:not(.vk-drive-row--none) .vk-scrub.is-locked > .vk-scrub__val{padding-right:18px;}   /* clear of the lock mark */
 
 /* V3KTR help layer (v0.25.0): the shared tip and the help components, as their own file so an app that pulls only
    tokens (PROCESSOR, via design.json) can pull this too. dist/app.css includes it after app/app.css, so nothing moves
