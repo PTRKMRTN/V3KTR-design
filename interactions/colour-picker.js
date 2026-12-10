@@ -156,6 +156,7 @@ let cpkOpen = null;   // one popup at a time
 // A popup beside the row, never over it: on the side with room (auto prefers the left, over the rail, as PROCESSOR does; INCEPTOR's flips right when it must), top-aligned and kept inside the window.
 export function openColourPopup(anchor, opts = {}) {
   if (cpkOpen) cpkOpen.close();
+  if (anchor.ownerDocument.vkPopup) anchor.ownerDocument.vkPopup.close();   // one popup at a time, the side popup included
   const doc = anchor.ownerDocument, win = doc.defaultView;
   const pop = doc.createElement('div'); pop.className = 'vk-cpick-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', opts.title ? opts.title + ' colour' : 'Colour');
   doc.body.appendChild(pop);
@@ -170,7 +171,8 @@ export function openColourPopup(anchor, opts = {}) {
   const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); try { anchor.focus(); } catch (_) { /* gone */ } } };
   doc.addEventListener('pointerdown', onDown, true); doc.addEventListener('keydown', onKey, true);
   let shut = false;
-  function close() { if (shut) return; shut = true; doc.removeEventListener('pointerdown', onDown, true); doc.removeEventListener('keydown', onKey, true); pop.remove(); if (cpkOpen && cpkOpen.pop === pop) cpkOpen = null; opts.onClose && opts.onClose(); }
+  function close() { if (shut) return; shut = true; doc.removeEventListener('pointerdown', onDown, true); doc.removeEventListener('keydown', onKey, true); pop.remove(); if (cpkOpen && cpkOpen.pop === pop) cpkOpen = null; if (doc.vkPopup && doc.vkPopup.close === close) doc.vkPopup = null; opts.onClose && opts.onClose(); }
   cpkOpen = { pop, close };
+  doc.vkPopup = { close };
   return { picker, close, el: pop };
 }

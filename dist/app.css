@@ -1,4 +1,4 @@
-/* V3KTR design tokens · v0.41.233
+/* V3KTR design tokens · v0.41.234
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -156,7 +156,7 @@
 [data-group="output"]   { --gcol: var(--adjust); }
 [data-group="simulate"] { --gcol: var(--type-violet); }
 
-/* V3KTR app layer · v0.41.233 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.234 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -1414,6 +1414,19 @@ button.vk-tag--sx:focus-visible{outline:var(--focus-ring);outline-offset:var(--f
    count failed 4.5:1) and is set apart by weight and a 6px gap. Tabular digits so a changing number does not jiggle the row. Zero stays shown.
    Abbreviate from 1,000 (1.2k). Give the chip an aria-label that says the count ("Video, 1 item"). Only on filters over a list, never on choice chips. */
 .vk-chip__n{margin-left:6px;font-weight:700;font-variant-numeric:tabular-nums;}
+
+/* A popup beside a row (v0.41.234; Patrick 2026-12-10, card DS-drive-editor: "Beside the row"; INCEPTOR's drive editor first). Behaviour: interactions/side-popup.js (openSidePopup).
+   The colour picker's surface: 240px, 12px padding, --bg-2 with --app-shadow-pop and no keyline, controls on --bg-3. __group = the lines of one item (3px apart), __line = controls side by side; items and the button under them are 10px apart. */
+.vk-sidepop{position:fixed;z-index:9000;box-sizing:border-box;width:240px;max-height:calc(100vh - 12px);overflow:hidden auto;padding:12px;background:var(--bg-2);color:var(--tx-0);box-shadow:var(--app-shadow-pop);}
+.vk-sidepop:focus{outline:none;}
+.vk-sidepop__head{margin:0 0 10px;font:700 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--tx-0);}
+.vk-sidepop__body{display:flex;flex-direction:column;gap:10px;}
+.vk-sidepop__body > .vk-btn{align-self:flex-start;}
+.vk-sidepop__group{display:flex;flex-direction:column;gap:3px;}
+.vk-sidepop__line{display:flex;align-items:center;gap:3px;}
+.vk-sidepop__line > :where(.vk-select,.vk-scrub){flex:1;min-width:0;}
+:where(.vk-sidepop) .vk-scrub{margin:0;background:var(--bg-3);}
+:where(.vk-sidepop) .vk-select{height:var(--row-h);background-color:var(--bg-3);min-width:0;}
 
 /* V3KTR help layer (v0.25.0): the shared tip and the help components, as their own file so an app that pulls only
    tokens (PROCESSOR, via design.json) can pull this too. dist/app.css includes it after app/app.css, so nothing moves

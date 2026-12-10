@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.234 (2026-12-10)
+
+- **A popup beside a row** (Patrick, card DS-drive-editor: "Beside the row"; INCEPTOR's drive editor): new `interactions/side-popup.js` (`openSidePopup`) and `.vk-sidepop*`. The colour picker's surface and placement, for the settings of one row; it follows the row and stays on screen. INCEPTOR: add the file to `scripts/sync-design.mjs`.
+- The colour picker and the side popup close each other: one popup at a time. An app that vendors `colour-picker.js` takes the new copy together with `side-popup.js`.
+
 ## 0.41.233 (2026-12-10)
 
 - **File format badges** (Patrick, card DS-format-badge-set): `formatBadgeSvg(name, ext)` in `icons/menu-icons.js` and `.vk-pick__ic--badge`. One page shape per format with the file's extension in a badge and the existing drawing inside. INCEPTOR: swap the 16px icon span on the OUTPUT tiles for the badge span, passing each format's `ext`.

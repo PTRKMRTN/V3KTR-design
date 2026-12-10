@@ -82,5 +82,16 @@ export default {
   <div class="vk-btn-row"><button type="button" class="vk-btn">Starter art</button><button type="button" class="vk-btn">Warped type</button></div>
   <div class="vk-empty__foot"><button type="button" class="vk-btn" data-tip="Don’t show again" data-tip-desc="Hides this for good. The examples stay in the File menu.">Don’t show again</button></div></div>`,
     },
+    {
+      name: 'A popup beside a row',
+      since: '0.41.234',
+      rule: 'AGENTS.md "A popup beside a row"; interactions/side-popup.js',
+      classes: ['vk-sidepop', 'vk-sidepop__head', 'vk-sidepop__body', 'vk-sidepop__group', 'vk-sidepop__line'],
+      note: 'The settings that belong to one row, opened next to it on the colour picker\u2019s surface. Shown: what hooks Amount up to two signals. Per signal one line with the picker, the on/off eye and Remove, then Low and High; Add signal under them. openSidePopup places it, follows the row and closes it.',
+      html: `<div class="vk-sidepop" role="dialog" aria-label="Drive Amount" style="position:static"><h3 class="vk-sidepop__head">Drive Amount</h3><div class="vk-sidepop__body">
+  <div class="vk-sidepop__group"><div class="vk-sidepop__line"><select class="vk-select" aria-label="Signal"><option>Audio \u00b7 Level</option></select><button type="button" class="vk-icon-tog" aria-pressed="true" aria-label="Turn off" data-tip="Turn off">{{ic:eye:15}}</button><button type="button" class="vk-icon-tog" aria-label="Remove signal" data-tip="Remove signal">{{ic:trash:15}}</button></div>
+    <div class="vk-sidepop__line"><div class="vk-scrub" style="--fill:4%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Low</span><span class="vk-scrub__val">0.4 %</span></div><div class="vk-scrub" style="--fill:60%"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">High</span><span class="vk-scrub__val">6.0 %</span></div></div></div>
+  <button type="button" class="vk-btn">Add signal</button></div></div>`,
+    },
   ],
 };
