@@ -48,6 +48,23 @@ export default {
   <div class="vk-modal__actions"><button class="vk-btn">Back</button></div></div>`,
     },
     {
+      name: 'Submenu, context menu and a tool that cannot be used',
+      since: '0.41.232',
+      rule: 'AGENTS.md "Submenu, context menu, a tool that cannot be used"',
+      classes: ['vk-menu-pop', 'vk-menu-item', 'vk-menu-sub', 'vk-menu-more', 'vk-menu-pop--ctx', 'vk-vtools__t'],
+      note: 'A parent row carries the small arrow and opens its own pop beside it. A context menu is the same pop at the pointer (drawn in place here). A tool that cannot be used dims, takes no hover and says why in its tip.',
+      html: `<div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;padding:8px 0 70px">
+  <div class="vk-menu-pop" role="menu" aria-label="Object" style="display:block;position:relative;top:0;width:228px" data-demo="parent">
+    <div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Group</span><span class="vk-menu-kbd">Ctrl G</span></div>
+    <div class="vk-menu-sub is-open" role="none"><div class="vk-menu-item is-hover" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="true"><span>Arrange</span><i class="vk-menu-more" aria-hidden="true">▸</i></div>
+      <div class="vk-menu-pop" role="menu" aria-label="Arrange" style="min-width:180px"><div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Bring to front</span></div><div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Send to back</span></div></div></div>
+    <div class="vk-menu-item is-disabled" role="menuitem" tabindex="-1" aria-disabled="true"><span>Ungroup</span></div>
+  </div>
+  <div class="vk-menu-pop vk-menu-pop--ctx" role="menu" aria-label="Layer menu" style="position:static;width:200px;margin-left:190px"><div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Duplicate</span></div><div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Delete</span></div></div>
+  <div style="display:flex;flex-direction:column;gap:2px" data-demo="tools"><button class="vk-vtools__t" aria-label="Select">{{ic:cursor:16}}</button><button class="vk-vtools__t" aria-disabled="true" aria-label="Crop" data-tip="Crop" data-tip-desc="Select an image first.">{{ic:frame:16}}</button></div>
+</div>`,
+    },
+    {
       name: 'Tick box in a dialog',
       since: '0.41.231',
       rule: 'AGENTS.md "Tick box (apps)"',

@@ -1,8 +1,8 @@
 <title>V3KTR Design</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* ===== core: tokens.css v0.41.231 ===== */
-/* V3KTR design tokens · v0.41.231
+/* ===== core: tokens.css v0.41.232 ===== */
+/* V3KTR design tokens · v0.41.232
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -99,7 +99,7 @@
 }
 
 /* ===== app layer ===== */
-/* V3KTR app layer · v0.41.231 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.232 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -576,6 +576,17 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-menu-item.is-static:focus-visible{background:var(--bg-4);color:var(--tx-1);}
 .vk-menu-item.is-static:hover .vk-menu-kbd,.vk-menu-item.is-static.is-hover .vk-menu-kbd{color:var(--tx-2-hi);}
 .vk-menu-item:has(> .vk-menu-ic, > .vk-menu-check) .vk-menu-kbd{padding-left:18px;}
+/* v0.41.232 (INCEPTOR, lifted from its shell): a submenu and a context menu from the same pop. .vk-menu-sub (role="none") holds the parent row and its own .vk-menu-pop; .is-open on the wrapper
+   shows it beside the row, .is-left on the pop when there is no room to the right. Position and show/hide are separate rules so .is-left also wins inside an open menu bar menu. */
+.vk-menu-sub{position:relative;}
+.vk-menu-more{margin-left:auto;padding-left:18px;font-size:10px;font-style:normal;color:var(--tx-2-hi);}
+.vk-menu-item:hover > .vk-menu-more,.vk-menu-item.is-hover > .vk-menu-more,.vk-menu-item:focus-visible > .vk-menu-more{color:inherit;}
+.vk-menu-item.is-disabled > .vk-menu-more{color:inherit;opacity:.5;}
+.vk-menu-sub > .vk-menu-pop{top:-5px;left:100%;}
+.vk-menu-sub > .vk-menu-pop.is-left{left:auto;right:100%;}
+.vk-menu-sub > .vk-menu-pop,.vk-menu.is-open .vk-menu-sub > .vk-menu-pop{display:none;}
+.vk-menu-sub.is-open > .vk-menu-pop,.vk-menu.is-open .vk-menu-sub.is-open > .vk-menu-pop{display:block;}
+.vk-menu-pop.vk-menu-pop--ctx{position:fixed;display:block;top:0;left:0;z-index:9400;}
 
 /* ---------------------------------------------------------------- selects */
 
@@ -1052,6 +1063,10 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-vtools__o:hover{background:var(--bg-4);color:var(--tx-0);}
 .vk-vtools__o[aria-checked="true"]{background:var(--accent);color:var(--on-accent);}
 .vk-vtools__o:focus-visible{outline:2px solid var(--tx-0);outline-offset:-2px;}
+/* v0.41.232 (INCEPTOR): a tool that cannot be used (aria-disabled, so it stays focusable and its tip says why). The icon or word dims by colour, not the tile's opacity, so a focus ring stays at full strength. */
+.vk-vtools__t[aria-disabled="true"],.vk-vtools__bm[aria-disabled="true"],.vk-vtools__o[aria-disabled="true"]{color:color-mix(in srgb,var(--tx-1) 40%,transparent);cursor:default;}
+.vk-vtools__t[aria-disabled="true"]:hover,.vk-vtools__o[aria-disabled="true"]:hover{background:var(--bg-3);color:color-mix(in srgb,var(--tx-1) 40%,transparent);}
+.vk-vtools__bm[aria-disabled="true"]:hover{background:none;color:color-mix(in srgb,var(--tx-1) 40%,transparent);}
 .vk-vtools__sep{align-self:stretch;height:1px;background:var(--line);margin:4px 2px;}
 
 /* Brush cursor ring (v0.41.110; was PROCESSOR .paint-ring, DIMENSOR .fab-ring): a circle that follows the pointer over the viewport while a brush tool is active.
@@ -3733,7 +3748,7 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
 .sp-demo{padding:16px;background:var(--bg-0)}
 </style>
 <div class="shell">
-  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.231</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
+  <div class="top"><h1>V3KTR Design</h1><span class="ver">v0.41.232</span><span class="src">PTRKMRTN/V3KTR-design</span></div>
   <p class="intro">Every token and component, rendered from the repo's own CSS. Built by <code>scripts/build-specimen.mjs</code>; if an app looks different from this page, the app has drifted.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-core" data-t="core" aria-selected="true">Core</button>
@@ -4168,7 +4183,16 @@ body{font:var(--fs-body)/1.5 var(--sans);margin:0;padding-inline:16px}
   <div class="vk-row vk-row--ctl" style="margin-top:3px"><span class="vk-row__label">Material</span><span class="vk-scrub__val" style="margin-left:auto">Brushed</span></div></div>
   <div class="vk-modal__actions" style="padding-top:12px"><button class="vk-btn">Cancel</button><button class="vk-btn vk-btn--primary">Import</button></div></div></div><p class="th-note">A dialog is never taller than the window less 22px top and bottom. Everything between the title and the actions sits in .vk-modal__body, which scrolls; the title and the action row stay put. (Demo capped at 300px.)</p></div><div class="spec-group"><div class="spec-caption">A pick list in a dialog, with a note on each row · v0.41.180 · AGENTS.md "Dialog pick list, row note, three actions"</div><div class="sp-demo"><div class="vk-modal" style="width:360px"><div class="vk-modal__title">Use in an FX</div><div class="vk-modal__msg">Pick the image slot to fill with it. Your open image stays as it is.</div>
   <div class="vk-modal__list" role="listbox" aria-label="Image slots"><div class="vk-row is-selected" role="option" aria-selected="true" tabindex="0"><span class="vk-row__label">Image · Image</span><span class="vk-row__note">has an image</span></div><div class="vk-row" role="option" aria-selected="false" tabindex="-1"><span class="vk-row__label">Pattern · Stamp Image</span><span class="vk-row__note">no image</span></div><div class="vk-row" role="option" aria-selected="false" tabindex="-1"><span class="vk-row__label">Depth DOF · Aperture Image</span><span class="vk-row__note">no image</span></div></div>
-  <div class="vk-modal__actions"><button class="vk-btn">Back</button></div></div></div><p class="th-note">Rows inside a dialog sit one step up from its ground (--bg-3); hover and the selected row tint over that. A short note at the right end of a row is .vk-row__note (11px, --tx-2-hi, --tx-1 on a hovered row, white on the selected row). The list brings its own 18px side padding.</p></div><div class="spec-group"><div class="spec-caption">Tick box in a dialog · v0.41.231 · AGENTS.md "Tick box (apps)"</div><div class="sp-demo"><div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+  <div class="vk-modal__actions"><button class="vk-btn">Back</button></div></div></div><p class="th-note">Rows inside a dialog sit one step up from its ground (--bg-3); hover and the selected row tint over that. A short note at the right end of a row is .vk-row__note (11px, --tx-2-hi, --tx-1 on a hovered row, white on the selected row). The list brings its own 18px side padding.</p></div><div class="spec-group"><div class="spec-caption">Submenu, context menu and a tool that cannot be used · v0.41.232 · AGENTS.md "Submenu, context menu, a tool that cannot be used"</div><div class="sp-demo"><div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;padding:8px 0 70px">
+  <div class="vk-menu-pop" role="menu" aria-label="Object" style="display:block;position:relative;top:0;width:228px" data-demo="parent">
+    <div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Group</span><span class="vk-menu-kbd">Ctrl G</span></div>
+    <div class="vk-menu-sub is-open" role="none"><div class="vk-menu-item is-hover" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="true"><span>Arrange</span><i class="vk-menu-more" aria-hidden="true">▸</i></div>
+      <div class="vk-menu-pop" role="menu" aria-label="Arrange" style="min-width:180px"><div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Bring to front</span></div><div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Send to back</span></div></div></div>
+    <div class="vk-menu-item is-disabled" role="menuitem" tabindex="-1" aria-disabled="true"><span>Ungroup</span></div>
+  </div>
+  <div class="vk-menu-pop vk-menu-pop--ctx" role="menu" aria-label="Layer menu" style="position:static;width:200px;margin-left:190px"><div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Duplicate</span></div><div class="vk-menu-item" role="menuitem" tabindex="-1"><span>Delete</span></div></div>
+  <div style="display:flex;flex-direction:column;gap:2px" data-demo="tools"><button class="vk-vtools__t" aria-label="Select"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l12 9-5 1 3 6-2.500 1-3-6-4.500 3z"/></svg></button><button class="vk-vtools__t" aria-disabled="true" aria-label="Crop" data-tip="Crop" data-tip-desc="Select an image first."><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+</div></div><p class="th-note">A parent row carries the small arrow and opens its own pop beside it. A context menu is the same pop at the pointer (drawn in place here). A tool that cannot be used dims, takes no hover and says why in its tip.</p></div><div class="spec-group"><div class="spec-caption">Tick box in a dialog · v0.41.231 · AGENTS.md "Tick box (apps)"</div><div class="sp-demo"><div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
   <div class="vk-modal" style="width:440px"><div class="vk-modal__title">Image from DIMENSOR</div><div class="vk-modal__msg">DIMENSOR sent an image. Replace the current image with it?</div><label class="vk-check"><input type="checkbox" class="vk-check__in"><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Don't ask again (always replace)</span></label><div class="vk-modal__actions"><button class="vk-btn">Keep mine</button><button class="vk-btn vk-btn--primary">Replace</button></div></div>
   <div style="display:flex;flex-direction:column;gap:4px;background:var(--bg-2);padding:14px 18px"><label class="vk-check"><input type="checkbox" class="vk-check__in" checked><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">On</span></label><label class="vk-check"><input type="checkbox" class="vk-check__in"><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Off</span></label><label class="vk-check" aria-disabled="true"><input type="checkbox" class="vk-check__in" disabled><span class="vk-check__box" aria-hidden="true"></span><span class="vk-check__t">Disabled</span></label></div>
 </div></div><p class="th-note">A real checkbox in a label: off, on, hover, focus and disabled. In a dialog it sits between the message and the actions with the dialog's own 18px inset; never pre-ticked when the choice gives something up.</p></div><div class="spec-group"><div class="spec-caption">Three actions in a dialog · v0.41.180 · AGENTS.md "Dialog pick list, row note, three actions"</div><div class="sp-demo"><div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
