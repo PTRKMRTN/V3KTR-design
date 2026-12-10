@@ -12,7 +12,8 @@
 //   - keyboard: opens IMMEDIATELY when the control gets keyboard focus (:focus-visible); closes on blur.
 //   - Esc closes. While open the control gets aria-describedby → the tip, so screen readers read it too.
 //   A tip never repeats the name printed on its control: with no data-tip-desc / data-tip-key and a data-tip equal to the
-//   control's visible text, nothing opens (an icon-only control keeps its name tip, it has no visible text).
+//   control's visible text, nothing opens (an icon-only control keeps its name tip, it has no visible text). A name cut off
+//   with an ellipsis is not all printed, so its tip does open.
 //   Retire native title= on anything that gets a data-tip (title is invisible to keyboard users).
 //
 //   installTips({ root, delay, warm }) → uninstall()
@@ -46,7 +47,16 @@ export function installTips({ root = document, delay = 400, warm = 500, doc = ro
   // A tip must not repeat the name already printed on its control (Patrick 2026-10-24): same words as the control's visible
   // text, nothing else to say (no description, no key) -> no tip. An icon-only control has no visible text, so its name tip stays.
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
-  const redundant = (el) => !el.dataset.tipDesc && !el.dataset.tipKey && norm(el.textContent) !== '' && norm(el.textContent) === norm(el.dataset.tip);
+  // Cut off with an ellipsis (v0.41.237): then the name is not all printed and the tip is the only way to read it. Measured with a
+  // Range, because scrollWidth rounds to whole pixels and a fraction of a pixel is enough to draw the ellipsis.
+  const cut = (el) => [el, ...el.querySelectorAll('*')].some((n) => {
+    const s = n.ownerDocument.defaultView.getComputedStyle(n);
+    if (s.textOverflow !== 'ellipsis') return false;
+    const r = n.ownerDocument.createRange(); r.selectNodeContents(n);
+    const z = n.currentCSSZoom || 1;   // rects are zoomed, computed padding is not
+    return r.getBoundingClientRect().width - (n.getBoundingClientRect().width - (parseFloat(s.paddingLeft) + parseFloat(s.paddingRight)) * z) > 0.02;
+  });
+  const redundant = (el) => !el.dataset.tipDesc && !el.dataset.tipKey && norm(el.textContent) !== '' && norm(el.textContent) === norm(el.dataset.tip) && !cut(el);
   function fill(el) {
     tip.textContent = '';
     const b = doc.createElement('b'); b.textContent = el.dataset.tip; tip.appendChild(b);

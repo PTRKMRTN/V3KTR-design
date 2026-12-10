@@ -23,6 +23,13 @@ const PAGE = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
    zag</button>
 <button id="icon" tabindex="-1" class="vk-btn" data-tip="Zigzag" style="margin-left:40px"><svg width="14" height="14"></svg></button>
 <button id="notip" tabindex="-1" style="margin-left:40px">No tip</button>
+<div>${['long', 'whole', 'sliver', 'zoomed', 'zoomcut', 'self'].map((id) => {
+  const name = id === 'long' || id === 'self' ? 'A very long preset name that cannot fit' : 'Caption two';
+  const cell = 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px 0 8px';
+  const wide = id === 'long' || id === 'self' ? 'max-width:120px;' : '';
+  return id === 'self' ? `<span id="${id}" data-tip="${name}" style="${cell};${wide}display:inline-block">${name}</span>`
+    : `<span class="vk-tags__tag"${id.startsWith('zoom') ? ' style="zoom:1.5"' : ''}><span class="vk-tags__t" id="${id}" data-tip="${name}">${name}</span></span>`;
+}).join(' ')}</div>
 <div id="scrollArea" style="height:150px;overflow:auto;margin-top:20px;background:#2b2b2b">
   <div style="height:400px"></div>
   <button id="c" class="vk-btn" data-tip="Reseed" data-tip-desc="New random seed" style="display:block">Reseed</button>
@@ -151,6 +158,18 @@ try {
   await p.mouse.move(5, 5); await p.waitForTimeout(600);
   await p.hover('#icon'); await p.waitForTimeout(600); ok(await shown(), 'icon-only control keeps its name tip');
   await p.mouse.move(5, 5); await p.waitForTimeout(100);
+  // a name cut off with an ellipsis is not all printed, so a tip that repeats it opens (v0.41.237): cut on a child, on the control itself,
+  // by under half a pixel; a whole name in the same cell, zoomed or not, stays quiet
+  await p.evaluate(() => {
+    const t = document.getElementById('sliver'), r = document.createRange(); r.selectNodeContents(t);
+    t.style.boxSizing = 'border-box'; t.style.width = (r.getBoundingClientRect().width + 10 - 0.4) + 'px';
+    const z = document.getElementById('zoomcut'), rz = document.createRange(); rz.selectNodeContents(z);   // 3px short on screen, less than the padding's growth at 150%
+    z.style.boxSizing = 'border-box'; z.style.width = (rz.getBoundingClientRect().width / 1.5 + 10 - 2) + 'px';
+  });
+  for (const [id, opens, label] of [['long', true, 'a cut tag name'], ['self', true, 'a cut name on the tipped element itself'], ['sliver', true, 'a name cut by under half a pixel'], ['whole', false, 'a whole tag name'], ['zoomed', false, 'a whole tag name at 150% zoom'], ['zoomcut', true, 'a name cut by a few pixels at 150% zoom']]) {
+    await p.hover('#' + id); await p.waitForTimeout(600); ok((await shown()) === opens, label + (opens ? ' opens its tip' : ' opens no tip'));
+    await p.mouse.move(5, 5); await p.waitForTimeout(600);
+  }
   // Hide on click (Patrick 2026-10-28, KOMPOSITOR): a click on a control hides its tip, even when the app re-renders the button under the pointer; the next hover shows it again.
   await p.hover('#play'); await p.waitForTimeout(600); ok(await shown(), 'the Play tip is up before the click');
   await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(700);

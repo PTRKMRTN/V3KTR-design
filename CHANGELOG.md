@@ -2,6 +2,10 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.237 (2026-12-11)
+
+- **A cut name shows its tip** (`interactions/help.js`): a `data-tip` that only repeats the printed name was never opened, so a name cut off with an ellipsis (a long removable tag) could not be read at all. It now opens when the text is cut; a whole name still opens nothing. An app that vendors `help.js` takes the new copy.
+
 ## 0.41.236 (2026-12-11)
 
 - **A slider row with a drive slot** (INCEPTOR pod 2): new `.vk-drive-row`, `.vk-drive`, `.vk-drive__name`: the link button that names what moves a setting, lifted from INCEPTOR's `.in-pchip`. Two changes from it: the source's name may take up to half the row (was 35%), and the setting's own name is kept whole first.
