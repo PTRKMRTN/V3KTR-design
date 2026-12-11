@@ -2452,6 +2452,8 @@ const FL_WORDS = {
   noneTitle: 'No folders yet', noneBody: 'Add a folder from your computer. Its files stay where they are.',
   okTitle: (name) => `${name} needs your OK`, okBody: 'Your browser asks again before it reads this folder.', allow: 'Allow…',
   goneTitle: (name) => `${name} was not found.`, goneBody: 'It may have been moved or renamed.',
+  noTitle: (name) => `${name} is not allowed`, noBody: 'Your browser said no. If it did not ask, allow file access for this site in its settings.',
+  stoppedNone: 'Stopped before anything was found.', readNow: 'Read folder',
   noMatch: 'No names match.',
   noImages: (name) => `No images in ${name}`, noFiles: (name) => `No usable files in ${name}`,
   capped: (count) => `First ${count}`, drop: 'Drop a folder to add it',
@@ -2664,6 +2666,7 @@ export function createFolderLibraryCore(options = {}) {
     const old = [...folders.values()].find((o) => o !== r && o.session && !o.handle && o.state === 'session-only' && sign(o) === sign(r));
     if (!old) return r;
     const kept = [...folders].filter(([k]) => k !== r.id).map(([k, v]) => [k, v === old ? r : v]);
+    if (options.onMerge) options.onMerge(r.id, old.id);
     r.id = old.id; r.rev = old.rev + 1;
     for (const item of r.items) item.entry = null;
     folders.clear();
@@ -2926,7 +2929,8 @@ export function createFolderLibrary(host, options = {}) {
   const pickFiles = () => new Promise((res) => { done([]); answer = res; input.value = ''; input.click(); });
   root.append(input);
 
-  const core = createFolderLibraryCore({ ...options, onChange: undefined, pickFiles: options.pickFiles || pickFiles });
+  const core = createFolderLibraryCore({ ...options, onChange: undefined, pickFiles: options.pickFiles || pickFiles,
+    onMerge: (from, to) => { if (selected === from) selected = to; } });
 
   let selected = null, query = '', picked = null, cursor = null, tile = FL_TILE.def, limit = FL_PAGE;
   let isOpen = options.open !== false, expanded = false, dead = false, opener = null, compactTop = 0, drawn = '';
@@ -2979,7 +2983,7 @@ export function createFolderLibrary(host, options = {}) {
     title.hidden = !f; sum.hidden = !open;
     title.textContent = f ? f.name : '';
     const words = !open ? '' : f.state === 'reading' ? FL_WORDS.readingSum(flCount(f.count, 'file'))
-      : f.capped ? FL_WORDS.capped(flCount(f.count, s.noun)) : flCount(f.count, s.noun);   // over the file cap: not the whole folder
+      : (f.capped || f.stopped) && f.count ? FL_WORDS.capped(flCount(f.count, s.noun)) : flCount(f.count, s.noun);   // over the file cap: not the whole folder
     if (sum.textContent !== words) sum.textContent = words;
     const reading = !!f && f.state === 'reading';
     if (reading && !stopBtn.isConnected) sum.after(stopBtn);
@@ -3082,13 +3086,15 @@ export function createFolderLibrary(host, options = {}) {
     };
     if (s.loading) return plain(null);
     if (!f) return plain(message(FL_WORDS.noneTitle, FL_WORDS.noneBody, FL_WORDS.add, addFolder));
-    if (f.state === 'needs-ok' || f.state === 'denied') return plain(message(FL_WORDS.okTitle(f.name), FL_WORDS.okBody, FL_WORDS.allow, () => reconnect(f.id)));
+    if (f.state === 'needs-ok') return plain(message(FL_WORDS.okTitle(f.name), FL_WORDS.okBody, FL_WORDS.allow, () => reconnect(f.id)));
+    if (f.state === 'denied') return plain(message(FL_WORDS.noTitle(f.name), FL_WORDS.noBody, FL_WORDS.allow, () => reconnect(f.id)));
     if (f.state === 'gone') return plain(message(FL_WORDS.goneTitle(f.name), FL_WORDS.goneBody));
     const all = core.entries({ folderId: f.id });
     const list = query ? all.filter((e) => matches(e.name)) : all;
     if (!list.length) {
       if (query && all.length) return plain(message(FL_WORDS.noMatch));
       if (f.state === 'reading') return plain(null);   // nothing found yet
+      if (f.stopped) return plain(message(FL_WORDS.stoppedNone, '', FL_WORDS.readNow, () => { rows.get(f.id)?.pick.focus({ preventScroll: true }); core.rescan(f.id); }));
       return plain(message((s.noun === 'image' ? FL_WORDS.noImages : FL_WORDS.noFiles)(f.name), '', FL_WORDS.add, addFolder));
     }
 
@@ -3142,10 +3148,35 @@ export function createFolderLibrary(host, options = {}) {
     drawGrid(s, f);
   }
   const unsubscribe = core.subscribe(() => { draw(); changed(); });
-  function more() {
+  function more(want = limit + FL_PAGE) {
     if (limit >= total) return;
-    limit += FL_PAGE;
-    draw();
+    const f = folder();
+    if (!f || f.state === 'reading') { limit = want; draw(); return; }
+    const all = core.entries({ folderId: f.id }), list = query ? all.filter((e) => matches(e.name)) : all;
+    const from = tiles.size;
+    limit = want;
+    let box = grid.lastElementChild, group = list[from - 1]?.group, n = grid.querySelectorAll(':scope > .vk-ab__group').length;
+    const added = [];
+    for (const entry of list.slice(from, limit)) {
+      if (entry.group !== group) {
+        group = entry.group;
+        box = make('div', 'vk-tilegrid');
+        if (group) {
+          const label = attrs(make('div', 'vk-ab__group', group.split('/').join(' / ')), { id: `${id}-g${++n}`, role: 'presentation' });
+          attrs(box, { role: 'group', 'aria-labelledby': label.id });
+          grid.append(label);
+        }
+        grid.append(box);
+      }
+      const t = makeTile(entry);
+      if (entry.id === picked) { t.el.classList.add('is-selected'); t.el.setAttribute('aria-selected', 'true'); }
+      tiles.set(`${entry.id}|${entry.size}|${entry.lastModified}`, t);
+      box.append(t.el);
+      added.push(t);
+    }
+    last = tiles.size < list.length && added.length ? added[added.length - 1].el : null;
+    for (const t of added) seen.observe(t.el);
+    drawn = [f.id, f.state, f.count, f.rev, query, limit].join('|');
   }
 
   // ---- picking, the keys of the grid, dragging a file out
@@ -3198,7 +3229,7 @@ export function createFolderLibrary(host, options = {}) {
     e.preventDefault();
     const entryId = byEl.get(el).entry.id;
     const find = () => tileEls().find((o) => byEl.get(o).entry.id === entryId);
-    if (k === 'End') { if (limit < total) { limit = total; draw(); } moveTo(tileEls().pop()); return; }
+    if (k === 'End') { if (limit < total) more(total); moveTo(tileEls().pop()); return; }
     if (k === 'Home') { moveTo(tileEls()[0]); return; }
     if ((k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') && limit < total) {
       const all = tileEls();

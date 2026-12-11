@@ -434,6 +434,7 @@ const SCENARIOS = {
     await p.locator('.vk-ab__grid .vk-empty .vk-btn').click();
     await until(p, () => $$('.vk-row__note')[1].textContent === 'not allowed');
     need((await notes())[1] === 'not allowed' && (await msg())[2] === 'Allow…', 'states: not allowed', await notes());
+    need(JSON.stringify(await msg()) === JSON.stringify(['No is not allowed', 'Your browser said no. If it did not ask, allow file access for this site in its settings.', 'Allow…']), 'states: a refused folder says so', await msg());
     await p.locator('.vk-ab__folder').nth(2).click();
     await until(p, () => $('.vk-ab__grid .vk-empty__title')?.textContent === 'Lost was not found.');
     need(JSON.stringify(await msg()) === JSON.stringify(['Lost was not found.', 'It may have been moved or renamed.', null]) || JSON.stringify(await msg()) === JSON.stringify(['Lost was not found.', 'It may have been moved or renamed.', undefined]), 'states: not found', await msg());
@@ -444,11 +445,19 @@ const SCENARIOS = {
     need(await p.evaluate(() => $('.vk-ab__sum').textContent === 'Reading… 5 files' && $$('.vk-row__note')[3].textContent === 'reading…' && $$('.vk-ab__search button')[0].textContent === 'Stop' && tiles().length === 5), 'states: reading shows the count so far and Stop', await p.evaluate(() => [$('.vk-ab__sum').textContent, tiles().length]));
     await p.locator('.vk-ab__search button', { hasText: 'Stop' }).click();
     await p.evaluate(async () => { g.open(); await lib.idle(); });
-    need(await p.evaluate(() => $('.vk-ab__sum').textContent === '5 images' && tiles().length === 5 && !$$('.vk-ab__search button').some((b) => b.textContent === 'Stop') && lib.entries({ folderId: lib.getState().selected }).length === 5 && document.activeElement.getAttribute('role') === 'option'), 'states: Stop keeps what was found');
+    need(await p.evaluate(() => $('.vk-ab__sum').textContent === 'First 5 images' && tiles().length === 5 && !$$('.vk-ab__search button').some((b) => b.textContent === 'Stop') && lib.entries({ folderId: lib.getState().selected }).length === 5 && document.activeElement.getAttribute('role') === 'option'), 'states: Stop keeps what was found');
     // remove
     await p.locator('.vk-row__ctl').nth(1).focus();
     await p.keyboard.press('Enter');
     need(await p.evaluate(() => $$('.vk-row__label').map((e) => e.textContent).join() === 'Asks,Lost,Slow' && document.activeElement === $$('.vk-ab__folder')[1]), 'states: Remove takes the folder off the list, focus to the next', await p.evaluate(() => $$('.vk-row__label').map((e) => e.textContent).join()));
+    await p.evaluate(async () => {
+      await lib.destroy(); window.g2 = gate(0);
+      make({ store: memStore([dirH('First', many(3), { gate: g2 }), dirH('Waiting', many(20))]) }); await lib.ready;
+      const w = lib.getState().folders[1]; lib.stop(w.id); lib.select(w.id); g2.open(); await lib.idle();
+    });
+    need(JSON.stringify(await msg()) === JSON.stringify(['Stopped before anything was found.', undefined, 'Read folder']) || JSON.stringify(await msg()) === JSON.stringify(['Stopped before anything was found.', null, 'Read folder']), 'states: stopped while waiting does not say the folder is empty', await msg());
+    await p.locator('.vk-ab__grid .vk-empty .vk-btn').click();
+    need(await until(p, () => tiles().length === 20 && $('.vk-ab__sum').textContent === '20 images') && await p.evaluate(() => document.activeElement === $$('.vk-ab__folder')[1]), 'states: Read folder reads the stopped folder', await p.evaluate(() => tiles().length));
   },
 
   async fallback(p, need) {
@@ -470,6 +479,19 @@ const SCENARIOS = {
     await until(p, () => tiles().length === 3);
     need(await p.evaluate(() => clicked === 1 && tiles().length === 3 && lib.getState().folders[0].state === 'session-only' && $('.vk-row__note').textContent === '3' && $('.vk-ab__sum').textContent === '3 images'), 'fallback: session-only folder from the input');
     need(await until(p, () => $$('.vk-thumb__pic img').length === 3), 'fallback: its pictures show');
+    await p.evaluate(() => {
+      const file = (name) => ({ isFile: true, name, file: (res) => res(new File([PIC], name, { type: 'image/png', lastModified: 1 })) });
+      const dir = (name, kids) => ({ isDirectory: true, name, createReader() { let done = false; return { readEntries: (res) => { res(done ? [] : kids); done = true; } }; } });
+      window.dropDir = (name) => { const e = new Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'dataTransfer', { value: { types: ['Files'], items: [{ kind: 'file', webkitGetAsEntry: () => dir(name, [file(name + '.png')]) }] } }); lib.el.dispatchEvent(e); };
+    });
+    for (const [i, name] of ['Alpha', 'Bravo'].entries()) {
+      await p.evaluate((n) => dropDir(n), name);
+      await until(p, (n) => lib.getState().folders.length === n && lib.getState().folders[n - 1].state === 'session-only', i + 2);
+    }
+    await p.evaluate(() => dropDir('Bravo'));
+    await p.waitForTimeout(250);
+    const again = await p.evaluate(async () => { await lib.idle(); const s = lib.getState(); return [s.folders.map((f) => f.name).join(), s.folders.find((f) => f.id === s.selected)?.name]; });
+    need(again[0] === 'Shoot,Alpha,Bravo' && again[1] === 'Bravo', 'fallback: a folder dropped again stays the one shown', again);
   },
 
   async persist(p, need, src) {
@@ -528,6 +550,29 @@ const SCENARIOS = {
     await p.evaluate(() => tiles()[0].focus());
     await p.keyboard.press('End');
     need(await p.evaluate(() => tiles().length === 3000 && document.activeElement.getAttribute('aria-label') === 'p2999.png'), 'thumbs: End reaches the last file of three thousand');
+  },
+
+  async paging(p, need) {
+    await p.evaluate(async () => { make(); await add(dirH('Deep', [...many(390), dirH('B', many(30, 'b')), dirH('C', many(500, 'c'))])); tiles()[0].focus(); });
+    await p.keyboard.press('End');
+    await p.evaluate(async () => {
+      tiles().at(-1).click();
+      const deep = lib.getState().selected;
+      await add(dirH('Other', [fileH('o.png')])); lib.select(deep);
+      window.firstBox = $('.vk-tilegrid');
+    });
+    for (const n of [800, 920]) {
+      await p.evaluate(() => { const g = $('.vk-ab__grid'); g.scrollTop = g.scrollHeight; });
+      await until(p, (k) => tiles().length >= k, n);
+    }
+    need(await p.evaluate(() => tiles().length === 920 && $('.vk-tilegrid') === firstBox), 'paging: only the new tiles are added', await p.evaluate(() => tiles().length));
+    const shape = await p.evaluate(() => {
+      const boxes = $$('.vk-ab__grid > .vk-tilegrid'), ids = $$('.vk-ab__grid > .vk-ab__group').map((e) => e.id), names = tiles().map((t) => t.getAttribute('aria-label'));
+      return [boxes.map((b) => b.children.length), boxes.map((b) => (b.getAttribute('aria-labelledby') ? document.getElementById(b.getAttribute('aria-labelledby')).textContent : '')), new Set(ids).size === ids.length, new Set(names).size, tiles().filter((t) => t.tabIndex === 0).length];
+    });
+    need(JSON.stringify(shape) === JSON.stringify([[390, 30, 500], ['', 'B', 'C'], true, 920, 1]), 'paging: every file once, in its group, one tab stop', JSON.stringify(shape));
+    const ticked = await p.evaluate(() => tiles().filter((t) => t.classList.contains('is-selected') && t.getAttribute('aria-selected') === 'true').map((t) => t.getAttribute('aria-label')));
+    need(ticked.join() === 'c0499.png', 'paging: the picked file keeps its tick', ticked);
   },
 
   async decode(p, need) {
@@ -719,10 +764,15 @@ const BREAKS = [
   ['a loose picture lights the drop zone', 'if (ours(e) || !mayBeFolder(e))', 'if (ours(e))', 'drop: loose pictures get no drop zone', 'drag'],
   ['the panel forgets what is being dragged', 'carried = { entry: t.entry, file };', '', 'drag: a real drag gives the app the file', 'drag'],
   ['an empty folder is a blank grid', "return plain(message((s.noun === 'image'", "return plain(null && message((s.noun === 'image'", 'panel: a folder with nothing to show', 'frame'],
-  ['a capped folder passes for the whole one', ': f.capped ? FL_WORDS.capped', ': false ? FL_WORDS.capped', 'panel: a capped folder says', 'frame'],
+  ['a capped folder passes for the whole one', ': (f.capped || f.stopped) && f.count ? FL_WORDS.capped', ': false ? FL_WORDS.capped', 'panel: a capped folder says', 'frame'],
   ['a small Hide button', "button('vk-btn vk-btn--ic')", "button('vk-btn vk-btn--sm vk-btn--ic')", 'panel: the head controls are one height', 'frame'],
   ['a wordless drop zone', "zone.append(make('span', 'vk-drop__label', FL_WORDS.drop));", '', 'drop: the zone says what a drop does', 'drag'],
   ['the last drag is remembered', "grid.addEventListener('dragend', () => { carried = null; });", '', 'drag: after a drag ends', 'drag'],
+  ['a dropped-again folder loses the selection', 'onMerge: (from, to) => { if (selected === from) selected = to; }', 'onMerge: () => {}', 'fallback: a folder dropped again', 'fallback'],
+  ['refused reads as needs your OK', 'message(FL_WORDS.noTitle(f.name), FL_WORDS.noBody,', 'message(FL_WORDS.okTitle(f.name), FL_WORDS.okBody,', 'states: a refused folder says so', 'states'],
+  ['stopped while waiting reads as empty', 'if (f.stopped) return plain(', 'if (false) return plain(', 'states: stopped while waiting', 'states'],
+  ['every lot rebuilds the grid', "if (!f || f.state === 'reading') { limit = want; draw(); return; }", 'if (f || !f) { limit = want; draw(); return; }', 'paging: only the new tiles', 'paging'],
+  ['a later lot forgets the pick', "if (entry.id === picked) { t.el.classList.add('is-selected'); t.el.setAttribute('aria-selected', 'true'); }\n      tiles.set(", 'tiles.set(', 'paging: the picked file keeps its tick', 'paging'],
   ['no limit on decoding', 'active < concurrency', 'active < 999', 'thumbs: four at once', 'thumbs'],
   ['everything is decoded', 't.visible = x.isIntersecting;', 't.visible = true;', 'thumbs: only what is near the view', 'thumbs'],
   ['off-screen pictures are kept', 'if (!t.visible) { if (!zone) release(t); continue; }', 'if (!t.visible) continue;', 'thumbs: off-screen pictures are let go', 'thumbs'],
