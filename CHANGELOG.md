@@ -6,8 +6,12 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
 - **A news toast is read out** (`interactions/toast.js`, from INCEPTOR's keyboard pass): screen readers often skip a live region that arrives with its words, so the words now also go to a hidden announcer (`[data-toast-say]`) that is already in the page. The visible toast keeps `role="status"` and says `aria-live="off"`, so it is heard once. Errors are unchanged (`role="alert"`). Nothing looks different; an app only has to pull the new file.
 - **The Welcome's link descriptions read on hover and focus** (`app/tour.css`): they stayed grey on the app-colour fill, under 3:1; they now take the row's dark ink like the words beside them.
-- **A switch row that cannot be used looks it** (`app/app.css`, from INCEPTOR's OpenType switches): `aria-disabled="true"` or `disabled` on the `.vk-switch` dims the `.vk-tog-row` to .38, as other disabled controls are. An app drops any local dimming.
-- **One canvas timeline** (`.vk-vtimeline`, `app/app.css`): the play button, loop scrub and mute strip over the picture, as PROCESSOR and DIMENSOR draw it. INCEPTOR builds on it; PROCESSOR and DIMENSOR may drop their own strip rules when they next touch them.
+- **A switch row that cannot be used looks it** (`app/app.css`, from INCEPTOR's OpenType switches): `aria-disabled="true"` or `disabled` on the `.vk-switch` (or on the row, where the row is the switch) dims the `.vk-tog-row` to .38, as other disabled controls are. An app drops any local dimming.
+- **One canvas timeline** (`.vk-vtimeline`, `app/app.css`): the play button, loop scrub and mute strip over the picture, as PROCESSOR and DIMENSOR draw it; the box that holds it takes `vk-vtimeline-host`, so a pinned toast rises above it. INCEPTOR builds on it; PROCESSOR and DIMENSOR may drop their own strip rules when they next touch them.
+- **The folder panel's hint can say an app keeps a copy** (`createFolderLibrary(host, { hint })`, from KOMPOSITOR): "Nothing is copied" stays the default and is wrong for an app that imports what you use.
+- **Gradient editor, in a narrow column** (`app/gradient.css`, from INCEPTOR): the end pointers no longer reach 4px past the bar, which made a side panel scroll and fade the right end stop; same drawing. "Stop colour" holds one line at 236px.
+- **The colour picker's square is a slider to assistive tech** (`interactions/colour-picker.js`): `role="slider"` described as a 2D slider, in place of `application`, which may not carry the value text it had (axe `aria-allowed-attr`).
+- An app test that finds a toast by its words alone can now match two (the hidden announcer holds a copy): look inside `.vk-toast`.
 
 ## 0.41.238 (2026-12-11)
 

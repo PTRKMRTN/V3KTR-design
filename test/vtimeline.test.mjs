@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const { chromium } = createRequire('E:/00 CLAUDE APPS/V3KTR-kompositor/package.json')('playwright');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const css = readFileSync(ROOT + 'tokens.css', 'utf8') + readFileSync(ROOT + 'dist/app.css', 'utf8');
-const html = (c) => `<!doctype html><meta charset=utf-8><style>${c}body{margin:0}</style><body><div id="vp" style="position:relative;width:1232px;height:800px"><div class="vk-vtimeline" id="tl"><button type="button" class="vk-play" id="play">▶</button><div class="vk-scrub" id="bar"><div class="vk-scrub__fill"></div><span class="vk-scrub__label">Loop</span><span class="vk-scrub__val">2.73 / 6.0s</span></div><button type="button" class="vk-mute" id="mute" hidden></button></div></div>`;
+const html = (c) => `<!doctype html><meta charset=utf-8><style>${c}body{margin:0}</style><body><div id="vp" class="vk-vtimeline-host" style="position:relative;width:1232px;height:800px"><div class="vk-vtimeline" id="tl"><button type="button" class="vk-play" id="play">▶</button><div class="vk-scrub" id="bar"><div class="vk-scrub__fill"></div><span class="vk-scrub__label">Loop</span><span class="vk-scrub__val">2.73 / 6.0s</span></div><button type="button" class="vk-mute" id="mute" hidden></button></div></div>`;
 const b = await chromium.launch({ channel: 'msedge' });
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const read = (p) => p.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const v = r('vp'), t = r('tl'), s = r('bar'), pl = r('play'), m = r('mute');

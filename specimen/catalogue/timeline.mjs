@@ -8,9 +8,9 @@ export default {
       name: 'Canvas timeline',
       since: '0.41.239',
       rule: 'AGENTS.md "Canvas timeline"',
-      classes: ['vk-vtimeline', 'vk-play', 'vk-mute'],
+      classes: ['vk-vtimeline', 'vk-vtimeline-host', 'vk-play', 'vk-mute'],
       note: 'The strip over the picture while something moves: play, the loop scrub, and mute where there is sound. Centred, one bar step above the bottom toolbar, 520px at most.',
-      html: `<div style="position:relative;width:600px;height:130px;background:var(--bg-1)"><div class="vk-vtimeline"><button type="button" class="vk-play" aria-label="Play">▶</button><div class="vk-scrub" style="--p:45%;--fill:45%"><div class="vk-scrub__fill"></div><span class="vk-scrub__label">Loop</span><span class="vk-scrub__val">2.73 / 6.0s</span></div><button type="button" class="vk-mute" aria-pressed="false" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6"/></svg></button></div></div>`,
+      html: `<div class="vk-vtimeline-host" style="position:relative;width:600px;height:130px;background:var(--bg-1)"><div class="vk-vtimeline"><button type="button" class="vk-play" aria-label="Play">▶</button><div class="vk-scrub" style="--p:45%;--fill:45%"><div class="vk-scrub__fill"></div><span class="vk-scrub__label">Loop</span><span class="vk-scrub__val">2.73 / 6.0s</span></div><button type="button" class="vk-mute" aria-pressed="false" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6"/></svg></button></div></div>`,
     },
     {
       name: 'Music lane and event glyphs (set A)',

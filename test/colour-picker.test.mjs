@@ -118,8 +118,8 @@ async function measure(css, src) {
   const dr = await ev(() => { const c = (s) => getComputedStyle(document.querySelector('#h1 ' + s)); return { ps: c('.vk-cpick__puck').boxShadow, pf: c('.vk-cpick__puck').filter, tf: c('.vk-cpick__tick').filter }; });
   if (!/255, 255, 255/.test(dr.ps) || dr.pf === 'none' || dr.tf === 'none') bad.push('the puck has its white ring and its halo, and the tick its halo (' + dr.ps + ' | ' + dr.pf + ' | ' + dr.tf + ')');
   // aria
-  const aria = await ev(() => ({ area: document.querySelector('#h1 .vk-cpick__area').getAttribute('aria-valuetext'), hue: document.querySelector('#h1 .vk-cpick__hue').getAttribute('aria-valuenow') }));
-  if (!/Saturation \d+%, brightness \d+%/.test(aria.area) || aria.hue == null) bad.push('the area and bars say their values (' + aria.area + ', ' + aria.hue + ')');
+  const aria = await ev(() => ({ area: document.querySelector('#h1 .vk-cpick__area').getAttribute('aria-valuetext'), role: document.querySelector('#h1 .vk-cpick__area').getAttribute('role'), now: document.querySelector('#h1 .vk-cpick__area').getAttribute('aria-valuenow'), hue: document.querySelector('#h1 .vk-cpick__hue').getAttribute('aria-valuenow') }));
+  if (!/Saturation \d+%, brightness \d+%/.test(aria.area) || aria.hue == null || aria.role !== 'slider' || !/^\d+$/.test(aria.now)) bad.push('the area and bars say their values (' + aria.area + ', ' + aria.hue + ')');
   // popup
   const pop = await ev(() => { const a = document.getElementById('anchor'), row = document.getElementById('anchorrow'); window.popup = __m.openColourPopup(a, { row, value: '#336699', alpha: false, none: false, eyedropper: async () => { await new Promise((r) => setTimeout(r, 400)); return '#000000'; } }); const r = window.popup.el.getBoundingClientRect(), q = row.getBoundingClientRect(); return { r: [r.x, r.y, r.width, r.height], q: [q.x, q.y, q.width, q.height], inBody: window.popup.el.parentNode === document.body }; });
   const overlap = !(pop.r[0] + pop.r[2] <= pop.q[0] || pop.q[0] + pop.q[2] <= pop.r[0] || pop.r[1] + pop.r[3] <= pop.q[1] || pop.q[1] + pop.q[3] <= pop.r[1]);

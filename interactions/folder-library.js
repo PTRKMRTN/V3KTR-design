@@ -17,6 +17,7 @@
 //     onToggle(open) {}, onExpand(expanded, el) {},         // the app places the panel (and refits its picture)
 //     expandHost: element,                                  // optional: the panel moves there while expanded, back on Collapse
 //     fade: scrollFade,                                     // optional: interactions/scroll-fade.js, for the two scroll areas
+//     hint: 'Files stay where they are. …',                 // only for an app that keeps a copy of what is used: say so (v0.41.239)
 //     open: true, size: 112 })
 //   lib: el, ready, idle(), addFolder(), forget(id), reconnect(id), stop(id), rescan(id), select(id), entries({ folderId, group }),
 //        getState(), dragged(dataTransfer), open({ focus }), close(), expand(), collapse(), destroy()
@@ -588,7 +589,8 @@ export function createFolderLibrary(host, options = {}) {
       const at = leftScroll.children[i + 1];   // after the head
       if (at !== r.el) leftScroll.insertBefore(r.el, at);
     });
-    const words = s.fallback ? `${FL_WORDS.hint} ${FL_WORDS.forgets}` : FL_WORDS.hint;
+    const kept = options.hint || FL_WORDS.hint;   // an app that keeps a copy of what is used says so
+    const words = s.fallback ? `${kept} ${FL_WORDS.forgets}` : kept;
     if (hint.textContent !== words) hint.textContent = words;
   }
 

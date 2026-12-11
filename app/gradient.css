@@ -18,8 +18,9 @@
 .vk-grad__stop:active{cursor:grabbing;}
 .vk-grad__stop.is-fixed{cursor:pointer;}
 .vk-grad__stop:focus-visible{outline:var(--focus-ring);outline-offset:1px;}
-.vk-grad__stop::before{content:"";position:absolute;top:2px;height:4px;width:8px;left:calc(var(--x) - 4px - var(--b));background:var(--tx-0);
-  clip-path:polygon(max(0px,4px - var(--x)) 100%,4px 0,min(8px,100cqw - var(--x) + 4px) 100%);}
+/* v0.41.239 (INCEPTOR): the pointer's 8px box (--l) stays inside the bar too. Clipping alone left it 4px past each end, which scrolled the column and faded the right end. */
+.vk-grad__stop::before{content:"";position:absolute;top:2px;height:4px;width:8px;--l:clamp(0px,var(--x) - 4px,100cqw - 8px);left:calc(var(--l) - var(--b));background:var(--tx-0);
+  clip-path:polygon(calc(max(0px,var(--x) - 4px) - var(--l)) 100%,calc(var(--x) - var(--l)) 0,calc(min(100cqw,var(--x) + 4px) - var(--l)) 100%);}
 .vk-grad__stop.is-on::before{background:var(--accent);}
 .vk-grad__stop i{position:absolute;top:7px;width:var(--m);height:var(--m);left:calc(clamp(var(--o),var(--x) - var(--m) / 2,100cqw - var(--m) - var(--o)) - var(--b));
   background:var(--c);box-shadow:0 0 0 var(--o) var(--tx-0);filter:var(--hdl-halo);}
@@ -31,6 +32,8 @@
 .vk-grad__nums > *{margin:0;}
 .vk-grad__nums > [hidden]{display:none;}
 .vk-grad__nums > :only-child,.vk-grad__nums:has(> [hidden]) > *{grid-column:1 / -1;}
+.vk-row.vk-grad__colour{gap:6px;}   /* v0.41.239: so the label holds one line in a 236px column */
+.vk-row.vk-grad__colour .vk-row__label{white-space:nowrap;}
 .vk-row.vk-grad__colour .vk-swatch{flex:none;box-sizing:border-box;width:24px;height:24px;border:0;}
 .vk-grad__hex{font:11px var(--mono);color:var(--tx-0);}
 .vk-row.vk-grad__colour > .vk-btn:last-child{margin-left:auto;}

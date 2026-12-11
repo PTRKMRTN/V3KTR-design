@@ -52,7 +52,7 @@ export function mountColourPicker(host, opts = {}) {
   const hasEye = o.eyedropper === true ? typeof doc.defaultView.EyeDropper === 'function' : typeof o.eyedropper === 'function';
   root.innerHTML =
     (o.title ? `<h3 class="vk-cpick__head">${String(o.title).replace(/[&<]/g, (c) => ({ '&': '&amp;', '<': '&lt;' })[c])}</h3>` : '') +
-    '<div class="vk-cpick__area" role="application" tabindex="0" aria-label="Saturation and brightness"><i class="vk-cpick__puck"></i></div>' +
+    '<div class="vk-cpick__area" role="slider" aria-roledescription="2D slider" tabindex="0" aria-label="Saturation and brightness" aria-valuemin="0" aria-valuemax="100"><i class="vk-cpick__puck"></i></div>' +
     '<div class="vk-cpick__bar vk-cpick__hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360"><i class="vk-cpick__tick"></i></div>' +
     (o.alpha ? '<div class="vk-cpick__bar vk-cpick__alpha" role="slider" tabindex="0" aria-label="Alpha" aria-valuemin="0" aria-valuemax="100"><i class="vk-cpick__tick"></i></div>' : '') +
     '<div class="vk-cpick__row">' + (o.before ? '<span class="vk-cpick__chips"><i data-cpk="before" data-tip="Before"></i><i data-cpk="now" data-tip="Now"></i></span>' : '<span class="vk-cpick__chips vk-cpick__chips--one"><i data-cpk="now" data-tip="Now"></i></span>') +
@@ -72,6 +72,7 @@ export function mountColourPicker(host, opts = {}) {
     const c = snap();
     area.style.setProperty('--cpk-h', H.toFixed(1)); puck.style.left = (S * 100) + '%'; puck.style.top = ((1 - V) * 100) + '%';
     hue.querySelector('i').style.left = (H / 360 * 100) + '%'; hue.setAttribute('aria-valuenow', Math.round(H)); hue.setAttribute('aria-valuetext', Math.round(H) + ' degrees');
+    area.setAttribute('aria-valuenow', Math.round(S * 100));
     area.setAttribute('aria-valuetext', 'Saturation ' + Math.round(S * 100) + '%, brightness ' + Math.round(V * 100) + '%');
     if (alphaBar) { alphaBar.style.setProperty('--cpk-c', c.hex); alphaBar.querySelector('i').style.left = (A * 100) + '%'; alphaBar.setAttribute('aria-valuenow', Math.round(A * 100)); alphaBar.setAttribute('aria-valuetext', Math.round(A * 100) + '%'); }
     nowChip.style.background = isNone ? '' : c.hex; nowChip.classList.toggle('is-none', isNone);

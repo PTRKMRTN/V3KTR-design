@@ -15,7 +15,9 @@ const { chromium } = (() => {
 })();
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const rd = (f) => readFileSync(ROOT + f, 'utf8').replace(/\r\n/g, '\n');
-const CSS = rd('tokens.css') + rd('themes/themes.css') + rd('dist/app.css');
+// the app fonts, inlined: whether the colour row fits a narrow column depends on their widths
+const FONTS = rd('fonts/fonts.css').replace(/url\(([^)]+)\)/g, (m, u) => `url(data:font/woff2;base64,${readFileSync(ROOT + 'fonts/' + u.replace(/['"]/g, '').replace(/^\.\//, '')).toString('base64')})`);
+const CSS = FONTS + rd('tokens.css') + rd('themes/themes.css') + rd('dist/app.css');
 const SRC = rd('interactions/gradient-stops.js');
 const m0 = await import('data:text/javascript;base64,' + Buffer.from(SRC).toString('base64'));
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -33,7 +35,7 @@ ok(!/^\s*import\s/m.test(SRC), 'no imports (vendors flat)');
 
 // ---- the browser ----
 const b = await chromium.launch({ channel: 'msedge' });
-const page = (css) => `<!doctype html><meta charset=utf-8><style>${css}</style><body data-app="inceptor" style="margin:0;background:#000">
+const page = (css) => `<!doctype html><meta charset=utf-8><style>${css}</style><body data-app="inceptor" style="margin:0;background:#000;font-family:var(--sans)">
 <div id="col" style="position:absolute;left:40px;top:60px;width:270px;background:#000"></div><div id="col2" style="position:absolute;left:400px;top:60px;width:270px"></div>
 <div id="rows" style="position:absolute;left:40px;top:220px;width:270px">
  <div class="vk-grad__nums" id="two"><div class="vk-scrub"><span class="vk-scrub__label">Position</span></div><div class="vk-scrub" id="ang"><span class="vk-scrub__label">Angle</span></div></div>
@@ -47,7 +49,7 @@ const page = (css) => `<!doctype html><meta charset=utf-8><style>${css}</style><
 async function measure(css, src) {
   const p = await b.newPage({ viewport: { width: 760, height: 460 } }); const bad = [];
   const need = (c, m) => { if (!c) bad.push(m); };
-  await p.setContent(page(css)); await p.waitForTimeout(60);
+  await p.setContent(page(css)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(60);
   const b64 = Buffer.from(src).toString('base64');
   await p.evaluate(async (s) => { window.__m = await import('data:text/javascript;base64,' + s); }, b64);
   const ev = (f, a) => p.evaluate(f, a);
@@ -88,6 +90,14 @@ async function measure(css, src) {
   await flush('resting');
   for (const i of [0, 3]) { await ev((k) => A.g.select(k), i); const r = await ring(i); need(r.o === 3 && Math.abs(i === 0 ? r.l - bar.x : r.r - bar.r) < 0.6, `picked: the ring of the end square stays inside the bar's end (${i}, ${(i === 0 ? r.l - bar.x : r.r - bar.r).toFixed(1)})`); }
   await ev(() => A.g.select(1)); await p.mouse.move(700, 400);
+  // v0.41.239: nothing sticks out of the column (a side panel would scroll and fade its right end), and the colour row holds at 236px
+  for (const w of [270, 236]) {
+    const s = await ev((px) => { const c = document.getElementById('col'), r = document.getElementById('rows'); c.style.width = px + 'px'; r.style.width = px + 'px'; c.style.overflow = 'auto';
+      const out = { col: c.scrollWidth - c.clientWidth, label: document.querySelector('#crow .vk-row__label').getBoundingClientRect().height, row: document.getElementById('crow').scrollWidth - document.getElementById('crow').clientWidth };
+      c.style.overflow = ''; c.style.width = '270px'; r.style.width = '270px'; return out; }, w);
+    need(s.col === 0, `nothing sticks out of a ${w}px column (${s.col}px)`);
+    need(s.label < 20 && s.row === 0, `the colour row holds one line at ${w}px (label ${s.label}, over ${s.row})`);
+  }
   // pointers, in pixels: rows of the triangle are bar.b + 2 .. bar.b + 6
   const shot = await p.screenshot({ clip: { x: bar.x - 12, y: bar.b, width: bar.w + 24, height: 6 } });
   const white = await ev(async ([data, w]) => {
@@ -227,7 +237,9 @@ ok(base.length === 0, 'the real editor passes every check:\n  ' + base.join('\n 
 const sub = (s, from, to) => { if (!s.includes(from)) throw new Error('mutation changed nothing: ' + from); return s.replace(from, () => to); };
 const MUTANTS = [
   ['the old insets', (c, j) => [sub(c, '.vk-grad__bar{position:absolute;left:0;right:0;', '.vk-grad__bar{position:absolute;left:6px;right:6px;'), j], /extents of its column/],
-  ['centred pointers at the ends', (c, j) => [sub(c, 'clip-path:polygon(max(0px,4px - var(--x)) 100%,4px 0,min(8px,100cqw - var(--x) + 4px) 100%);', 'clip-path:polygon(0 100%,4px 0,8px 100%);'), j], /pointer at 0% is upright/],
+  ['centred pointers at the ends', (c, j) => [sub(c, 'clip-path:polygon(calc(max(0px,var(--x) - 4px) - var(--l)) 100%,calc(var(--x) - var(--l)) 0,calc(min(100cqw,var(--x) + 4px) - var(--l)) 100%);', 'clip-path:polygon(0 100%,4px 0,8px 100%);'), j], /pointer at 0% is upright/],
+  ['a pointer box past the ends', (c, j) => [sub(sub(c, 'left:calc(var(--l) - var(--b));', 'left:calc(var(--x) - 4px - var(--b));'), 'clip-path:polygon(calc(max(0px,var(--x) - 4px) - var(--l)) 100%,calc(var(--x) - var(--l)) 0,calc(min(100cqw,var(--x) + 4px) - var(--l)) 100%);', 'clip-path:polygon(max(0px,4px - var(--x)) 100%,4px 0,min(8px,100cqw - var(--x) + 4px) 100%);'), j], /sticks out of a/],
+  ['the colour row wraps', (c, j) => [sub(sub(c, '.vk-row.vk-grad__colour{gap:6px;}', ''), '.vk-row.vk-grad__colour .vk-row__label{white-space:nowrap;}', ''), j], /holds one line at 236px/],
   ['centred squares at the ends', (c, j) => [sub(c, 'left:calc(clamp(var(--o),var(--x) - var(--m) / 2,100cqw - var(--m) - var(--o)) - var(--b));', 'left:calc(var(--x) - var(--m) / 2 - var(--b));'), j], /square at 0% stops flush/],
   ['a lone Position that does not span', (c, j) => [sub(c, '.vk-grad__nums > :only-child,.vk-grad__nums:has(> [hidden]) > *{grid-column:1 / -1;}', ''), j], /Position alone takes it/],
   ['a step per press', (c, j) => [c, sub(j, "if (run) win.clearTimeout(run); else begin('Move stop');", "if (run) { win.clearTimeout(run); commit(); } begin('Move stop');")], /run of presses/],

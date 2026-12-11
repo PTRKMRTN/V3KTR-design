@@ -436,9 +436,9 @@
 .vk-switch.is-on::after,
 .vk-switch[aria-checked="true"]::after{left:16px;background:var(--accent);}
 /* v0.41.239 (INCEPTOR): a switch that cannot be used, aria-disabled="true" or disabled on the .vk-switch, dims its whole row like every disabled control (.38) and keeps the pointer for its why-tip */
-.vk-tog-row:has(> .vk-switch:is([aria-disabled="true"],:disabled)){opacity:.38;}
-.vk-switch:is([aria-disabled="true"],:disabled){cursor:default;}
-.is-locked .vk-tog-row:has(> .vk-switch:is([aria-disabled="true"],:disabled)){opacity:1;}   /* a locked block dims it once, as for a scrub */
+.vk-tog-row:is([aria-disabled="true"],:has(> .vk-switch:is([aria-disabled="true"],:disabled))):not(:where(.vk-row.is-locked)){opacity:.38;}   /* a locked .vk-row dims its own contents */
+.vk-switch:is([aria-disabled="true"],:disabled),.vk-tog-row[aria-disabled="true"],.vk-tog-row[aria-disabled="true"] > .vk-switch{cursor:default;}
+.is-locked .vk-tog-row:is([aria-disabled="true"],:has(> .vk-switch:is([aria-disabled="true"],:disabled))){opacity:1;}   /* a locked block dims it once, as for a scrub */
 
 /* from .scrub (the track: drag anywhere to set; --fill is the value as a %) */
 .vk-scrub{position:relative;height:var(--row-h);background:var(--bg-2);margin:3px 0;display:flex;
@@ -1116,12 +1116,12 @@ button.vk-menu:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-mute:hover{background:var(--bg-3);color:var(--tx-0);}
 .vk-mute[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);}
 .vk-mute[aria-pressed="true"]:hover{background:var(--hover);}
-/* Canvas timeline (v0.41.239; PROCESSOR's and DIMENSOR's strip, now INCEPTOR's too): <div class="vk-vtimeline"> in the viewport holding .vk-play, a .vk-scrub ("Loop", time / length) and, where the media has sound, .vk-mute. Centred one bar step above the bottom toolbar, 520px at most; the app hides it with [hidden] when nothing moves. While it shows, a pinned toast in the same viewport sits above it. */
+/* Canvas timeline (v0.41.239; PROCESSOR's and DIMENSOR's strip, now INCEPTOR's too): <div class="vk-vtimeline"> in the viewport (the box that holds it has class vk-vtimeline-host) holding .vk-play, a .vk-scrub ("Loop", time / length) and, where the media has sound, .vk-mute. Centred one bar step above the bottom toolbar, 520px at most; the app hides it with [hidden] when nothing moves. While it shows, a pinned toast in the same viewport sits above it. */
 .vk-vtimeline{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--vp-bar-bottom) + var(--vp-bar-step));z-index:4;box-sizing:border-box;width:min(520px,calc(100% - 2 * var(--pad)));display:flex;align-items:center;gap:2px;padding:6px 0;}
 .vk-vtimeline[hidden],.vk-vtimeline > .vk-mute[hidden]{display:none;}
 .vk-vtimeline > .vk-scrub{flex:1;min-width:0;margin:0;}
 .vk-vtimeline > .vk-scrub .vk-scrub__fill{border-left:0;}   /* no left edge line on a timeline (Patrick 2026-10-31) */
-:has(> .vk-vtimeline:not([hidden])){--vp-bars-extra:1;}
+.vk-vtimeline-host:has(> .vk-vtimeline:not([hidden])){--vp-bars-extra:1;}   /* anchored on a class: a bare :has() made every DOM change on the page cost four to six times the style work */
 .vk-playhead{width:2px;background:var(--accent-2);}                /* timeline playhead: a 2px bar, the parent sets position and height */
 .vk-marker{width:7px;height:7px;background:var(--accent-2);transform:rotate(45deg);}   /* a timeline marker, in point, beat: a 7px diamond */
 .vk-series--2{stroke:var(--accent-2);}                               /* the second series of a curve or graph (the first stays the accent or grey) */
@@ -1989,8 +1989,9 @@ button.vk-ab__lead:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-grad__stop:active{cursor:grabbing;}
 .vk-grad__stop.is-fixed{cursor:pointer;}
 .vk-grad__stop:focus-visible{outline:var(--focus-ring);outline-offset:1px;}
-.vk-grad__stop::before{content:"";position:absolute;top:2px;height:4px;width:8px;left:calc(var(--x) - 4px - var(--b));background:var(--tx-0);
-  clip-path:polygon(max(0px,4px - var(--x)) 100%,4px 0,min(8px,100cqw - var(--x) + 4px) 100%);}
+/* v0.41.239 (INCEPTOR): the pointer's 8px box (--l) stays inside the bar too. Clipping alone left it 4px past each end, which scrolled the column and faded the right end. */
+.vk-grad__stop::before{content:"";position:absolute;top:2px;height:4px;width:8px;--l:clamp(0px,var(--x) - 4px,100cqw - 8px);left:calc(var(--l) - var(--b));background:var(--tx-0);
+  clip-path:polygon(calc(max(0px,var(--x) - 4px) - var(--l)) 100%,calc(var(--x) - var(--l)) 0,calc(min(100cqw,var(--x) + 4px) - var(--l)) 100%);}
 .vk-grad__stop.is-on::before{background:var(--accent);}
 .vk-grad__stop i{position:absolute;top:7px;width:var(--m);height:var(--m);left:calc(clamp(var(--o),var(--x) - var(--m) / 2,100cqw - var(--m) - var(--o)) - var(--b));
   background:var(--c);box-shadow:0 0 0 var(--o) var(--tx-0);filter:var(--hdl-halo);}
@@ -2002,6 +2003,8 @@ button.vk-ab__lead:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 .vk-grad__nums > *{margin:0;}
 .vk-grad__nums > [hidden]{display:none;}
 .vk-grad__nums > :only-child,.vk-grad__nums:has(> [hidden]) > *{grid-column:1 / -1;}
+.vk-row.vk-grad__colour{gap:6px;}   /* v0.41.239: so the label holds one line in a 236px column */
+.vk-row.vk-grad__colour .vk-row__label{white-space:nowrap;}
 .vk-row.vk-grad__colour .vk-swatch{flex:none;box-sizing:border-box;width:24px;height:24px;border:0;}
 .vk-grad__hex{font:11px var(--mono);color:var(--tx-0);}
 .vk-row.vk-grad__colour > .vk-btn:last-child{margin-left:auto;}
@@ -2413,6 +2416,7 @@ window.scrollFade = scrollFade;
 //     onToggle(open) {}, onExpand(expanded, el) {},         // the app places the panel (and refits its picture)
 //     expandHost: element,                                  // optional: the panel moves there while expanded, back on Collapse
 //     fade: scrollFade,                                     // optional: interactions/scroll-fade.js, for the two scroll areas
+//     hint: 'Files stay where they are. …',                 // only for an app that keeps a copy of what is used: say so (v0.41.239)
 //     open: true, size: 112 })
 //   lib: el, ready, idle(), addFolder(), forget(id), reconnect(id), stop(id), rescan(id), select(id), entries({ folderId, group }),
 //        getState(), dragged(dataTransfer), open({ focus }), close(), expand(), collapse(), destroy()
@@ -2984,7 +2988,8 @@ export function createFolderLibrary(host, options = {}) {
       const at = leftScroll.children[i + 1];   // after the head
       if (at !== r.el) leftScroll.insertBefore(r.el, at);
     });
-    const words = s.fallback ? `${FL_WORDS.hint} ${FL_WORDS.forgets}` : FL_WORDS.hint;
+    const kept = options.hint || FL_WORDS.hint;   // an app that keeps a copy of what is used says so
+    const words = s.fallback ? `${kept} ${FL_WORDS.forgets}` : kept;
     if (hint.textContent !== words) hint.textContent = words;
   }
 

@@ -473,6 +473,9 @@ const SCENARIOS = {
       };
     });
     need(await p.evaluate(() => $('.vk-hint').textContent === 'Files stay where they are. Nothing is copied or uploaded. This browser forgets your folders when you leave; Chrome and Edge remember them.'), 'fallback: the hint says the browser forgets');
+    await p.evaluate(async () => { const input = window.lib; await input.destroy(); make({ picker: null, hint: 'A project keeps its own copy.' }); await lib.ready; });
+    need(await p.evaluate(() => $('.vk-hint').textContent === 'A project keeps its own copy. This browser forgets your folders when you leave; Chrome and Edge remember them.'), 'fallback: an app\'s own hint shows, the browser note after it');
+    await p.evaluate(async () => { await lib.destroy(); make({ picker: null }); await lib.ready; const input = $('input[type="file"]'); input.click = () => { clicked++; }; window.give = (paths) => { const files = paths.map((path) => { const f = new File([PIC], path.split('/').pop(), { type: 'image/png', lastModified: 1 }); Object.defineProperty(f, 'webkitRelativePath', { value: path }); return f; }); Object.defineProperty(input, 'files', { configurable: true, get: () => files }); input.dispatchEvent(new Event('change')); }; });
     need(await p.evaluate(() => { const i = $('input[type="file"]'); return i.hasAttribute('webkitdirectory') && i.hidden && i.tabIndex === -1; }), 'fallback: a hidden whole-folder input');
     await p.locator('.vk-ab__add').click();
     await p.evaluate(() => give(['Shoot/a.png', 'Shoot/b.png', 'Shoot/RAW/c.png']));
@@ -734,6 +737,7 @@ async function panelChecks(src, only) {
 
 // ---------------------------------------------------------------- planted breaks: [what is broken, from, to, the check that must go red, where]
 const BREAKS = [
+  ['an app cannot say it keeps a copy', 'const kept = options.hint || FL_WORDS.hint;', 'const kept = FL_WORDS.hint;', 'fallback: an app\'s own hint shows', 'fallback'],
   ['dot files are read', '/^(\\.|~\\$)|', '/^(~\\$)|', 'core: walk skips dot and system files', 'core'],
   ['no file cap', 'if (r.items.length >= maxFiles)', 'if (r.items.length >= maxFiles * 100)', 'core: maxFiles cap', 'core'],
   ['no depth cap', 'if (level > maxDepth) return;\n    for await', 'for await', 'core: maxDepth cap', 'core'],
