@@ -6,6 +6,8 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
 - **A news toast is read out** (`interactions/toast.js`, from INCEPTOR's keyboard pass): screen readers often skip a live region that arrives with its words, so the words now also go to a hidden announcer (`[data-toast-say]`) that is already in the page. The visible toast keeps `role="status"` and says `aria-live="off"`, so it is heard once. Errors are unchanged (`role="alert"`). Nothing looks different; an app only has to pull the new file.
 - **The Welcome's link descriptions read on hover and focus** (`app/tour.css`): they stayed grey on the app-colour fill, under 3:1; they now take the row's dark ink like the words beside them.
+- **A switch row that cannot be used looks it** (`app/app.css`, from INCEPTOR's OpenType switches): `aria-disabled="true"` or `disabled` on the `.vk-switch` dims the `.vk-tog-row` to .38, as other disabled controls are. An app drops any local dimming.
+- **One canvas timeline** (`.vk-vtimeline`, `app/app.css`): the play button, loop scrub and mute strip over the picture, as PROCESSOR and DIMENSOR draw it. INCEPTOR builds on it; PROCESSOR and DIMENSOR may drop their own strip rules when they next touch them.
 
 ## 0.41.238 (2026-12-11)
 
