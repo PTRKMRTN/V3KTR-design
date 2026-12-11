@@ -300,6 +300,62 @@ const settled = async (p) => { for (let i = 0, last = -1; i < 40; i++) { const n
 const until = (p, f, a) => p.waitForFunction(f, a, { timeout: 3000 }).then(() => true, () => false);
 
 const SCENARIOS = {
+  // a folder the browser guards: its handle never answers, the older entry route still reads it
+  async guard(p, need) {
+    await p.evaluate(async () => {
+      make(); await add(sample());
+      const file = (name) => ({ isFile: true, name, file: (res) => res(new File([PIC], name, { type: 'image/png' })) });
+      window.dirE = (name, kids) => ({ isDirectory: true, name, createReader() { let done = false; return { readEntries: (res) => { res(done ? [] : kids.map(file)); done = true; } }; } });
+      window.fakeDrop = (items) => { const e = new Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'dataTransfer', { value: { types: ['Files'], items } }); lib.el.dispatchEvent(e); };
+      window.msg = () => [$('.vk-ab__msg .vk-empty__title')?.textContent, $('.vk-ab__msg .vk-empty__body')?.textContent, $('.vk-ab__msg .vk-btn')?.textContent, $('.vk-ab__msg')?.getAttribute('role')];
+      window.late = null;
+      fakeDrop([{ kind: 'file', type: '', getAsFileSystemHandle: () => new Promise((r) => { late = r; }), webkitGetAsEntry: () => dirE('From a zip', ['a.png', 'b.png']) }]);
+    });
+    const shown = await p.waitForFunction(() => lib.getState().folders.length === 2 && tiles().length === 2, null, { timeout: 3500 }).then(() => true, () => false);
+    need(shown, 'guard: a folder whose handle never answers is still shown');
+    if (!shown) return;
+    const words = await p.evaluate(() => [$('.vk-ab__sum').textContent, $$('.vk-ab__folder')[1].getAttribute('data-tip-desc'), $('.vk-ab__sum').getAttribute('role')]);
+    need(words[0] === '2 images · this visit only' && words[1] === 'For this visit only. To keep it, copy it to Documents.' && words[2] === 'status', 'guard: it says it is for this visit only', JSON.stringify(words));
+    await p.evaluate(() => late(dirH('From a zip', [fileH('a.png'), fileH('b.png')])));
+    await until(p, () => lib.getState().folders.length === 2 && lib.getState().folders[1].state === 'ready');
+    const kept = await p.evaluate(() => { const s = lib.getState(); return [s.folders.length, s.folders[1].state, s.selected === s.folders[1].id, $('.vk-ab__sum').textContent]; });
+    need(kept[0] === 2 && kept[1] === 'ready' && kept[2] && kept[3] === '2 images', 'guard: a handle that was only slow takes its place, still shown', JSON.stringify(kept));
+    await p.evaluate(() => fakeDrop([{ kind: 'file', type: 'image/png', webkitGetAsEntry: () => null }]));
+    await p.waitForTimeout(200);
+    need(await p.evaluate(() => !$('.vk-ab__msg')), 'guard: a loose picture says nothing');
+    await p.evaluate(() => fakeDrop([{ kind: 'file', type: '', getAsFileSystemHandle: async () => { throw new DOMException('no', 'AbortError'); }, webkitGetAsEntry: () => null }]));
+    await until(p, () => !!$('.vk-ab__msg'));
+    const no = await p.evaluate(() => msg());
+    need(JSON.stringify(no) === JSON.stringify(['That folder could not be added.', 'Copy it to Documents or Desktop, then add it.', 'Add folder…', 'alert']), 'guard: a drop with nothing to read says so', JSON.stringify(no));
+    await p.evaluate(() => $$('.vk-ab__folder')[1].click());
+    need(await p.evaluate(() => !$('.vk-ab__msg') && tiles().length === 2), 'guard: picking the folder shown puts the message away');
+    const both = await p.evaluate(() => {
+      const item = (name) => ({ kind: 'file', type: '', getAsFileSystemHandle: () => new Promise(() => {}), webkitGetAsEntry: () => dirE(name, ['c.png']) });
+      const at = performance.now();
+      fakeDrop([item('First'), item('Second')]);
+      return new Promise((res) => { const look = () => (lib.getState().folders.length === 4 ? res(performance.now() - at) : performance.now() - at > 4000 ? res(-1) : setTimeout(look, 40)); look(); });
+    });
+    need(both > 0 && both < 2500, 'guard: two guarded folders in one drop arrive together', both);
+  },
+  // the app's one button in the head
+  async action(p, need) {
+    await p.evaluate(async () => {
+      window.act = document.createElement('button'); act.type = 'button'; act.className = 'vk-btn'; act.textContent = 'Import 3 new files…';
+      window.ran = 0; act.onclick = () => ran++;
+      make({ action: act }); await add(sample());
+      window.where = () => { const bar = $('.vk-ab__search'), kids = [...bar.children], i = kids.indexOf(act), x = kids.findIndex((k) => k.textContent === 'Expand'); return [i >= 0, x, i, Math.round(act.getBoundingClientRect().height), Math.round($('.vk-ab__q').getBoundingClientRect().height)]; };
+    });
+    const docked = await p.evaluate(() => where());
+    need(docked[0] && docked[1] === docked[2] + 1 && docked[3] === docked[4], 'action: docked, in the head just before Expand, one height', JSON.stringify(docked));
+    await p.evaluate(() => lib.expand());
+    await p.evaluate(() => act.focus());
+    await p.keyboard.press('Enter'); await p.keyboard.press('Space');
+    const wide = await p.evaluate(() => [where()[0], act.getClientRects().length, ran]);
+    need(wide[0] && wide[1] === 1 && wide[2] === 2, 'action: still there expanded, and it works from the keyboard', JSON.stringify(wide));
+    const hid = await p.evaluate(() => { act.hidden = true; const n = act.getClientRects().length; act.hidden = false; lib.collapse(); const w = where(); return [n, w[1] === w[2] + 1]; });
+    need(hid[0] === 0, 'action: the app can hide it', JSON.stringify(hid));
+    need(hid[1], 'action: Collapse puts Expand back after it', JSON.stringify(hid));
+  },
   async frame(p, need) {
     await p.evaluate(async () => { make(); await lib.ready; });
     need(await until(p, () => $('.vk-empty__title')?.textContent === 'No folders yet') && await p.evaluate(() => $('.vk-ab__grid .vk-ab__msg .vk-empty .vk-btn')?.textContent === 'Add folder…'), 'panel: no folders yet, with Add folder');
@@ -737,6 +793,14 @@ async function panelChecks(src, only) {
 
 // ---------------------------------------------------------------- planted breaks: [what is broken, from, to, the check that must go red, where]
 const BREAKS = [
+  ['the handle is waited for for ever', 'const h = await waits[i];', 'const h = await g.handle;', 'guard: a folder whose handle never answers', 'guard'],
+  ['a this-visit folder passes for kept', 'FL_WORDS.visitSum(words) : words;', 'words : words;', 'guard: it says it is for this visit only', 'guard'],
+  ['a slow handle is thrown away', 'if (g.handle) g.handle.then((late) => keepInstead(f.id, late));', '', 'guard: a handle that was only slow', 'guard'],
+  ['a refused drop is silent', 'if (lost && !added && !dead) { refused = true;', 'if (false) { refused = true;', 'guard: a drop with nothing to read says so', 'guard'],
+  ['a loose picture is called a refusal', 'else if (!g.type && !g.entry) lost = true;', 'else lost = true;', 'guard: a loose picture says nothing', 'guard'],
+  ['one folder waits behind another', 'const h = await waits[i];', 'const h = g.handle && await soon(g.handle);', 'guard: two guarded folders in one drop', 'guard'],
+  ['the message cannot be put away', 'if (fid === selected && !refused) return;', 'if (fid === selected) return;', 'guard: picking the folder shown', 'guard'],
+  ['the app action is not placed', '...(options.action ? [options.action] : []), ', '', 'action: docked, in the head', 'action'],
   ['an app cannot say it keeps a copy', 'const kept = options.hint || FL_WORDS.hint;', 'const kept = FL_WORDS.hint;', 'fallback: an app\'s own hint shows', 'fallback'],
   ['dot files are read', '/^(\\.|~\\$)|', '/^(~\\$)|', 'core: walk skips dot and system files', 'core'],
   ['no file cap', 'if (r.items.length >= maxFiles)', 'if (r.items.length >= maxFiles * 100)', 'core: maxFiles cap', 'core'],

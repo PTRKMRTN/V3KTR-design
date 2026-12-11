@@ -3,7 +3,7 @@
 <title>V3KTR Design: folder panel</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* V3KTR design tokens · v0.41.239
+/* V3KTR design tokens · v0.41.240
    Source of truth: PTRKMRTN/V3KTR-design. Do not edit a copy inside an app —
    change it here, tag a release, bump the app's pinned version.
    Extracted from PROCESSOR index.html :root (origin/main 4f170b9, 2026-09-29). */
@@ -99,7 +99,7 @@
   --tour-hi:#fff04d; --tour-hi-glow:rgba(255,240,77,.22);   /* v0.41.175 (Patrick 2026-11-19, card DS-welcome-highlight-colour: lemon): the Welcome tour's highlight, one value in every app: the box outline, the part name, Back and Next. Not an app colour, not a status colour (12:1 on the panel, 13.5 CIEDE2000 from caution, 32 from the nearest app accent). Nothing else takes it. */
 }
 
-/* V3KTR app layer · v0.41.239 · requires tokens.css (core)
+/* V3KTR app layer · v0.41.240 · requires tokens.css (core)
    Reference CSS for app chrome (KOMPOSITOR, DIMENSOR, specimen), generalised from the live
    PROCESSOR <style> block. Every value below is PROCESSOR's own; each rule names its source.
    Colours, fonts and row height come from core tokens only. Values the core lacks are declared
@@ -1833,6 +1833,7 @@ button.vk-thumb{border:0;padding:0;background:none;font:inherit;color:inherit;te
 .vk-ab__tabs .vk-btn{margin-left:auto;}
 .vk-ab__search{display:flex;gap:10px;align-items:center;}
 .vk-ab__search .vk-input{box-sizing:border-box;min-width:0;}
+.vk-ab__search > [hidden]{display:none;}   /* v0.41.240: an app's action in the head may be hidden; a button's own display would beat the attribute */
 .vk-ab__q{flex:1 1 auto;max-width:520px;}
 .vk-ab__pv{flex:0 1 220px;}
 .vk-ab__sum{font:10px var(--mono);color:var(--tx-2-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
@@ -2417,6 +2418,7 @@ window.scrollFade = scrollFade;
 //     expandHost: element,                                  // optional: the panel moves there while expanded, back on Collapse
 //     fade: scrollFade,                                     // optional: interactions/scroll-fade.js, for the two scroll areas
 //     hint: 'Files stay where they are. …',                 // only for an app that keeps a copy of what is used: say so (v0.41.239)
+//     action: buttonElement,                                // optional: ONE app button in the head before Expand, docked and expanded (v0.41.240)
 //     open: true, size: 112 })
 //   lib: el, ready, idle(), addFolder(), forget(id), reconnect(id), stop(id), rescan(id), select(id), entries({ folderId, group }),
 //        getState(), dragged(dataTransfer), open({ focus }), close(), expand(), collapse(), destroy()
@@ -2450,6 +2452,7 @@ const FL_DRAG_TYPE = 'application/x-v3ktr-folder-entry';
 const FL_TILE = { min: 80, max: 160, def: 112 };
 const FL_OWN_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' ', 'Delete', 'Backspace'];
 const FL_PAGE = 400;   // tiles drawn at a time; the next lot is added as the last one comes near
+const FL_DROP_WAIT = 1500;   // how long a dropped folder's handle is waited for: for a folder the browser guards (under AppData) it may never answer
 const FL_ICONS = {     // the paths of icons/menu-icons.json (the test holds them equal)
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   down: '<path d="M6 10l6 6 6-6"/>',
@@ -2472,6 +2475,8 @@ const FL_WORDS = {
   noMatch: 'No names match.',
   noImages: (name) => `No images in ${name}`, noFiles: (name) => `No usable files in ${name}`,
   capped: (count) => `First ${count}`, drop: 'Drop a folder to add it',
+  visitSum: (count) => `${count} · this visit only`, visitWhy: 'For this visit only. To keep it, copy it to Documents.',
+  noAddTitle: 'That folder could not be added.', noAddBody: 'Copy it to Documents or Desktop, then add it.',
 };
 let flSeq = 0;
 
@@ -2597,7 +2602,7 @@ export function createFolderLibraryCore(options = {}) {
   const folders = new Map(), listeners = new Set(), running = new Set(), snapshots = new WeakMap();
   let dead = false, loading = true, lastEmit = 0, emitTimer = 0;
 
-  const view = (r) => ({ id: r.id, name: r.name, state: r.state, count: r.items.length, bytes: r.bytes, dirs: r.dirs.size, session: r.session, stopped: r.stopped, capped: r.capped, rev: r.rev });
+  const view = (r) => ({ id: r.id, name: r.name, state: r.state, count: r.items.length, bytes: r.bytes, dirs: r.dirs.size, handled: !!r.handle, session: r.session, stopped: r.stopped, capped: r.capped, rev: r.rev });
   const getState = () => ({ loading, fallback: !picker, noun: accept.noun, folders: [...folders.values()].map(view) });
   function emit() {
     clearTimeout(emitTimer); emitTimer = 0;
@@ -2922,7 +2927,7 @@ export function createFolderLibrary(host, options = {}) {
   const hideIc = attrs(make('span', 'vk-menu-ic'), { 'aria-hidden': 'true' });
   hideIc.innerHTML = icon('down');
   hideBtn.append(hideIc, FL_WORDS.hide);
-  bar.append(title, sum, search, slider, expandBtn, hideBtn);
+  bar.append(title, sum, search, slider, ...(options.action ? [options.action] : []), expandBtn, hideBtn);
   frameHead.append(bar);
   const grid = attrs(make('div', 'vk-scroll vk-ab__grid'), { tabindex: '-1' });   // never a tab stop of its own
   main.append(frameHead, grid);
@@ -2949,7 +2954,7 @@ export function createFolderLibrary(host, options = {}) {
 
   let selected = null, query = '', picked = null, cursor = null, tile = FL_TILE.def, limit = FL_PAGE;
   let isOpen = options.open !== false, expanded = false, dead = false, opener = null, compactTop = 0, drawn = '';
-  let drawnAt = 0, drawnFolder = null, drawTimer = 0;
+  let drawnAt = 0, drawnFolder = null, drawTimer = 0, refused = false;   // refused: a drop gave nothing to read
   const rows = new Map();     // folder id → its row
   let tiles = new Map();      // entry id|size|date → tile
 
@@ -2980,7 +2985,8 @@ export function createFolderLibrary(host, options = {}) {
     s.folders.forEach((f, i) => {
       const r = row(f), count = flCount(f.count, s.noun);
       const note = { reading: FL_WORDS.reading, 'needs-ok': FL_WORDS.needsOk, denied: FL_WORDS.denied, gone: FL_WORDS.gone }[f.state] ?? flNumber(f.count);
-      const why = { reading: FL_WORDS.whyReading, 'needs-ok': FL_WORDS.whyOk, denied: FL_WORDS.whyOk, gone: FL_WORDS.whyGone }[f.state] ?? count;
+      const visit = f.state === 'session-only' && !f.handled && !s.fallback;   // the browser would not let it be remembered
+      const why = { reading: FL_WORDS.whyReading, 'needs-ok': FL_WORDS.whyOk, denied: FL_WORDS.whyOk, gone: FL_WORDS.whyGone }[f.state] ?? (visit ? FL_WORDS.visitWhy : count);
       r.label.textContent = f.name; r.note.textContent = note;
       r.el.classList.toggle('is-selected', f.id === selected);
       attrs(r.pick, { 'aria-pressed': String(f.id === selected), 'data-tip': f.name, 'data-tip-desc': why });
@@ -3000,7 +3006,9 @@ export function createFolderLibrary(host, options = {}) {
     title.textContent = f ? f.name : '';
     const words = !open ? '' : f.state === 'reading' ? FL_WORDS.readingSum(flCount(f.count, 'file'))
       : (f.capped || f.stopped) && f.count ? FL_WORDS.capped(flCount(f.count, s.noun)) : flCount(f.count, s.noun);   // over the file cap: not the whole folder
-    if (sum.textContent !== words) sum.textContent = words;
+    // where folders are normally remembered, one that will not be says so (Safari and Firefox say it under the list)
+    const line = f && f.state === 'session-only' && !s.fallback ? FL_WORDS.visitSum(words) : words;
+    if (sum.textContent !== line) sum.textContent = line;
     const reading = !!f && f.state === 'reading';
     if (reading && !stopBtn.isConnected) sum.after(stopBtn);
     else if (!reading && stopBtn.isConnected) {
@@ -3085,7 +3093,7 @@ export function createFolderLibrary(host, options = {}) {
 
   function drawGrid(s, f) {
     const open = !!f && (f.state === 'reading' || f.state === 'ready' || f.state === 'session-only');
-    const sig = s.loading ? 'loading' : [f?.id, f?.state, open && f.count, open && f.rev, open && query, open && limit].join('|');
+    const sig = s.loading ? 'loading' : refused ? 'refused' : [f?.id, f?.state, open && f.count, open && f.rev, open && query, open && limit].join('|');
     if (sig === drawn) return;
     if (f && f.state === 'reading' && f.id === drawnFolder) {   // while reading, the grid is redrawn a few times a second, not for every file
       const wait = 300 - (Date.now() - drawnAt);
@@ -3101,6 +3109,11 @@ export function createFolderLibrary(host, options = {}) {
       grid.replaceChildren(...(node ? [node] : []));
     };
     if (s.loading) return plain(null);
+    if (refused) {
+      const box = message(FL_WORDS.noAddTitle, FL_WORDS.noAddBody, FL_WORDS.add, addFolder);
+      box.setAttribute('role', 'alert');
+      return plain(box);
+    }
     if (!f) return plain(message(FL_WORDS.noneTitle, FL_WORDS.noneBody, FL_WORDS.add, addFolder));
     if (f.state === 'needs-ok') return plain(message(FL_WORDS.okTitle(f.name), FL_WORDS.okBody, FL_WORDS.allow, () => reconnect(f.id)));
     if (f.state === 'denied') return plain(message(FL_WORDS.noTitle(f.name), FL_WORDS.noBody, FL_WORDS.allow, () => reconnect(f.id)));
@@ -3318,18 +3331,40 @@ export function createFolderLibrary(host, options = {}) {
     if (ours(e)) return;
     // the items must be asked now, inside the event
     const got = [...(e.dataTransfer.items || [])].filter((i) => i.kind === 'file').map((i) => ({
+      type: i.type,
       handle: i.getAsFileSystemHandle ? i.getAsFileSystemHandle().catch(() => null) : null,
       entry: i.webkitGetAsEntry ? i.webkitGetAsEntry() : null,
     }));
-    (async () => {
-      for (const g of got) {
-        const h = g.handle && await g.handle;
-        if (dead) return;
-        if (h && h.kind === 'directory') show(await core.addHandle(h));
-        else if (g.entry && g.entry.isDirectory) show(core.addEntry(g.entry));
-      }
-    })();
+    takeDrop(got);
   });
+  const soon = (promise) => new Promise((res) => {
+    const timer = win.setTimeout(() => res(null), FL_DROP_WAIT);
+    promise.then((v) => { win.clearTimeout(timer); res(v); });
+  });
+  async function takeDrop(got) {
+    let added = 0, lost = !got.length;
+    const waits = got.map((g) => g.handle && soon(g.handle));   // all timed from the drop: no folder waits behind another
+    for (const [i, g] of got.entries()) {
+      const h = await waits[i];
+      if (dead) return;
+      if (h && h.kind === 'directory') { show(await core.addHandle(h)); added++; }
+      else if (g.entry && g.entry.isDirectory) {
+        const f = core.addEntry(g.entry);
+        show(f); added++;
+        if (g.handle) g.handle.then((late) => keepInstead(f.id, late));
+      } else if (!g.type && !g.entry) lost = true;   // a loose file is not taken and says nothing; nothing at all to read does
+    }
+    if (lost && !added && !dead) { refused = true; open(); draw(); }
+  }
+  // a handle that was only slow: the folder takes the place of its this-visit copy
+  async function keepInstead(fid, handle) {
+    const there = () => !dead && core.getState().folders.some((f) => f.id === fid);
+    if (!handle || handle.kind !== 'directory' || !there()) return;
+    const kept = await core.addHandle(handle);
+    if (!kept || kept.id === fid || !there()) return;
+    if (selected === fid) selected = kept.id;
+    await core.forget(fid);
+  }
 
   // ---- the size slider (Shift = a tenth as far, as every slider)
   function setSize(v) {
@@ -3396,11 +3431,12 @@ export function createFolderLibrary(host, options = {}) {
     e.stopPropagation();
   }
 
-  search.addEventListener('input', () => { query = search.value.trim(); limit = FL_PAGE; draw(); grid.scrollTop = 0; changed(); });
+  search.addEventListener('input', () => { refused = false; query = search.value.trim(); limit = FL_PAGE; draw(); grid.scrollTop = 0; changed(); });
 
   // ---- what the panel does
   function select(fid) {
-    if (fid === selected) return;
+    if (fid === selected && !refused) return;
+    refused = false;
     selected = fid; limit = FL_PAGE; cursor = null;
     draw(); grid.scrollTop = 0; changed();
   }
