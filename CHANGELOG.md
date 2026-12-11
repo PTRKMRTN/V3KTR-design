@@ -2,6 +2,10 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.238 (2026-12-11)
+
+- **The folder panel's behaviour** (`interactions/folder-library.js`, new; from PROCESSOR): `createFolderLibraryCore(options)` (no DOM: remembered folders, their states, the capped walk with Stop, the browser fallback, entries and counts) and `createFolderLibrary(host, options)` (the panel on the v0.41.235 styles, thumbnails, keys). Read only; no imports; names prefixed `fl` / `FL_`. An app that offers a drag out of the panel calls `lib.dragged(e.dataTransfer)` in `dragover` and `drop`. Demo `specimen/folder-library.html`; tested `node test/folder-library.test.mjs`.
+
 ## 0.41.237 (2026-12-11)
 
 - **A cut name shows its tip** (`interactions/help.js`): a `data-tip` that only repeats the printed name was never opened, so a name cut off with an ellipsis (a long removable tag) could not be read at all. It now opens when the text is cut; a whole name still opens nothing. An app that vendors `help.js` takes the new copy.
