@@ -2,7 +2,7 @@
 // Menu: roles, roving tabindex, ← → Home End along the bar, ↓/Enter/Space/↑ open, ↑ ↓ wrap inside, Enter runs a row
 // (and focus goes back to the title first), a disabled row doesn't run, ← → inside open the neighbour, Esc closes and
 // returns to the title, aria-expanded follows, a handled key never reaches the app.
-// Toast: template text, role status / alert, one at a time, auto-close, held while hovered, Esc closes.
+// Toast: template text, role status / alert, one at a time, auto-close, held while hovered, Esc closes, news read once by an announcer that is there before the words.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -107,6 +107,39 @@ try {
     ['Esc closes the pill', { file: 'interactions/toast.js', from: "e.key === 'Escape' && !pinned", to: "e.key === 'Escape'" }, (r) => !r],
     ['the action is not compact', { file: 'interactions/toast.js', from: "b.className = pinned ? 'vk-btn vk-btn--compact vk-toast__action' : 'vk-btn'", to: "b.className = 'vk-btn'" }, (r) => r && r.btn !== 'vk-btn vk-btn--compact vk-toast__action'],
   ]) ok(fails(await probe(mut)), 'MUTANT CAUGHT: ' + name);
+  // news is spoken by an announcer that is already in the page when the words arrive (v0.41.239)
+  const spoken = async (mut) => { MUT = mut; const q = await b.newPage(); await q.goto('http://localhost:' + srv.address().port + '/'); await q.waitForFunction(() => window.ready);
+    const out = await q.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms)), say = () => document.querySelector('[data-toast-say]'), heard = [];
+      // what a screen reader gets: a change inside a live region that was already in the page
+      let there = null; const mo = new MutationObserver(() => { const s = say(); if (!s) return; if (s !== there) { there = s; return; } if (s.textContent) heard.push(s.textContent); });
+      mo.observe(document.body, { subtree: true, childList: true });
+      window.toast('Saved', { ms: 4000 }); const atOnce = document.querySelector('.vk-toast').textContent; await wait(250);
+      window.toast('Saved', { ms: 4000 }); await wait(250);
+      window.toast('Look replaced.', { ms: 4000, action: { label: 'Undo', run() {} } }); await wait(250);
+      const s = say(), t = document.querySelector('.vk-toast'), box = s?.getBoundingClientRect();
+      const news = { live: s?.getAttribute('aria-live'), own: t.getAttribute('aria-live'), role: t.getAttribute('role'), count: document.querySelectorAll('[data-toast-say]').length, size: box && [box.width, box.height] };
+      const h = window.toast('Gone', { ms: 4000 }); h.close(); await wait(250); const afterClose = say()?.textContent;
+      window.toast("Couldn't save.", { kind: 'error', ms: 4000 }); await wait(250);
+      const e = document.querySelector('.vk-toast'), error = { live: e.getAttribute('aria-live'), role: e.getAttribute('role'), said: say()?.textContent };
+      return { atOnce, heard, news, afterClose, error };
+    });
+    const cdp = await q.context().newCDPSession(q); await q.evaluate(() => window.toast('Read me', { ms: 4000 }));
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree'); const status = nodes.find((x) => x.role?.value === 'status');
+    out.browserLive = status ? status.properties?.find((p) => p.name === 'live')?.value?.value || 'none' : 'no status node';
+    await q.close(); MUT = null; return out; };
+  const said = await spoken(null);
+  ok(said.atOnce === 'Saved', 'the words are in the toast at once');
+  ok(said.heard.join('|') === 'Saved|Saved|Look replaced. Undo', 'news is spoken, the same words twice too, with its action (' + said.heard.join('|') + ')');
+  ok(said.news.live === 'polite' && said.news.role === 'status' && said.news.own === 'off' && said.browserLive === 'none', 'read once: the announcer is live, the visible news toast is not (browser says ' + said.browserLive + ')');
+  ok(said.news.count === 1 && said.news.size[0] <= 1 && said.news.size[1] <= 1, 'one announcer, not on screen');
+  ok(said.afterClose === '', 'a closed toast leaves no words behind');
+  ok(said.error.role === 'alert' && said.error.live === null && said.error.said === '', 'an error is read as an alert, not a second time');
+  for (const [name, mut, fails] of [
+    ['the words arrive with the region', { file: 'interactions/toast.js', from: "if (words) toastSayTimer = setTimeout(() => { el.textContent = words; }, 100);", to: 'if (words) el.textContent = words;' }, (r) => r.heard.join('|') !== 'Saved|Saved|Look replaced. Undo'],
+    ['the toast is read twice', { file: 'interactions/toast.js', from: "if (kind !== 'error') el.setAttribute('aria-live', 'off');", to: '' }, (r) => r.browserLive === 'polite'],
+    ['a closed toast is still spoken', { file: 'interactions/toast.js', from: "current = null; toastSay(doc, ''); }", to: 'current = null; }' }, (r) => r.afterClose !== ''],
+  ]) ok(fails(await spoken(mut)), 'MUTANT CAUGHT: ' + name);
   // a host: centred on the host, not the window
   await p.evaluate(() => { const v = document.createElement('div'); v.id = 'vp'; v.style.cssText = 'position:absolute;left:300px;top:60px;width:400px;height:300px'; document.body.appendChild(v); });
   const box = await p.evaluate(async () => { const { setToastHost, toast } = await import('/interactions/toast.js'); setToastHost(document.getElementById('vp')); toast('Hosted', { ms: 2000 }); await new Promise((r) => requestAnimationFrame(r));

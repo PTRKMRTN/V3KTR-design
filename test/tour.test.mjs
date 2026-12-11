@@ -137,5 +137,22 @@ try {
   { const p = await open(noTok); const c = await p.evaluate(() => getComputedStyle(document.querySelector('.vk-tour__box')).borderTopColor); ok(c !== 'rgb(255, 240, 77)', `NEGATIVE CONTROL: without --tour-hi the box is not lemon (${c})`); await p.close(); }
   { const p = await open(full, { reduced: true }); ok(await p.evaluate(() => getComputedStyle(document.querySelector('.vk-tour__box')).transitionDuration) === '0s', 'reduced motion: the box does not glide'); await p.close();
     const q = await open(); ok((await q.evaluate(() => getComputedStyle(document.querySelector('.vk-tour__box')).transitionDuration)).startsWith('0.28s'), 'otherwise it glides 0.28s'); await q.waitForTimeout(1000); ok(await q.evaluate(() => window.__raf) === 0, 'nothing runs by itself: no animation frames'); await q.close(); }
+  // the link rows' words read on the accent fill, hovered and focused, in every app colour (v0.41.239)
+  const lowest = async (css) => { const p = await open(css); let low = 99;
+    for (const name of ['processor', 'kompositor', 'dimensor', 'inceptor']) {
+      await p.evaluate((a) => { document.body.dataset.app = a; document.activeElement.blur(); }, name);
+      for (const how of ['hover', 'focus']) {
+        await p.mouse.move(4, 4); await p.evaluate(() => document.activeElement.blur());
+        if (how === 'hover') await p.hover('.vk-welcome__link'); else { await p.focus('.vk-welcome__link-d >> xpath=..').catch(() => {}); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); }
+        await p.waitForTimeout(250);
+        const r = await p.evaluate(() => { const a = document.querySelector('.vk-welcome__link'), lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          const bg = lum(getComputedStyle(a).backgroundColor); return { on: a.matches(':hover') || a.matches(':focus-visible'), low: Math.min(...[...a.querySelectorAll('span')].map((s) => { const f = lum(getComputedStyle(s).color); return (Math.max(f, bg) + 0.05) / (Math.min(f, bg) + 0.05); })) }; });
+        ok(r.on, name + ' ' + how + ': the row is in that state'); low = Math.min(low, r.low);
+      }
+    }
+    await p.close(); return low; };
+  { const good = await lowest(full); ok(good >= 4.5, 'the link rows read at 4.5:1 or better hovered and focused (' + good.toFixed(2) + ')');
+    const bare = full.replace(/\.vk-welcome__link:hover \.vk-welcome__link-d,[^{]*\{color:inherit;\}/, ''); assert.ok(bare.length < full.length, 'the negative control really removed the rule');
+    const bad = await lowest(bare); ok(bad < 4.5, 'NEGATIVE CONTROL: without the rule the description is under 4.5:1 (' + bad.toFixed(2) + ')'); }
   console.log(`tour: ${n} checks passed`);
 } finally { await b.close(); }

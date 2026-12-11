@@ -27,6 +27,7 @@
 .vk-welcome__links{display:flex;flex-direction:column;gap:2px;margin:0;}
 .vk-welcome__link{display:flex;align-items:center;gap:9px;padding:0 9px;height:var(--row-h);text-decoration:none;}
 .vk-welcome__link-d{margin-left:auto;color:var(--tx-2-hi);font-size:11px;}
+.vk-welcome__link:hover .vk-welcome__link-d,.vk-welcome__link:focus-visible .vk-welcome__link-d,.vk-welcome__link.is-hover .vk-welcome__link-d{color:inherit;}   /* v0.41.239: on the accent fill the grey fell under 3:1 */
 .vk-welcome__more .vk-hint{margin:8px 9px 0;}
 
 /* the tour: a 16:9 stage that follows the window height (never taller than the modal can hold), a box, and one caption row */

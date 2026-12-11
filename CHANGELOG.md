@@ -2,6 +2,11 @@
 
 Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
+## 0.41.239 (2026-12-11)
+
+- **A news toast is read out** (`interactions/toast.js`, from INCEPTOR's keyboard pass): screen readers often skip a live region that arrives with its words, so the words now also go to a hidden announcer (`[data-toast-say]`) that is already in the page. The visible toast keeps `role="status"` and says `aria-live="off"`, so it is heard once. Errors are unchanged (`role="alert"`). Nothing looks different; an app only has to pull the new file.
+- **The Welcome's link descriptions read on hover and focus** (`app/tour.css`): they stayed grey on the app-colour fill, under 3:1; they now take the row's dark ink like the words beside them.
+
 ## 0.41.238 (2026-12-11)
 
 - **The folder panel's behaviour** (`interactions/folder-library.js`, new; from PROCESSOR): `createFolderLibraryCore(options)` (no DOM: remembered folders, their states, the capped walk with Stop, the browser fallback, entries and counts) and `createFolderLibrary(host, options)` (the panel on the v0.41.235 styles, thumbnails, keys). Read only; no imports; names prefixed `fl` / `FL_`. An app that offers a drag out of the panel calls `lib.dragged(e.dataTransfer)` in `dragover` and `drop`. A folder with nothing to show says so, a capped one reads "First 20,000 images", the drop zone is labelled, and Hide folders is now a normal-size button (an app that built the head by hand drops `vk-btn--sm`). A stopped reading says it is not whole, a folder the browser refused has its own words, a folder dropped again stays selected, and a large folder adds only the new tiles as it is scrolled. Demo `specimen/folder-library.html`; tested `node test/folder-library.test.mjs`.

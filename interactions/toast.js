@@ -8,7 +8,9 @@
 //   toast('Sending to KOMPOSITOR…', { pinned: true, action: { label: 'Stop', run: () => … } })   (v0.41.198) a progress pill, see below
 //   → { el, close() }
 //
-//   - One live region, created on first use: role="status" (polite) for news, role="alert" for kind 'error'.
+//   - A news toast is role="status", an error role="alert". News is spoken by a second, hidden announcer that is already in the page when the words arrive
+//     (v0.41.239, INCEPTOR: a live region that arrives with its words is often not read), so the visible news toast says aria-live="off": it is read once.
+//     An error keeps role="alert", which screen readers read as it arrives.
 //   - One toast at a time: a new one replaces the current one (no stacks piling up over the canvas).
 //   - WHERE: centred above the viewport bars of a HOST element, one stacked step above the bottom toolbar
 //     (bottom: --vp-bar-bottom + --vp-bar-step * (1 + --vp-bars-extra) + 4px; v0.41.92: set --vp-bars-extra:1 on the host while a timeline bar is visible and the toast sits above it). Set the host once with setToastHost(viewportEl), or per call with
@@ -22,8 +24,29 @@
 const regions = new Map();   // host element → its region
 let current = null, defaultHost = null;
 
+const toastSayers = new Map();   // document → its hidden announcer
+let toastSayTimer = 0;
+function toastSayer(doc) {
+  const have = toastSayers.get(doc);
+  if (have && have.isConnected) return have;
+  const el = doc.createElement('div');
+  el.setAttribute('data-toast-say', '');   // styled inline: an app that pulls only some of the sheets must not show it
+  el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-atomic', 'true');
+  el.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;';
+  (doc.body || doc.documentElement).appendChild(el);
+  toastSayers.set(doc, el);
+  return el;
+}
+// emptied first and filled a moment later: the announcer is in the page before the words, and the same words twice are read twice
+function toastSay(doc, words) {
+  const el = toastSayer(doc);
+  clearTimeout(toastSayTimer);
+  el.textContent = '';
+  if (words) toastSayTimer = setTimeout(() => { el.textContent = words; }, 100);
+}
+
 /** Set where toasts appear from now on: the app's canvas / viewport element. */
-export function setToastHost(el) { defaultHost = el || null; }
+export function setToastHost(el) { defaultHost = el || null; if (el) toastSayer(el.ownerDocument); }
 
 function ensureRegion(doc, host) {
   const key = host || doc;
@@ -46,6 +69,7 @@ export function toast(message, { kind = 'info', ms, action, pinned = false, host
   const el = doc.createElement('div');
   el.className = 'vk-toast' + (kind === 'error' ? ' vk-toast--error' : '');
   el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  if (kind !== 'error') el.setAttribute('aria-live', 'off');
   el.style.pointerEvents = 'auto';
   if (pinned) { const dot = doc.createElement('span'); dot.className = 'vk-toast__dot'; dot.setAttribute('aria-hidden', 'true'); el.appendChild(dot); }
   const span = doc.createElement('span'); span.textContent = text; el.appendChild(span);
@@ -55,6 +79,7 @@ export function toast(message, { kind = 'info', ms, action, pinned = false, host
     el.appendChild(b);
   }
   r.appendChild(el);
+  if (kind !== 'error') toastSay(doc, action ? `${text} ${action.label}` : text);
   let timer = 0, hold = false;
   const arm = () => { clearTimeout(timer); if (pinned) return; timer = setTimeout(() => { if (!hold) handle.close(); }, ms ?? (kind === 'error' ? 6000 : 3200)); };
   el.addEventListener('pointerenter', () => { hold = true; clearTimeout(timer); });
@@ -63,7 +88,7 @@ export function toast(message, { kind = 'info', ms, action, pinned = false, host
   el.addEventListener('focusout', () => { hold = false; arm(); });
   const onKey = (e) => { if (e.key === 'Escape' && !pinned) handle.close(); };
   doc.addEventListener('keydown', onKey);
-  const handle = { el, close() { clearTimeout(timer); doc.removeEventListener('keydown', onKey); el.remove(); if (current === handle) current = null; } };
+  const handle = { el, close() { clearTimeout(timer); doc.removeEventListener('keydown', onKey); el.remove(); if (current === handle) { current = null; toastSay(doc, ''); } } };
   current = handle; arm();
   return handle;
 }
