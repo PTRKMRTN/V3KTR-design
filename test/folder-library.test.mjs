@@ -327,6 +327,10 @@ const SCENARIOS = {
     await until(p, () => !!$('.vk-ab__msg'));
     const no = await p.evaluate(() => msg());
     need(JSON.stringify(no) === JSON.stringify(['That folder could not be added.', 'Copy it to Documents or Desktop, then add it.', 'Add folder…', 'alert']), 'guard: a drop with nothing to read says so', JSON.stringify(no));
+    await p.evaluate(() => { lib.close(); lib.open(); });
+    need(await p.evaluate(() => !$('.vk-ab__msg') && tiles().length === 2), 'guard: Hide puts the message away');
+    await p.evaluate(() => fakeDrop([]));
+    await until(p, () => !!$('.vk-ab__msg'));
     await p.evaluate(() => $$('.vk-ab__folder')[1].click());
     need(await p.evaluate(() => !$('.vk-ab__msg') && tiles().length === 2), 'guard: picking the folder shown puts the message away');
     const both = await p.evaluate(() => {
@@ -337,24 +341,36 @@ const SCENARIOS = {
     });
     need(both > 0 && both < 2500, 'guard: two guarded folders in one drop arrive together', both);
   },
-  // the app's one button in the head
+  // the app's one button, at the foot of the folder column
   async action(p, need) {
+    const head = await p.evaluate(async () => {
+      document.getElementById('host').style.width = '1200px';
+      make(); await add(sample());
+      const h = $('.vk-ab__search').getBoundingClientRect().height;
+      await lib.destroy();
+      return h;
+    });
     await p.evaluate(async () => {
-      window.act = document.createElement('button'); act.type = 'button'; act.className = 'vk-btn'; act.textContent = 'Import 3 new files…';
+      window.act = document.createElement('button'); act.type = 'button'; act.className = 'vk-btn'; act.textContent = 'Import 14 new files…';
       window.ran = 0; act.onclick = () => ran++;
       make({ action: act }); await add(sample());
-      window.where = () => { const bar = $('.vk-ab__search'), kids = [...bar.children], i = kids.indexOf(act), x = kids.findIndex((k) => k.textContent === 'Expand'); return [i >= 0, x, i, Math.round(act.getBoundingClientRect().height), Math.round($('.vk-ab__q').getBoundingClientRect().height)]; };
+      window.where = () => { const a = act.getBoundingClientRect(), col = $('.vk-ab__filters').getBoundingClientRect(), hint = $('.vk-ab__filters .vk-hint').getBoundingClientRect(), addb = $('.vk-ab__add').getBoundingClientRect();
+        return { column: !!act.closest('.vk-ab__filters'), below: a.top >= hint.bottom - 1, inside: a.bottom <= col.bottom && a.right <= col.right, left: Math.abs(a.left - addb.left) < 1, hug: a.width < col.width - 40 }; };
     });
     const docked = await p.evaluate(() => where());
-    need(docked[0] && docked[1] === docked[2] + 1 && docked[3] === docked[4], 'action: docked, in the head just before Expand, one height', JSON.stringify(docked));
+    need(docked.column && docked.below && docked.inside && docked.left && docked.hug, 'action: at the foot of the folder column, under the hint, on its left edge', JSON.stringify(docked));
+    const now = await p.evaluate(() => $('.vk-ab__search').getBoundingClientRect().height);
+    need(head < 40 && now <= head, 'action: the head of a 1,200px panel is no taller with it', head + ' / ' + now);
+    await p.evaluate(async () => { for (let i = 1; i <= 8; i++) await add(dirH('Folder ' + i, [fileH('a.png')])); });
+    const full = await p.evaluate(() => where());
+    need(full.inside, 'action: stays in view with nine folders', JSON.stringify(full));
     await p.evaluate(() => lib.expand());
     await p.evaluate(() => act.focus());
     await p.keyboard.press('Enter'); await p.keyboard.press('Space');
-    const wide = await p.evaluate(() => [where()[0], act.getClientRects().length, ran]);
-    need(wide[0] && wide[1] === 1 && wide[2] === 2, 'action: still there expanded, and it works from the keyboard', JSON.stringify(wide));
-    const hid = await p.evaluate(() => { act.hidden = true; const n = act.getClientRects().length; act.hidden = false; lib.collapse(); const w = where(); return [n, w[1] === w[2] + 1]; });
-    need(hid[0] === 0, 'action: the app can hide it', JSON.stringify(hid));
-    need(hid[1], 'action: Collapse puts Expand back after it', JSON.stringify(hid));
+    const wide = await p.evaluate(() => [act.getClientRects().length, ran, where().column]);
+    need(wide[0] === 1 && wide[1] === 2 && wide[2], 'action: still there expanded, and it works from the keyboard', JSON.stringify(wide));
+    const hid = await p.evaluate(() => { act.hidden = true; const out = [act.getClientRects().length, act.parentElement.getClientRects().length]; act.hidden = false; lib.collapse(); return out; });
+    need(hid[0] === 0 && hid[1] === 0, 'action: the app can hide it, and it leaves no gap', JSON.stringify(hid));
   },
   async frame(p, need) {
     await p.evaluate(async () => { make(); await lib.ready; });
@@ -800,7 +816,9 @@ const BREAKS = [
   ['a loose picture is called a refusal', 'else if (!g.type && !g.entry) lost = true;', 'else lost = true;', 'guard: a loose picture says nothing', 'guard'],
   ['one folder waits behind another', 'const h = await waits[i];', 'const h = g.handle && await soon(g.handle);', 'guard: two guarded folders in one drop', 'guard'],
   ['the message cannot be put away', 'if (fid === selected && !refused) return;', 'if (fid === selected) return;', 'guard: picking the folder shown', 'guard'],
-  ['the app action is not placed', '...(options.action ? [options.action] : []), ', '', 'action: docked, in the head', 'action'],
+  ['the app action is not placed', 'if (foot) foot.append(options.action);', '', 'action: at the foot of the folder column', 'action'],
+  ['the action is back in the head', 'bar.append(title, sum, search, slider, expandBtn, hideBtn);', 'bar.append(title, sum, search, slider, ...(options.action ? [options.action] : []), expandBtn, hideBtn);', 'action: the head of a 1,200px panel', 'action'],
+  ['the message outlives Hide', 'if (refused) { refused = false; draw(); }', '', 'guard: Hide puts the message away', 'guard'],
   ['an app cannot say it keeps a copy', 'const kept = options.hint || FL_WORDS.hint;', 'const kept = FL_WORDS.hint;', 'fallback: an app\'s own hint shows', 'fallback'],
   ['dot files are read', '/^(\\.|~\\$)|', '/^(~\\$)|', 'core: walk skips dot and system files', 'core'],
   ['no file cap', 'if (r.items.length >= maxFiles)', 'if (r.items.length >= maxFiles * 100)', 'core: maxFiles cap', 'core'],

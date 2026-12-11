@@ -4,7 +4,7 @@ Semver. Apps pin a tag; a major bump means a consumer may render differently.
 
 ## 0.41.240 (2026-12-11)
 Folder panel, from KOMPOSITOR: room for an app's action, and a guarded folder is no longer silent.
-- `createFolderLibrary(host, { action })`: one button the app owns sits in the head before Expand, docked and expanded.
+- `createFolderLibrary(host, { action })`: one button the app owns sits at the foot of the folder column, docked and expanded.
 - A folder dropped from under AppData added nothing and said nothing: the browser never answers with a handle for it, and the panel waited for ever. It now waits 1.5 seconds, reads it the older way and shows it as "this visit only"; a handle that was only slow takes that copy's place. A drop with nothing to read says so.
 
 ## 0.41.239 (2026-12-11)

@@ -25,7 +25,6 @@
 .vk-ab__tabs .vk-btn{margin-left:auto;}
 .vk-ab__search{display:flex;gap:10px;align-items:center;}
 .vk-ab__search .vk-input{box-sizing:border-box;min-width:0;}
-.vk-ab__search > [hidden]{display:none;}   /* v0.41.240: an app's action in the head may be hidden; a button's own display would beat the attribute */
 .vk-ab__q{flex:1 1 auto;max-width:520px;}
 .vk-ab__pv{flex:0 1 220px;}
 .vk-ab__sum{font:10px var(--mono);color:var(--tx-2-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
@@ -129,3 +128,8 @@ button.vk-ab__lead:focus-visible{outline:var(--focus-ring);outline-offset:-2px;}
 /* the keyboard ring sits inside the tile (a scrolling grid would cut an outer one), on a dark line so it reads on any picture */
 .vk-ab__grid .vk-thumb:focus-visible{outline:none;}
 .vk-ab__grid .vk-thumb:focus-visible::after{content:'';display:block;position:absolute;inset:0;opacity:1;mix-blend-mode:normal;background:none;border:var(--stroke) solid var(--bg-0);outline:var(--focus-ring);outline-offset:-2px;z-index:3;}
+
+/* v0.41.240: an app's one button, at the foot of the folder column (the head has no room for it at 1920). A long label wraps; hidden, it takes no room. */
+.vk-ab__appact{flex:0 0 auto;margin:6px var(--pad) var(--pad);}
+.vk-ab__appact:has(> [hidden]){display:none;}
+.vk-ab__appact > .vk-btn{max-width:100%;height:auto;min-height:26px;padding-top:5px;padding-bottom:5px;line-height:14px;white-space:normal;text-align:left;}

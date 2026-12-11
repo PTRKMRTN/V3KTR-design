@@ -18,7 +18,7 @@
 //     expandHost: element,                                  // optional: the panel moves there while expanded, back on Collapse
 //     fade: scrollFade,                                     // optional: interactions/scroll-fade.js, for the two scroll areas
 //     hint: 'Files stay where they are. …',                 // only for an app that keeps a copy of what is used: say so (v0.41.239)
-//     action: buttonElement,                                // optional: ONE app button in the head before Expand, docked and expanded (v0.41.240)
+//     action: buttonElement,                                // optional: ONE app button at the foot of the folder column, docked and expanded (v0.41.240)
 //     open: true, size: 112 })
 //   lib: el, ready, idle(), addFolder(), forget(id), reconnect(id), stop(id), rescan(id), select(id), entries({ folderId, group }),
 //        getState(), dragged(dataTransfer), open({ focus }), close(), expand(), collapse(), destroy()
@@ -513,7 +513,9 @@ export function createFolderLibrary(host, options = {}) {
   const left = make('div', 'vk-ab__filters vk-frame'), leftScroll = make('div', 'vk-scroll'), sep = make('div', 'vk-fsep vk-fsep--r');
   const addBtn = button('vk-btn vk-ab__add', FL_WORDS.add), hint = make('p', 'vk-hint');
   leftScroll.append(make('h3', 'vk-sec-head', FL_WORDS.head), addBtn, hint);
-  left.append(leftScroll, sep);
+  const foot = options.action ? make('div', 'vk-ab__appact') : null;
+  if (foot) foot.append(options.action);
+  left.append(leftScroll, ...(foot ? [foot] : []), sep);
 
   const main = make('div', 'vk-ab__main vk-frame'), frameHead = make('div', 'vk-frame-head'), bar = make('div', 'vk-ab__search');
   const title = make('h3', 'vk-sec-head'), sum = attrs(make('span', 'vk-ab__sum'), { role: 'status' });
@@ -527,7 +529,7 @@ export function createFolderLibrary(host, options = {}) {
   const hideIc = attrs(make('span', 'vk-menu-ic'), { 'aria-hidden': 'true' });
   hideIc.innerHTML = icon('down');
   hideBtn.append(hideIc, FL_WORDS.hide);
-  bar.append(title, sum, search, slider, ...(options.action ? [options.action] : []), expandBtn, hideBtn);
+  bar.append(title, sum, search, slider, expandBtn, hideBtn);
   frameHead.append(bar);
   const grid = attrs(make('div', 'vk-scroll vk-ab__grid'), { tabindex: '-1' });   // never a tab stop of its own
   main.append(frameHead, grid);
@@ -1079,6 +1081,7 @@ export function createFolderLibrary(host, options = {}) {
     if (expanded) collapse();
     const had = root.contains(doc.activeElement);
     overOff();
+    if (refused) { refused = false; draw(); }
     isOpen = false; root.hidden = true;
     if (had) {
       if (opener && opener.isConnected && opener !== doc.body) opener.focus({ preventScroll: true });
