@@ -128,3 +128,8 @@ A cell's advance width is one number with a place on the canvas: the vertical ad
 - **Shown** on the selected and the hovered cell only; every cell shows its quiet advance line.
 - **Keyboard:** the typed Advance row in the panel is the route; the handle takes no focus.
 - Never rendered or exported. The metric lines it sits among: AGENTS.md "Type metric lines and the advance handle on a font cell".
+
+## 17. A gradient stop on the canvas (INCEPTOR, 2026-12-11)
+Where a gradient is also edited on the picture, each stop is the shared editor's stop (`.vk-grad__stop`, AGENTS.md "Gradient stop editor"), so the panel and the canvas show one thing.
+- **Shape:** a white pointer, 8px wide and 4px high, its tip on the gradient line, joined to a 10px (`--hdl-size`) square of the stop's colour with a **2px white edge** (heavier than the panel's 1px, to hold over a picture). One `--hdl-halo` around the whole pin; no separate stem; 24px hit area.
+- **Hover:** the square is 12px (`--hdl-hot`). **Selected:** 12px, the pointer in the accent and a 2px accent ring outside the white edge.

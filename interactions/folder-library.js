@@ -68,6 +68,8 @@ const FL_WORDS = {
   okTitle: (name) => `${name} needs your OK`, okBody: 'Your browser asks again before it reads this folder.', allow: 'Allow…',
   goneTitle: (name) => `${name} was not found.`, goneBody: 'It may have been moved or renamed.',
   noMatch: 'No names match.',
+  noImages: (name) => `No images in ${name}`, noFiles: (name) => `No usable files in ${name}`,
+  capped: (count) => `First ${count}`, drop: 'Drop a folder to add it',
 };
 let flSeq = 0;
 
@@ -513,7 +515,7 @@ export function createFolderLibrary(host, options = {}) {
   const sliderVal = make('span', 'vk-scrub__val');
   slider.append(make('i', 'vk-scrub__fill'), make('span', 'vk-scrub__label', FL_WORDS.size), sliderVal);
   const expandBtn = button('vk-btn', FL_WORDS.expand);
-  const hideBtn = attrs(button('vk-btn vk-btn--sm vk-btn--ic'), { 'aria-expanded': 'true' });
+  const hideBtn = attrs(button('vk-btn vk-btn--ic'), { 'aria-expanded': 'true' });
   const hideIc = attrs(make('span', 'vk-menu-ic'), { 'aria-hidden': 'true' });
   hideIc.innerHTML = icon('down');
   hideBtn.append(hideIc, FL_WORDS.hide);
@@ -591,7 +593,8 @@ export function createFolderLibrary(host, options = {}) {
     const open = !!f && (f.state === 'reading' || f.state === 'ready' || f.state === 'session-only');
     title.hidden = !f; sum.hidden = !open;
     title.textContent = f ? f.name : '';
-    const words = !open ? '' : f.state === 'reading' ? FL_WORDS.readingSum(flCount(f.count, 'file')) : flCount(f.count, s.noun);
+    const words = !open ? '' : f.state === 'reading' ? FL_WORDS.readingSum(flCount(f.count, 'file'))
+      : f.capped ? FL_WORDS.capped(flCount(f.count, s.noun)) : flCount(f.count, s.noun);   // over the file cap: not the whole folder
     if (sum.textContent !== words) sum.textContent = words;
     const reading = !!f && f.state === 'reading';
     if (reading && !stopBtn.isConnected) sum.after(stopBtn);
@@ -698,7 +701,11 @@ export function createFolderLibrary(host, options = {}) {
     if (f.state === 'gone') return plain(message(FL_WORDS.goneTitle(f.name), FL_WORDS.goneBody));
     const all = core.entries({ folderId: f.id });
     const list = query ? all.filter((e) => matches(e.name)) : all;
-    if (!list.length) return plain(query && all.length ? message(FL_WORDS.noMatch) : null);
+    if (!list.length) {
+      if (query && all.length) return plain(message(FL_WORDS.noMatch));
+      if (f.state === 'reading') return plain(null);   // nothing found yet
+      return plain(message((s.noun === 'image' ? FL_WORDS.noImages : FL_WORDS.noFiles)(f.name), '', FL_WORDS.add, addFolder));
+    }
 
     total = list.length;
     const shown = list.slice(0, limit), next = new Map(), out = [];
@@ -833,6 +840,7 @@ export function createFolderLibrary(host, options = {}) {
     if (options.onDragStart) options.onDragStart(t.entry, dt, file);
     else if (file) dt.items.add(file);
   });
+  grid.addEventListener('dragend', () => { carried = null; });   // or a later drag from a second tab would be handed this file
 
   // ---- a folder dragged over the panel, and what is dropped on it (the app's own drop never runs)
   let zone = null, zoneTimer = 0, zoneTop = 0;
@@ -852,6 +860,7 @@ export function createFolderLibrary(host, options = {}) {
     if (!zone) {
       zoneTop = grid.scrollTop;
       zone = attrs(make('div', 'vk-scroll vk-drop is-over'), { 'aria-hidden': 'true' });
+      zone.append(make('span', 'vk-drop__label', FL_WORDS.drop));
       grid.before(zone);
       grid.hidden = true;
     }

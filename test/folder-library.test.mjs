@@ -319,6 +319,12 @@ const SCENARIOS = {
     need(await p.evaluate(() => $('.vk-ab__grid').getAttribute('role') === 'listbox' && $('.vk-ab__grid').getAttribute('aria-label') === 'Files in Field recordings'), 'panel: the grid is a listbox named for the folder');
     const heights = await p.evaluate(() => [$('.vk-ab__search').getBoundingClientRect().height, $$('.vk-ab__search button').map((b) => b.textContent)]);
     need(heights[0] < 40 && heights[1].join() === 'Expand,Hide folders', 'panel: Search, size, Expand and Hide folders on one head line', JSON.stringify(heights));
+    const tall = await p.evaluate(() => $$('.vk-ab__search > button, .vk-ab__search > input, .vk-ab__search > .vk-scrub').map((e) => e.getBoundingClientRect().height));
+    need(tall.length === 4 && tall.every((h) => h === tall[0]), 'panel: the head controls are one height', tall);
+    await p.evaluate(() => add(dirH('Empty box', [fileH('notes.txt')])));
+    need(await until(p, () => $('.vk-ab__grid .vk-empty__title')?.textContent === 'No images in Empty box') && await p.evaluate(() => !tiles().length && $('.vk-ab__grid .vk-empty .vk-btn')?.textContent === 'Add folder…' && $('.vk-ab__sum').textContent === '0 images'), 'panel: a folder with nothing to show says so');
+    await p.evaluate(async () => { await lib.destroy(); make({ walk: { maxFiles: 3 } }); await add(dirH('Big', many(5))); });
+    need(await until(p, () => $('.vk-ab__sum').textContent === 'First 3 images'), 'panel: a capped folder says it is the first lot', await p.evaluate(() => $('.vk-ab__sum').textContent));
   },
 
   async keys(p, need) {
@@ -550,6 +556,7 @@ const SCENARIOS = {
     });
     need(over[0] && over[1] && over[2] && over[3] === 'none', 'drop: .vk-drop.is-over while a folder is over the panel', JSON.stringify(over));
     need(over[4] === 0, 'drop: the app does not see the drag over the panel', over[4]);
+    need(await p.evaluate(() => { const l = $('.vk-drop > .vk-drop__label'), z = $('.vk-drop'); if (!l) return false; const a = l.getBoundingClientRect(), b = z.getBoundingClientRect(); return l.textContent === 'Drop a folder to add it' && a.height > 0 && Math.abs((a.left + a.right) - (b.left + b.right)) < 3; }), 'drop: the zone says what a drop does');
     need(await p.evaluate(() => { fire('dragleave', $('.vk-ab__main'), dt, { clientX: 0, clientY: 0 }); return !$('.vk-drop') && getComputedStyle($('.vk-ab__grid')).display !== 'none'; }), 'drop: leaving the panel takes the drop zone away');
     need(await p.evaluate(() => { const e = fire('dragover', tiles()[0], loose); return e.defaultPrevented && !$('.vk-drop') && loose.dropEffect !== 'copy' && appDrops.length === 0; }), 'drop: loose pictures get no drop zone');
     const dropped = await p.evaluate(() => { const e = fire('drop', tiles()[0], loose); return [e.defaultPrevented, appDrops.length, lib.getState().folders.length]; });
@@ -589,6 +596,7 @@ const SCENARIOS = {
     await until(p, () => hits.length === 1);
     need(await p.evaluate(() => hits.length === 1 && hits[0]?.[0] === 'deep.png' && hits[0][1] === 'deep.png' && hits[0][2]), 'drag: a real drag gives the app the file through lib.dragged', await p.evaluate(() => JSON.stringify(hits)));
     need(await p.evaluate(() => lib.dragged(new DataTransfer()) === null && lib.dragged(loose) === null), 'drag: lib.dragged is nothing for any other drag');
+    need(await p.evaluate(() => { const other = new DataTransfer(); other.setData('application/x-v3ktr-folder-entry', 'from/another-tab.png'); return lib.dragged(other) === null; }), 'drag: after a drag ends, a second tab\'s drag is not given the old file');
     const own = await p.evaluate(async () => {
       await lib.destroy();
       window.got = [];
@@ -710,6 +718,11 @@ const BREAKS = [
   ['letters reach the app from the expanded panel', '(expanded || FL_OWN_KEYS', '(FL_OWN_KEYS', 'expand: letters typed in it do not reach', 'expand'],
   ['a loose picture lights the drop zone', 'if (ours(e) || !mayBeFolder(e))', 'if (ours(e))', 'drop: loose pictures get no drop zone', 'drag'],
   ['the panel forgets what is being dragged', 'carried = { entry: t.entry, file };', '', 'drag: a real drag gives the app the file', 'drag'],
+  ['an empty folder is a blank grid', "return plain(message((s.noun === 'image'", "return plain(null && message((s.noun === 'image'", 'panel: a folder with nothing to show', 'frame'],
+  ['a capped folder passes for the whole one', ': f.capped ? FL_WORDS.capped', ': false ? FL_WORDS.capped', 'panel: a capped folder says', 'frame'],
+  ['a small Hide button', "button('vk-btn vk-btn--ic')", "button('vk-btn vk-btn--sm vk-btn--ic')", 'panel: the head controls are one height', 'frame'],
+  ['a wordless drop zone', "zone.append(make('span', 'vk-drop__label', FL_WORDS.drop));", '', 'drop: the zone says what a drop does', 'drag'],
+  ['the last drag is remembered', "grid.addEventListener('dragend', () => { carried = null; });", '', 'drag: after a drag ends', 'drag'],
   ['no limit on decoding', 'active < concurrency', 'active < 999', 'thumbs: four at once', 'thumbs'],
   ['everything is decoded', 't.visible = x.isIntersecting;', 't.visible = true;', 'thumbs: only what is near the view', 'thumbs'],
   ['off-screen pictures are kept', 'if (!t.visible) { if (!zone) release(t); continue; }', 'if (!t.visible) continue;', 'thumbs: off-screen pictures are let go', 'thumbs'],

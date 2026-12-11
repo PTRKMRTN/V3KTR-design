@@ -17,7 +17,7 @@ const waitingTile = (i) => `<button type="button" class="vk-thumb vk-thumb--card
 const folderWhy = (note) => ({ 'needs OK': 'Click, then Allow, to read it again.', 'not found': 'Moved or renamed? Remove it and add it again.', 'reading…': 'Still reading its files.' }[note] || note + ' images');
 const folder = (name, note, sel) => `<div class="vk-row${sel ? ' is-selected' : ''}"><button type="button" class="vk-ab__folder" aria-pressed="${!!sel}" data-tip="${name}" data-tip-desc="${folderWhy(note)}"><span class="vk-row__label">${name}</span><span class="vk-row__note">${note}</span></button><button type="button" class="vk-row__ctl" aria-label="Remove ${name} from the list" data-tip="Remove from the list" data-tip-desc="The files stay where they are.">${menuIconSvg('x', 14)}</button></div>`;
 const folders = (rows) => `<div class="vk-ab__filters vk-frame"><div class="vk-scroll"><h3 class="vk-sec-head">My folders</h3>${rows}<button type="button" class="vk-btn vk-ab__add">Add folder…</button><p class="vk-hint">Files stay where they are. Nothing is copied or uploaded.</p></div><div class="vk-fsep vk-fsep--r"></div></div>`;
-const filesHead = (title, sum, stop) => `<div class="vk-frame-head"><div class="vk-ab__search"><h3 class="vk-sec-head">${title}</h3><span class="vk-ab__sum">${sum}</span>${stop ? '<button type="button" class="vk-btn">Stop</button>' : ''}<input class="vk-input vk-ab__q" placeholder="Search names" aria-label="Search names"><div class="vk-scrub vk-ab__size" style="--fill:40%" role="slider" tabindex="0" aria-label="Size" aria-valuemin="80" aria-valuemax="160" aria-valuenow="112"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Size</span><span class="vk-scrub__val">112 px</span></div><button type="button" class="vk-btn">Expand</button><button type="button" class="vk-btn vk-btn--sm vk-btn--ic" aria-expanded="true"><span class="vk-menu-ic" aria-hidden="true">${menuIconSvg('down', 14)}</span>Hide folders</button></div></div>`;
+const filesHead = (title, sum, stop) => `<div class="vk-frame-head"><div class="vk-ab__search"><h3 class="vk-sec-head">${title}</h3><span class="vk-ab__sum">${sum}</span>${stop ? '<button type="button" class="vk-btn">Stop</button>' : ''}<input class="vk-input vk-ab__q" placeholder="Search names" aria-label="Search names"><div class="vk-scrub vk-ab__size" style="--fill:40%" role="slider" tabindex="0" aria-label="Size" aria-valuemin="80" aria-valuemax="160" aria-valuenow="112"><i class="vk-scrub__fill"></i><span class="vk-scrub__label">Size</span><span class="vk-scrub__val">112 px</span></div><button type="button" class="vk-btn">Expand</button><button type="button" class="vk-btn vk-btn--ic" aria-expanded="true"><span class="vk-menu-ic" aria-hidden="true">${menuIconSvg('down', 14)}</span>Hide folders</button></div></div>`;
 const folderPanel = (left, main, label) => `<div style="overflow:auto;background:var(--bg-1)"><div class="vk-ab vk-ab--compact" style="min-width:880px" role="region" aria-label="${label}">${left}<div class="vk-ab__main vk-frame">${main}</div></div></div>`;
 const folderMsg = (title, body, action) => `<div class="vk-scroll vk-ab__grid"><div class="vk-ab__msg"><div class="vk-empty"><div class="vk-empty__title">${title}</div><div class="vk-empty__body">${body}</div><button type="button" class="vk-btn">${action}</button></div></div></div>`;
 const range = (a, b) => Array.from({ length: b - a }, (_, k) => a + k);
@@ -69,6 +69,7 @@ export default {
     },
     {
       name: 'Folder panel: folders on the left, their files on the right',
+      since: '0.41.235',
       use: 'A panel that shows pictures (or video and sound) straight from folders on the person\'s computer: add a folder, pick a file, drag it into the app.',
       rule: 'AGENTS.md "Folder panel"',
       classes: ['vk-ab--compact', 'vk-ab__folder', 'vk-ab__add', 'vk-ab__size', 'vk-ab__grid'],
@@ -78,6 +79,8 @@ export default {
     },
     {
       name: 'Folder panel: no folders yet, a folder that needs OK, and reading a folder',
+      since: '0.41.235',
+      note: 'Every state is a printed word: on the folder row and in the grid.',
       use: 'The folder panel before anything is added, and after a return visit when the browser asks again.',
       rule: 'AGENTS.md "Folder panel"',
       classes: ['vk-ab--compact', 'vk-ab__msg', 'vk-ab__folder'],
